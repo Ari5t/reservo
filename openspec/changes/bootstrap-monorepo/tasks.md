@@ -41,7 +41,7 @@
 
 ## 7. Docs and integration check
 
-- [ ] 7.1 Write `README.md` (prerequisites: Node 24, Corepack, Docker; setup; the root commands; `infra:reset` after init-script changes) and `docs/adr/0001-monorepo-tooling.md` (design D1–D3, D5, the extraction note for `solune-ui`); verify every command in the README runs as written on a clean clone
+- [x] 7.1 Write `README.md` (prerequisites: Node 24, Corepack, Docker; setup; the root commands; `infra:reset` after init-script changes) and `docs/adr/0001-monorepo-tooling.md` (design D1–D3, D5, the extraction note for `solune-ui`); verify every command in the README runs as written on a clean clone
 - [ ] 7.2 Push the branch, open a PR to `main`, and confirm both CI jobs pass. Then confirm that a commit touching only `services/booking` runs tasks only for `@reservo/booking`, and that a commit touching `packages/tsconfig` runs them for all dependents
 
 ## Workflow follow-up
