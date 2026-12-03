@@ -36,7 +36,7 @@
 
 ## 6. CI
 
-- [ ] 6.1 Add `.github/workflows/ci.yml` with the `quality` job (frozen install, `format:check`, `turbo run lint typecheck test` with `--affected` on PRs and full on `main`), `permissions: contents: read` and `concurrency` (design D8); verify locally with `pnpm turbo run lint typecheck test --affected --dry=json` against `main`
+- [x] 6.1 Add `.github/workflows/ci.yml` with the `quality` job (frozen install, `format:check`, `turbo run lint typecheck test` with `--affected` on PRs and full on `main`), `permissions: contents: read` and `concurrency` (design D8); verify locally with `pnpm turbo run lint typecheck test --affected --dry=json` against `main`
 - [ ] 6.2 Add the `infra-smoke` job (`cp .env.example .env`, `docker compose config -q`, `pnpm infra:up`, `check-db-isolation.sh`, `infra:down -v` with `if: always()`); verify the workflow file with `actionlint` if available, otherwise by the first CI run in 7.2
 
 ## 7. Docs and integration check
