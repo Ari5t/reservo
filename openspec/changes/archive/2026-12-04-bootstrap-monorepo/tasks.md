@@ -37,12 +37,12 @@
 ## 6. CI
 
 - [x] 6.1 Add `.github/workflows/ci.yml` with the `quality` job (frozen install, `format:check`, `turbo run lint typecheck test` with `--affected` on PRs and full on `main`), `permissions: contents: read` and `concurrency` (design D8); verify locally with `pnpm turbo run lint typecheck test --affected --dry=json` against `main`
-- [ ] 6.2 Add the `infra-smoke` job (`cp .env.example .env`, `docker compose config -q`, `pnpm infra:up`, `check-db-isolation.sh`, `infra:down -v` with `if: always()`); verify the workflow file with `actionlint` if available, otherwise by the first CI run in 7.2
+- [x] 6.2 Add the `infra-smoke` job (`cp .env.example .env`, `docker compose config -q`, `pnpm infra:up`, `check-db-isolation.sh`, `infra:down -v` with `if: always()`); verify the workflow file with `actionlint` if available, otherwise by the first CI run in 7.2
 
 ## 7. Docs and integration check
 
 - [x] 7.1 Write `README.md` (prerequisites: Node 24, Corepack, Docker; setup; the root commands; `infra:reset` after init-script changes) and `docs/adr/0001-monorepo-tooling.md` (design D1–D3, D5, the extraction note for `solune-ui`); verify every command in the README runs as written on a clean clone
-- [ ] 7.2 Push the branch, open a PR to `main`, and confirm both CI jobs pass. Then confirm that a commit touching only `services/booking` runs tasks only for `@reservo/booking`, and that a commit touching `packages/tsconfig` runs them for all dependents
+- [x] 7.2 Push the branch, open a PR to `main`, and confirm both CI jobs pass. Then confirm that a commit touching only `services/booking` runs tasks only for `@reservo/booking`, and that a commit touching `packages/tsconfig` runs them for all dependents
 
 ## Workflow follow-up
 
