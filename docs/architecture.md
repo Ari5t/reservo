@@ -23,11 +23,11 @@ The domain model is generic from day one, but niches ship one at a time: **sport
 
 Three roles: a client books a slot, a venue owner manages services and schedules, and a support operator takes over conversations the AI agent hands off to a human.
 
-| Role | Key scenarios |
-| --- | --- |
-| Client | Find a venue and a free slot (including a plain-language query), book, pay, reschedule or cancel, leave a review, message support chat |
-| Venue owner | Create a venue, resources and services, set schedule and peak pricing, see bookings and AI review analytics |
-| Support operator | Receive a conversation from the agent together with a summary, reply to the client, change a booking manually |
+| Role             | Key scenarios                                                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Client           | Find a venue and a free slot (including a plain-language query), book, pay, reschedule or cancel, leave a review, message support chat |
+| Venue owner      | Create a venue, resources and services, set schedule and peak pricing, see bookings and AI review analytics                            |
+| Support operator | Receive a conversation from the agent together with a summary, reply to the client, change a booking manually                          |
 
 The core domain rule: one resource can never have two bookings that overlap in time. An unpaid slot is held for 10 minutes and then released.
 
@@ -73,16 +73,16 @@ Every client, including the AI agent and the MCP server, goes through one API Ga
 
 Six domain services, an AI service and a gateway. Each service owns its database and never reads another service's data: synchronous calls go over REST or gRPC, asynchronous ones through RabbitMQ events.
 
-| Service | Responsibility | Publishes | Consumes | Phase |
-| --- | --- | --- | --- | --- |
-| API Gateway (BFF) | Single entry point, JWT validation, rate limiting, response aggregation for the frontend | — | — | 1 |
-| Auth | Sign-up, login, JWT + refresh tokens, roles (client, owner, operator) | `user.registered` | — | 1 |
-| Catalog | Venues, resources, services, prices, schedules; free-slot calculation | `venue.updated` | `booking.confirmed`, `booking.cancelled` (availability cache) | 1 |
-| Booking | Slot hold, booking lifecycle, saga orchestration | `booking.held`, `booking.confirmed`, `booking.cancelled`, `booking.completed` | `payment.succeeded`, `payment.failed` | 1 |
-| Payments | Stripe test mode, Payment Intents, webhooks, refunds | `payment.succeeded`, `payment.failed`, `payment.refunded` | `booking.cancelled` (refund) | 1 |
-| Notifications | Email and push, templates, 24-hour reminders | — | `booking.*`, `payment.*`, `user.registered` | 1 |
-| AI service | Support agent, RAG, natural-language search, review classification, evals | `support.handoff` | `venue.updated` (reindexing), `review.created` | 2–4 |
-| Reviews | Post-visit reviews, ratings | `review.created` | `booking.completed` | 4 |
+| Service           | Responsibility                                                                           | Publishes                                                                     | Consumes                                                      | Phase |
+| ----------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- | ----- |
+| API Gateway (BFF) | Single entry point, JWT validation, rate limiting, response aggregation for the frontend | —                                                                             | —                                                             | 1     |
+| Auth              | Sign-up, login, JWT + refresh tokens, roles (client, owner, operator)                    | `user.registered`                                                             | —                                                             | 1     |
+| Catalog           | Venues, resources, services, prices, schedules; free-slot calculation                    | `venue.updated`                                                               | `booking.confirmed`, `booking.cancelled` (availability cache) | 1     |
+| Booking           | Slot hold, booking lifecycle, saga orchestration                                         | `booking.held`, `booking.confirmed`, `booking.cancelled`, `booking.completed` | `payment.succeeded`, `payment.failed`                         | 1     |
+| Payments          | Stripe test mode, Payment Intents, webhooks, refunds                                     | `payment.succeeded`, `payment.failed`, `payment.refunded`                     | `booking.cancelled` (refund)                                  | 1     |
+| Notifications     | Email and push, templates, 24-hour reminders                                             | —                                                                             | `booking.*`, `payment.*`, `user.registered`                   | 1     |
+| AI service        | Support agent, RAG, natural-language search, review classification, evals                | `support.handoff`                                                             | `venue.updated` (reindexing), `review.created`                | 2–4   |
+| Reviews           | Post-visit reviews, ratings                                                              | `review.created`                                                              | `booking.completed`                                           | 4     |
 
 The MCP server is not a service in the cluster but a separate npm package: it calls the same API Gateway with the user's token (phase 3).
 
@@ -153,12 +153,12 @@ flowchart LR
 
 The AI layer has no direct access to other services' databases: every action goes through the same API Gateway with the permissions of the user it acts for. All models run through **OpenRouter free variants (`:free`)** behind an in-house `LlmClient` interface (OpenAI-compatible API), so a model or provider can be swapped by configuration. Claude Code is the development tool and is not part of the product's runtime.
 
-| Capability | How it works | Techniques |
-| --- | --- | --- |
-| Support agent | Answers from venue policies and FAQ, cites sources, calls booking tools; hands the conversation to an operator with a summary when confidence is low or the client asks | RAG, tool calling, streaming (SSE), human handoff |
-| Natural-language search | "Court for four on Friday evening near the center" → JSON filter → regular Catalog query | Structured outputs, Zod validation |
-| MCP server | The same tools available from Claude and other MCP clients | MCP TypeScript SDK, stdio + Streamable HTTP, OAuth, npm |
-| Review analytics | Sentiment and topics per review, complaint clusters, weekly summary for the owner, draft replies | Background processing in BullMQ, a smaller free model for classification, embeddings |
+| Capability              | How it works                                                                                                                                                            | Techniques                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Support agent           | Answers from venue policies and FAQ, cites sources, calls booking tools; hands the conversation to an operator with a summary when confidence is low or the client asks | RAG, tool calling, streaming (SSE), human handoff                                    |
+| Natural-language search | "Court for four on Friday evening near the center" → JSON filter → regular Catalog query                                                                                | Structured outputs, Zod validation                                                   |
+| MCP server              | The same tools available from Claude and other MCP clients                                                                                                              | MCP TypeScript SDK, stdio + Streamable HTTP, OAuth, npm                              |
+| Review analytics        | Sentiment and topics per review, complaint clusters, weekly summary for the owner, draft replies                                                                        | Background processing in BullMQ, a smaller free model for classification, embeddings |
 
 **Models and limits.** Chat models and embeddings (`nvidia/nemotron-3.5-embed-1b:free` or `-8b:free`) all use `:free` variants. OpenRouter caps them at 20 requests per minute and 50 per day per account (1,000 per day after a one-time $10 credit purchase), and every `:free` call counts, embeddings included. The architecture is built to fit that budget:
 
@@ -271,15 +271,15 @@ Every significant decision (why RabbitMQ and not Kafka, why an exclusion constra
 
 Each level checks its own concern, and everything runs in CI. Numbers from load tests and evals go into the README and the CV.
 
-| Level | Tool | What it checks |
-| --- | --- | --- |
-| Unit | Jest | Slot calculation, booking state transitions, tool argument validation |
-| Integration | Jest + Testcontainers (Postgres, Redis, RabbitMQ) | Exclusion constraint, outbox/inbox, the full saga with success, payment failure and expired hold |
-| Contract | Zod schemas from `packages/contracts` | Event producer and consumer agree on one schema |
-| E2E | Playwright | Search → slot → Stripe test payment → confirmation |
-| Components | Storybook interaction + a11y | Component states, keyboard, contrast |
-| Load | k6 | 500 concurrent attempts to book one slot → exactly 1 success; p95 latency of slot search |
-| AI evals | Custom runner, manual or PR label, record/replay + Langfuse datasets | See below |
+| Level       | Tool                                                                 | What it checks                                                                                   |
+| ----------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Unit        | Jest                                                                 | Slot calculation, booking state transitions, tool argument validation                            |
+| Integration | Jest + Testcontainers (Postgres, Redis, RabbitMQ)                    | Exclusion constraint, outbox/inbox, the full saga with success, payment failure and expired hold |
+| Contract    | Zod schemas from `packages/contracts`                                | Event producer and consumer agree on one schema                                                  |
+| E2E         | Playwright                                                           | Search → slot → Stripe test payment → confirmation                                               |
+| Components  | Storybook interaction + a11y                                         | Component states, keyboard, contrast                                                             |
+| Load        | k6                                                                   | 500 concurrent attempts to book one slot → exactly 1 success; p95 latency of slot search         |
+| AI evals    | Custom runner, manual or PR label, record/replay + Langfuse datasets | See below                                                                                        |
 
 **AI eval suite** — 30–50 cases per capability:
 
@@ -294,12 +294,12 @@ CI fails when quality drops below a threshold; thresholds are fixed after the fi
 
 Four phases, each ending with a working demo, so the project can be shown after the first one.
 
-| Phase | Scope | Gate to the next phase |
-| --- | --- | --- |
-| 1. Booking core | Auth, Catalog, Booking, Payments, Notifications; UI kit, Storybook, CI, deploy | k6: 500 concurrent requests on one slot = exactly 1 booking |
-| 2. AI support agent | RAG over policies, tool calling, handoff, evals and Langfuse | Evals pass the threshold in CI |
-| 3. MCP server | stdio + HTTP, OAuth, published to npm, demo video in Claude | Package on npm, works in Claude |
-| 4. Reviews and search | Reviews service, sentiment and summaries, AI slot search | — |
+| Phase                 | Scope                                                                          | Gate to the next phase                                      |
+| --------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| 1. Booking core       | Auth, Catalog, Booking, Payments, Notifications; UI kit, Storybook, CI, deploy | k6: 500 concurrent requests on one slot = exactly 1 booking |
+| 2. AI support agent   | RAG over policies, tool calling, handoff, evals and Langfuse                   | Evals pass the threshold in CI                              |
+| 3. MCP server         | stdio + HTTP, OAuth, published to npm, demo video in Claude                    | Package on npm, works in Claude                             |
+| 4. Reviews and search | Reviews service, sentiment and summaries, AI slot search                       | —                                                           |
 
 A phase is done when it is deployed, the README has numbers (latency, test or eval results) and a line is added to the Projects section of the CV. The UI kit is built during phase 1 alongside the core and gets its first public 0.x release when phase 1 ends. Phase 1 is the largest: if time is short, Notifications and the dashboard can be kept minimal.
 
@@ -307,18 +307,18 @@ A phase is done when it is deployed, the README has numbers (latency, test or ev
 
 All open questions were closed on 3 Dec 2026.
 
-| Topic | Decision | Why |
-| --- | --- | --- |
-| Niche | Sports courts first, then restaurants, then barbershops | Clear resource and slot, peak pricing; the generic model is proven when the next niche arrives as data |
-| Restaurants | Later, with an allocator that picks the smallest fitting table; no table combining | Keeps one resource per booking; the core stays unchanged |
-| Project name | Reservo | SlotBook is taken; the name fits every niche |
-| UI kit | Solune UI, npm package `solune-ui` | "Sun and moon"; the original S&M abbreviation is not valid in npm and reads badly in English |
-| ORM | Drizzle in every service | `tstzrange`, pgvector and `SKIP LOCKED` stay typed instead of hidden in raw queries; Prisma is already in the CV |
-| UI base | React Aria Components | Ready, accessible date and time components with i18n — the core of a booking UI |
-| Styling | CSS Modules + CSS variables in Solune; Tailwind for app layout | The library imposes no tooling on consumers; Tailwind still appears in the apps |
-| AI runtime | OpenRouter `:free` only, chat and embeddings; local version first | Zero cost; batching, caching and record/replay keep usage within the free cap |
-| Dashboard | A route group inside `apps/web` | One auth, one build, one deploy for a solo developer |
-| Languages | Code and docs in English; UI in English and Ukrainian from day one | International portfolio; i18n is cheaper to build in than to add later |
+| Topic        | Decision                                                                           | Why                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Niche        | Sports courts first, then restaurants, then barbershops                            | Clear resource and slot, peak pricing; the generic model is proven when the next niche arrives as data           |
+| Restaurants  | Later, with an allocator that picks the smallest fitting table; no table combining | Keeps one resource per booking; the core stays unchanged                                                         |
+| Project name | Reservo                                                                            | SlotBook is taken; the name fits every niche                                                                     |
+| UI kit       | Solune UI, npm package `solune-ui`                                                 | "Sun and moon"; the original S&M abbreviation is not valid in npm and reads badly in English                     |
+| ORM          | Drizzle in every service                                                           | `tstzrange`, pgvector and `SKIP LOCKED` stay typed instead of hidden in raw queries; Prisma is already in the CV |
+| UI base      | React Aria Components                                                              | Ready, accessible date and time components with i18n — the core of a booking UI                                  |
+| Styling      | CSS Modules + CSS variables in Solune; Tailwind for app layout                     | The library imposes no tooling on consumers; Tailwind still appears in the apps                                  |
+| AI runtime   | OpenRouter `:free` only, chat and embeddings; local version first                  | Zero cost; batching, caching and record/replay keep usage within the free cap                                    |
+| Dashboard    | A route group inside `apps/web`                                                    | One auth, one build, one deploy for a solo developer                                                             |
+| Languages    | Code and docs in English; UI in English and Ukrainian from day one                 | International portfolio; i18n is cheaper to build in than to add later                                           |
 
 **Still open (not blocking phase 1):**
 

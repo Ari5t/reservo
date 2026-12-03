@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  quality:
+    name: Format, lint, typecheck, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Full history so Turborepo can diff against the PR base for --affected.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - name: Lint, typecheck, test (affected workspaces)
+        if: github.event_name == 'pull_request'
+        run: pnpm turbo run lint typecheck test --affected
+      - name: Lint, typecheck, test (all workspaces)
+        if: github.event_name == 'push'
+        run: pnpm turbo run lint typecheck test
+
+  infra-smoke:
+    name: Local stack smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - run: cp .env.example .env
+      - name: Validate compose file
+        run: docker compose --env-file .env -f infra/docker-compose.yml config -q
+      - name: Start stack and wait for health
+        run: pnpm infra:up
+      - name: Check per-service database isolation
+        run: sh infra/scripts/check-db-isolation.sh
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose --env-file .env -f infra/docker-compose.yml logs --no-color
+      - name: Tear down
+        if: always()
+        run: pnpm infra:reset

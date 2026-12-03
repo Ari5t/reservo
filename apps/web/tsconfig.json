@@ -1,0 +1,4 @@
+{
+  "extends": "@reservo/tsconfig/nextjs.json",
+  "include": ["src"]
+}
