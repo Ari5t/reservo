@@ -22,11 +22,11 @@
 
 ## 5. Auth service foundation (`services/auth`)
 
-- [ ] 5.1 Turn the shell into a NestJS 12 app (Express, `nest.json` preset, Nest CLI with the SWC builder, `dev`/`build`/`start` scripts using `--env-file-if-exists=../../.env`, graceful shutdown); verify with an `AppModule` boot test and `pnpm --filter @reservo/auth build`
-- [ ] 5.2 Add the Zod env schema in `src/config.ts` (names only in errors, exit 1) and the new variables in `.env.example` (JWT keys left empty); verify with unit tests for a missing `AUTH_JWT_PRIVATE_KEY` and an invalid TTL, and check that no value is printed
-- [ ] 5.3 Add `keys:generate`, which prints a fresh Ed25519 PEM key pair; verify the output loads with `jose` and signs and verifies a token
-- [ ] 5.4 Add the Drizzle schema (`users` with the `lower(email)` unique index and the `user_role` enum, `refresh_tokens`, and the re-exported `outbox`), generate the first migration into `services/auth/drizzle/`, and add `db:generate` and `db:migrate`; verify `pnpm infra:up && pnpm --filter @reservo/auth db:migrate` succeeds as the `auth` role, and that a second run is a no-op
-- [ ] 5.5 Add the shared integration-test harness: Postgres and RabbitMQ containers, the `auth` role and database created like the init script, migrations, the app on a random port, and generated keys; verify with a smoke `*.int.test.ts` that boots the app and gets a 404 on an unknown route
+- [x] 5.1 Turn the shell into a NestJS 12 app (Express, `nest.json` preset, Nest CLI with the SWC builder, `dev`/`build`/`start` scripts using `--env-file-if-exists=../../.env`, graceful shutdown); verify with an `AppModule` boot test and `pnpm --filter @reservo/auth build`
+- [x] 5.2 Add the Zod env schema in `src/config.ts` (names only in errors, exit 1) and the new variables in `.env.example` (JWT keys left empty); verify with unit tests for a missing `AUTH_JWT_PRIVATE_KEY` and an invalid TTL, and check that no value is printed
+- [x] 5.3 Add `keys:generate`, which prints a fresh Ed25519 PEM key pair; verify the output loads with `jose` and signs and verifies a token
+- [x] 5.4 Add the Drizzle schema (`users` with the `lower(email)` unique index and the `user_role` enum, `refresh_tokens`, and the re-exported `outbox`), generate the first migration into `services/auth/drizzle/`, and add `db:generate` and `db:migrate`; verify `pnpm infra:up && pnpm --filter @reservo/auth db:migrate` succeeds as the `auth` role, and that a second run is a no-op
+- [x] 5.5 Add the shared integration-test harness: Postgres and RabbitMQ containers, the `auth` role and database created like the init script, migrations, the app on a random port, and generated keys; verify with a smoke `*.int.test.ts` that boots the app and gets a 404 on an unknown route
 
 ## 6. Auth endpoints
 

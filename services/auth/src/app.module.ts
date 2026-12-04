@@ -1,0 +1,84 @@
+import type { DestinationStream } from 'pino';
+import { type DynamicModule, Module } from '@nestjs/common';
+import { recordEvent } from '@reservo/messaging';
+import { LoggerModule } from 'nestjs-pino';
+import { AuthController } from './auth/auth.controller.js';
+import { AuthService } from './auth/auth.service.js';
+import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
+import { TokenService } from './auth/token.service.js';
+import type { AuthConfig } from './config.js';
+import { DatabaseModule } from './db/database.module.js';
+import { OutboxRelayService } from './outbox/outbox-relay.service.js';
+import { CONFIG } from './tokens.js';
+import { PasswordService } from './users/password.service.js';
+import { EVENT_RECORDER, UsersService } from './users/users.service.js';
+
+/** Paths pino replaces with "[redacted]". Bodies are never logged at all. */
+export const REDACT_PATHS = [
+  'req.headers.authorization',
+  'req.headers.cookie',
+  'res.headers["set-cookie"]',
+  '*.password',
+  '*.passwordHash',
+  '*.accessToken',
+  '*.refreshToken',
+  '*.token',
+];
+
+export interface AppOptions {
+  config: AuthConfig;
+  /** Where logs go; defaults to stdout. Tests pass a capture stream. */
+  logStream?: DestinationStream;
+  /** Start the outbox relay with the app. Default true. */
+  relay?: boolean;
+}
+
+@Module({})
+export class AppModule {
+  static forRoot({ config, logStream, relay = true }: AppOptions): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        LoggerModule.forRoot({
+          pinoHttp: [
+            {
+              level: config.LOG_LEVEL,
+              redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+              // Never attach request or response bodies to logs.
+              serializers: {
+                req: (req: { id: unknown; method: string; url: string; headers: unknown }) => ({
+                  id: req.id,
+                  method: req.method,
+                  url: req.url,
+                  headers: req.headers,
+                }),
+              },
+            },
+            ...(logStream ? [logStream] : []),
+          ] as never,
+        }),
+        {
+          module: ConfigHolder,
+          global: true,
+          providers: [{ provide: CONFIG, useValue: config }],
+          exports: [CONFIG],
+        },
+        DatabaseModule,
+      ],
+      controllers: [AuthController],
+      providers: [
+        AuthService,
+        BearerAuthGuard,
+        PasswordService,
+        TokenService,
+        UsersService,
+        { provide: EVENT_RECORDER, useValue: recordEvent },
+        ...(relay ? [OutboxRelayService] : []),
+      ],
+      exports: [UsersService],
+    };
+  }
+}
+
+@Module({})
+class ConfigHolder {}

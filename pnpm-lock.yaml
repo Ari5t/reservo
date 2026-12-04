@@ -167,6 +167,9 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
+    '@jest/globals':
+      specifier: ^30.5.2
+      version: 30.5.2
     '@nestjs/cli':
       specifier: ^12.0.15
       version: 12.0.15
@@ -633,6 +636,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@jest/globals':
+        specifier: 'catalog:'
+        version: 30.5.2(supports-color@8.1.1)
       '@nestjs/cli':
         specifier: 'catalog:'
         version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@8.1.1))(@swc/core@1.16.22)(@types/node@24.19.4)(prettier@3.10.2)

@@ -4,9 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=../../.env\"",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "jest"
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js -c jest.integration.config.mjs",
+    "keys:generate": "node src/scripts/generate-keys.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=../../.env src/db/migrate.ts",
+    "db:seed": "nest build && node --env-file-if-exists=../../.env dist/seed.js"
   },
   "dependencies": {
     "@nestjs/common": "catalog:",
@@ -26,6 +34,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@jest/globals": "catalog:",
     "@nestjs/cli": "catalog:",
     "@nestjs/testing": "catalog:",
     "@reservo/eslint-config": "workspace:*",
