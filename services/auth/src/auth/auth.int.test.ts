@@ -1,0 +1,275 @@
+import { randomUUID } from 'node:crypto';
+import request from 'supertest';
+import {
+  resetDb,
+  startApp,
+  startInfra,
+  type Infra,
+  type RunningApp,
+} from '../test-support/harness.js';
+
+let infra: Infra;
+let app: RunningApp;
+/** Same infra, 1-second token lifetimes, for expiry tests. */
+let shortLived: RunningApp;
+
+beforeAll(async () => {
+  infra = await startInfra();
+  [app, shortLived] = await Promise.all([
+    startApp(infra),
+    startApp(infra, { env: { AUTH_ACCESS_TOKEN_TTL: '1', AUTH_REFRESH_TOKEN_TTL: '1' } }),
+  ]);
+});
+afterAll(async () => {
+  await Promise.all([app?.close(), shortLived?.close()]);
+  await infra?.stop();
+});
+beforeEach(() => resetDb(infra));
+
+const password = 'correct-horse-battery';
+const email = () => `user-${randomUUID().slice(0, 8)}@example.com`;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function registerAndLogin(target = app, address = email()) {
+  await request(target.url).post('/auth/register').send({ email: address, password }).expect(201);
+  const login = await request(target.url)
+    .post('/auth/login')
+    .send({ email: address, password })
+    .expect(200);
+  return { email: address, ...(login.body as { accessToken: string; refreshToken: string }) };
+}
+
+const refresh = (refreshToken: string, target = app) =>
+  request(target.url).post('/auth/refresh').send({ refreshToken });
+
+describe('register', () => {
+  test('creates a client with a normalized email and returns no secrets', async () => {
+    const res = await request(app.url)
+      .post('/auth/register')
+      .send({ email: '  Ann@Example.com ', password })
+      .expect(201);
+    expect(res.body).toEqual({
+      id: expect.any(String),
+      email: 'ann@example.com',
+      role: 'client',
+      createdAt: expect.any(String),
+    });
+  });
+
+  test('a case-insensitive duplicate is 409 and creates no user or event', async () => {
+    await request(app.url).post('/auth/register').send({ email: 'ann@example.com', password });
+    await request(app.url)
+      .post('/auth/register')
+      .send({ email: 'ANN@example.com', password })
+      .expect(409);
+    const counts = await infra.admin.query(
+      'SELECT (SELECT count(*) FROM users)::int AS users, (SELECT count(*) FROM outbox)::int AS events',
+    );
+    expect(counts.rows[0]).toEqual({ users: 1, events: 1 });
+  });
+
+  test('choosing a role at sign-up is rejected and creates nobody', async () => {
+    const res = await request(app.url)
+      .post('/auth/register')
+      .send({ email: email(), password, role: 'operator' })
+      .expect(400);
+    expect(res.body.errors).toEqual([{ field: 'role', message: 'Unknown field' }]);
+    const { rows } = await infra.admin.query('SELECT count(*)::int AS n FROM users');
+    expect(rows[0].n).toBe(0);
+  });
+
+  test('a short password is 400 naming the field', async () => {
+    const res = await request(app.url)
+      .post('/auth/register')
+      .send({ email: email(), password: 'short1' })
+      .expect(400);
+    expect(res.body.errors[0].field).toBe('password');
+  });
+});
+
+describe('login', () => {
+  test('returns a bearer token pair', async () => {
+    const address = email();
+    await request(app.url).post('/auth/register').send({ email: address, password });
+    const res = await request(app.url)
+      .post('/auth/login')
+      .send({ email: address.toUpperCase(), password })
+      .expect(200);
+    expect(res.body).toEqual({
+      accessToken: expect.any(String),
+      refreshToken: expect.any(String),
+      tokenType: 'Bearer',
+      expiresIn: 900,
+    });
+  });
+
+  test('unknown email and wrong password look identical', async () => {
+    const address = email();
+    await request(app.url).post('/auth/register').send({ email: address, password });
+    const unknown = await request(app.url)
+      .post('/auth/login')
+      .send({ email: email(), password })
+      .expect(401);
+    const wrong = await request(app.url)
+      .post('/auth/login')
+      .send({ email: address, password: 'wrong-password!' })
+      .expect(401);
+    expect(unknown.body).toEqual(wrong.body);
+  });
+});
+
+describe('refresh rotation and reuse detection', () => {
+  test('register → login → refresh → reused old token is rejected and the family is revoked', async () => {
+    const { refreshToken: r1 } = await registerAndLogin();
+
+    const rotated = await refresh(r1).expect(200);
+    const r2 = rotated.body.refreshToken as string;
+    expect(r2).not.toBe(r1);
+    expect(rotated.body.accessToken).toEqual(expect.any(String));
+
+    await refresh(r1).expect(401);
+    // Reuse revoked the whole family, including the newest token.
+    await refresh(r2).expect(401);
+  });
+
+  test("reuse in one family leaves the user's other sessions working", async () => {
+    const address = email();
+    const { refreshToken: familyA } = await registerAndLogin(app, address);
+    const familyB = (
+      await request(app.url).post('/auth/login').send({ email: address, password }).expect(200)
+    ).body.refreshToken as string;
+
+    await refresh(familyA).expect(200);
+    await refresh(familyA).expect(401);
+
+    await refresh(familyB).expect(200);
+  });
+
+  test('a refresh token works only once even when used concurrently', async () => {
+    const { refreshToken } = await registerAndLogin();
+    const results = await Promise.all([refresh(refreshToken), refresh(refreshToken)]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 401]);
+  });
+
+  test('an unknown refresh token is 401', async () => {
+    await refresh('not-a-real-token').expect(401);
+  });
+
+  test('an expired refresh token is 401', async () => {
+    const { refreshToken } = await registerAndLogin(shortLived);
+    await sleep(1_500);
+    await refresh(refreshToken, shortLived).expect(401);
+  });
+});
+
+describe('logout', () => {
+  test('revokes the family; refreshing afterwards is 401', async () => {
+    const { refreshToken: r1 } = await registerAndLogin();
+    const r2 = (await refresh(r1).expect(200)).body.refreshToken as string;
+    await request(app.url).post('/auth/logout').send({ refreshToken: r2 }).expect(204);
+    await refresh(r2).expect(401);
+  });
+
+  test('is 204 for an unknown or already revoked token', async () => {
+    await request(app.url).post('/auth/logout').send({ refreshToken: 'unknown' }).expect(204);
+    const { refreshToken } = await registerAndLogin();
+    await request(app.url).post('/auth/logout').send({ refreshToken }).expect(204);
+    await request(app.url).post('/auth/logout').send({ refreshToken }).expect(204);
+  });
+});
+
+describe('GET /auth/me', () => {
+  test('returns the caller from a valid access token', async () => {
+    const { email: address, accessToken } = await registerAndLogin();
+    const res = await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    expect(res.body).toMatchObject({ email: address, role: 'client' });
+    expect(res.body).not.toHaveProperty('passwordHash');
+  });
+
+  test('works for an owner too (role comes from the user record)', async () => {
+    const { email: address, accessToken: clientToken } = await registerAndLogin();
+    await infra.admin.query("UPDATE users SET role = 'owner' WHERE email = $1", [address]);
+    // The old token still says client; a fresh login carries the new role.
+    await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .expect(200);
+    const login = await request(app.url).post('/auth/login').send({ email: address, password });
+    const res = await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .expect(200);
+    expect(res.body.role).toBe('owner');
+  });
+
+  test('401 without a header, with a malformed header, and with a garbage token', async () => {
+    await request(app.url).get('/auth/me').expect(401);
+    await request(app.url).get('/auth/me').set('Authorization', 'Basic abc').expect(401);
+    await request(app.url).get('/auth/me').set('Authorization', 'Bearer not.a.jwt').expect(401);
+  });
+
+  test('401 with an expired access token', async () => {
+    const { accessToken } = await registerAndLogin(shortLived);
+    await sleep(2_100);
+    await request(shortLived.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(401);
+  });
+
+  test('401 with a token from another signing key', async () => {
+    const { accessToken } = await registerAndLogin(shortLived);
+    // `app` and `shortLived` were started with different key pairs.
+    await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(401);
+  });
+});
+
+describe('secrets stay out of logs and the database', () => {
+  test('a full flow at debug level logs no password, token or key, and stores no plaintext', async () => {
+    const before = app.logs.lines.length;
+    const { refreshToken: r1, accessToken } = await registerAndLogin();
+    const rotated = (await refresh(r1).expect(200)).body as {
+      refreshToken: string;
+      accessToken: string;
+    };
+    await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .expect(200);
+    await request(app.url).post('/auth/login').send({ email: email(), password }).expect(401);
+    await request(app.url)
+      .post('/auth/logout')
+      .send({ refreshToken: rotated.refreshToken })
+      .expect(204);
+
+    const logs = app.logs.lines.slice(before).join('');
+    expect(logs).toContain('/auth/refresh'); // request logs were captured
+    for (const secret of [
+      password,
+      accessToken,
+      r1,
+      rotated.refreshToken,
+      rotated.accessToken,
+      app.config.AUTH_JWT_PRIVATE_KEY.split('\n')[1]!,
+    ]) {
+      expect(logs).not.toContain(secret);
+    }
+
+    const dump = (
+      await infra.admin.query(
+        `SELECT (SELECT json_agg(u)::text FROM users u) || (SELECT json_agg(t)::text FROM refresh_tokens t) AS text`,
+      )
+    ).rows[0].text as string;
+    for (const secret of [password, r1, rotated.refreshToken]) {
+      expect(dump).not.toContain(secret);
+      expect(dump).not.toContain(Buffer.from(secret).toString('hex'));
+    }
+    expect(dump).toContain('$argon2id$');
+  });
+});
