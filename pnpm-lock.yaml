@@ -681,6 +681,9 @@ importers:
       '@types/supertest':
         specifier: 'catalog:'
         version: 7.2.1
+      amqplib:
+        specifier: 'catalog:'
+        version: 2.4.3
       drizzle-kit:
         specifier: 'catalog:'
         version: 0.31.11

@@ -49,6 +49,7 @@
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
     "@types/supertest": "catalog:",
+    "amqplib": "catalog:",
     "drizzle-kit": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",

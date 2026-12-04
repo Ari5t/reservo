@@ -30,19 +30,19 @@
 
 ## 6. Auth endpoints
 
-- [ ] 6.1 Add `ZodValidationPipe` and the strict DTOs for register, login, refresh and logout; verify with unit tests: short password, invalid email and an unknown `role` field all return 400 and name the field
-- [ ] 6.2 Implement `PasswordService` (argon2id with the OWASP parameters, a dummy-hash verify for unknown users) and `UsersService.create` (normalized email, 409 on duplicate, user and `user.registered` written in one transaction through `recordEvent`); verify with unit tests for hashing and normalization
-- [ ] 6.3 Implement `POST /auth/register` and `POST /auth/login` (identical 401 for an unknown email and a wrong password); verify with integration tests for 201 with `role` `client`, 409 on a case-insensitive duplicate, 200 with the token pair, and identical 401 bodies
-- [ ] 6.4 Implement `TokenService`: EdDSA access JWTs (`sub`, `role`, `iss`, `aud`, `exp`, `jti`), opaque refresh tokens stored as SHA-256, and the rotation and reuse decision as a pure function; verify with unit tests for every row of the D5 state table and for verifying an access token with only the public key
-- [ ] 6.5 Implement `POST /auth/refresh` (row lock, rotation, family revocation on reuse) and `POST /auth/logout` (family revoke, always 204); verify with integration tests for the done-when flow (register, login, refresh, reused old token gets 401, and the newer token gets 401 too), an untouched second family, refresh after logout gets 401, and an expired refresh token gets 401 (short TTL)
-- [ ] 6.6 Implement `GET /auth/me` with a bearer guard; verify with integration tests for 200 with an owner's or client's own data, 401 without a header, 401 with a malformed token and 401 with an expired access token
-- [ ] 6.7 Add the atomicity integration test: force `recordEvent` to fail during registration, then assert a 500 response and no user row, and assert that a normal registration leaves one user row and one `user.registered` outbox row that the relay then publishes
+- [x] 6.1 Add `ZodValidationPipe` and the strict DTOs for register, login, refresh and logout; verify with unit tests: short password, invalid email and an unknown `role` field all return 400 and name the field
+- [x] 6.2 Implement `PasswordService` (argon2id with the OWASP parameters, a dummy-hash verify for unknown users) and `UsersService.create` (normalized email, 409 on duplicate, user and `user.registered` written in one transaction through `recordEvent`); verify with unit tests for hashing and normalization
+- [x] 6.3 Implement `POST /auth/register` and `POST /auth/login` (identical 401 for an unknown email and a wrong password); verify with integration tests for 201 with `role` `client`, 409 on a case-insensitive duplicate, 200 with the token pair, and identical 401 bodies
+- [x] 6.4 Implement `TokenService`: EdDSA access JWTs (`sub`, `role`, `iss`, `aud`, `exp`, `jti`), opaque refresh tokens stored as SHA-256, and the rotation and reuse decision as a pure function; verify with unit tests for every row of the D5 state table and for verifying an access token with only the public key
+- [x] 6.5 Implement `POST /auth/refresh` (row lock, rotation, family revocation on reuse) and `POST /auth/logout` (family revoke, always 204); verify with integration tests for the done-when flow (register, login, refresh, reused old token gets 401, and the newer token gets 401 too), an untouched second family, refresh after logout gets 401, and an expired refresh token gets 401 (short TTL)
+- [x] 6.6 Implement `GET /auth/me` with a bearer guard; verify with integration tests for 200 with an owner's or client's own data, 401 without a header, 401 with a malformed token and 401 with an expired access token
+- [x] 6.7 Add the atomicity integration test: force `recordEvent` to fail during registration, then assert a 500 response and no user row, and assert that a normal registration leaves one user row and one `user.registered` outbox row that the relay then publishes
 
 ## 7. Security hygiene and seed
 
-- [ ] 7.1 Configure `nestjs-pino` (no bodies, the `redact` paths from D8, fixed error messages) and wire the relay provider into the app lifecycle; verify with an integration test that runs register, login, refresh, me and logout at debug level, captures the logs, and asserts that no password, token or private key appears
-- [ ] 7.2 Add `db:seed` (three role users with env passwords, through `UsersService.create`, skipping existing users); verify with an integration test that two runs leave exactly three seed users and each can log in
-- [ ] 7.3 Add a database check to the integration suite: after the full flow, no `users` or `refresh_tokens` column contains the plaintext password or refresh token
+- [x] 7.1 Configure `nestjs-pino` (no bodies, the `redact` paths from D8, fixed error messages) and wire the relay provider into the app lifecycle; verify with an integration test that runs register, login, refresh, me and logout at debug level, captures the logs, and asserts that no password, token or private key appears
+- [x] 7.2 Add `db:seed` (three role users with env passwords, through `UsersService.create`, skipping existing users); verify with an integration test that two runs leave exactly three seed users and each can log in
+- [x] 7.3 Add a database check to the integration suite: after the full flow, no `users` or `refresh_tokens` column contains the plaintext password or refresh token
 
 ## 8. CI and docs
 
