@@ -29,18 +29,9 @@ Every workspace SHALL be named `@reservo/<folder-name>`, except `packages/ui`, w
 - **WHEN** a developer reads `services/booking/package.json`
 - **THEN** its `name` is `@reservo/booking`
 
-### Requirement: Shells contain no business logic
-
-Workspaces created by this change SHALL contain only configuration, a placeholder entry point and a smoke test. They SHALL NOT expose endpoints, database schemas, events or UI components.
-
-#### Scenario: Service shell is inert
-
-- **WHEN** a reviewer inspects any `services/*/src` folder after this change
-- **THEN** it holds only a placeholder entry point and its smoke test
-
 ### Requirement: Uniform root commands
 
-The repository root SHALL provide `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` and `pnpm format:check`, each running across every workspace that defines the task.
+The repository root SHALL provide `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, `pnpm build` and `pnpm format:check`, each running across every workspace that defines the task. `pnpm test` SHALL NOT need Docker; `pnpm test:integration` MAY start containers.
 
 #### Scenario: Clean checkout passes all checks
 
@@ -52,6 +43,18 @@ The repository root SHALL provide `pnpm lint`, `pnpm typecheck`, `pnpm test`, `p
 
 - **WHEN** a workspace contains a TypeScript type error
 - **THEN** `pnpm typecheck` exits with a non-zero code and names that workspace
+
+#### Scenario: Unit tests run without Docker
+
+- **GIVEN** the Docker daemon is stopped
+- **WHEN** a developer runs `pnpm test`
+- **THEN** it exits with code 0, and no test tries to start a container
+
+#### Scenario: Integration tests run on demand
+
+- **GIVEN** Docker is running
+- **WHEN** a developer runs `pnpm test:integration`
+- **THEN** each workspace that defines integration tests starts its own containers, runs the tests and removes the containers
 
 ### Requirement: Shared TypeScript, lint and format rules
 
