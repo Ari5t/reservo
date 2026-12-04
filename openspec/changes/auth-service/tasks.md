@@ -46,8 +46,8 @@
 
 ## 8. CI and docs
 
-- [ ] 8.1 Add `pnpm turbo run test:integration` to the CI `quality` job (`--affected` on PRs, all workspaces on `main`); verify that `pnpm turbo run test:integration --affected --dry=json` lists only `@reservo/auth` and `@reservo/messaging` for this branch
-- [ ] 8.2 Write `docs/adr/0002-auth-tokens.md` (EdDSA access JWT, opaque rotating refresh tokens, family-wide reuse detection, the argon2id parameters, the ESM fallback note) and `docs/adr/0003-outbox-relay.md` (in-process polling relay, `SKIP LOCKED`, at-least-once delivery, ordering limits); update the README with the auth commands (`keys:generate`, `db:migrate`, `db:seed`, `dev`) and `pnpm test:integration`; verify every README command runs as written
+- [x] 8.1 Add `pnpm turbo run test:integration` to the CI `quality` job (`--affected` on PRs, all workspaces on `main`); verify that `pnpm turbo run test:integration --affected --dry=json` lists only `@reservo/auth` and `@reservo/messaging` for this branch
+- [x] 8.2 Write `docs/adr/0002-auth-tokens.md` (EdDSA access JWT, opaque rotating refresh tokens, family-wide reuse detection, the argon2id parameters, the ESM fallback note) and `docs/adr/0003-outbox-relay.md` (in-process polling relay, `SKIP LOCKED`, at-least-once delivery, ordering limits); update the README with the auth commands (`keys:generate`, `db:migrate`, `db:seed`, `dev`) and `pnpm test:integration`; verify every README command runs as written
 
 ## 9. Integration check
 
