@@ -3,19 +3,41 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "lint": "eslint .",
     "typecheck": "tsc",
-    "test": "jest"
+    "test": "jest",
+    "test:integration": "jest -c jest.integration.config.mjs"
+  },
+  "dependencies": {
+    "@reservo/contracts": "workspace:*",
+    "amqplib": "catalog:",
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
+    "@testcontainers/postgresql": "catalog:",
+    "@testcontainers/rabbitmq": "catalog:",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
-    "typescript": "catalog:"
+    "testcontainers": "catalog:",
+    "typescript": "catalog:",
+    "drizzle-kit": "catalog:"
   }
 }

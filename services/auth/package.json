@@ -8,14 +8,43 @@
     "typecheck": "tsc",
     "test": "jest"
   },
+  "dependencies": {
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@node-rs/argon2": "catalog:",
+    "@reservo/contracts": "workspace:*",
+    "@reservo/messaging": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "jose": "catalog:",
+    "nestjs-pino": "catalog:",
+    "pg": "catalog:",
+    "pino": "catalog:",
+    "pino-http": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "zod": "catalog:"
+  },
   "devDependencies": {
+    "@nestjs/cli": "catalog:",
+    "@nestjs/testing": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
+    "@swc/cli": "catalog:",
+    "@swc/core": "catalog:",
+    "@testcontainers/postgresql": "catalog:",
+    "@testcontainers/rabbitmq": "catalog:",
+    "@types/express": "catalog:",
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/supertest": "catalog:",
+    "drizzle-kit": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
+    "supertest": "catalog:",
+    "testcontainers": "catalog:",
     "typescript": "catalog:"
   }
 }

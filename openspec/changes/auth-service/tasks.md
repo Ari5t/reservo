@@ -2,23 +2,23 @@
 
 ## 1. Tooling for NestJS and integration tests
 
-- [ ] 1.1 Add `nest.json` to `@reservo/tsconfig` (extends `node.json`, adds `experimentalDecorators` and `emitDecoratorMetadata`); verify a decorated class with constructor injection typechecks in a scratch file
-- [ ] 1.2 Turn on SWC legacy decorators and `decoratorMetadata` in the `@reservo/jest-config` preset, make the unit preset ignore `*.int.test.ts`, and add the `@reservo/jest-config/integration` export (`testMatch` `*.int.test.ts`, `testTimeout` 120 s); extend the preset's own tests to cover all three, and verify `pnpm test` still passes in every workspace
-- [ ] 1.3 Add the `test:integration` task to `turbo.json`, the `test:integration` root script and the dev dependencies to the pnpm catalog (Testcontainers, supertest, NestJS, Drizzle, pg, amqplib, zod, jose, @node-rs/argon2, nestjs-pino); verify `pnpm install` succeeds with no unapproved build scripts, and that `pnpm test:integration` exits 0 while no workspace defines the task yet
+- [x] 1.1 Add `nest.json` to `@reservo/tsconfig` (extends `node.json`, adds `experimentalDecorators` and `emitDecoratorMetadata`); verify a decorated class with constructor injection typechecks in a scratch file
+- [x] 1.2 Turn on SWC legacy decorators and `decoratorMetadata` in the `@reservo/jest-config` preset, make the unit preset ignore `*.int.test.ts`, and add the `@reservo/jest-config/integration` export (`testMatch` `*.int.test.ts`, `testTimeout` 120 s); extend the preset's own tests to cover all three, and verify `pnpm test` still passes in every workspace
+- [x] 1.3 Add the `test:integration` task to `turbo.json`, the `test:integration` root script and the dev dependencies to the pnpm catalog (Testcontainers, supertest, NestJS, Drizzle, pg, amqplib, zod, jose, @node-rs/argon2, nestjs-pino); verify `pnpm install` succeeds with no unapproved build scripts, and that `pnpm test:integration` exits 0 while no workspace defines the task yet
 
 ## 2. Event contracts (`packages/contracts`)
 
-- [ ] 2.1 Implement `eventEnvelope()`, `userRegisteredV1` with its inferred type, and the `events` registry; replace the placeholder; verify with unit tests for the event-contracts scenarios (missing `eventId`, valid event, unknown role, extra `passwordHash` field)
+- [x] 2.1 Implement `eventEnvelope()`, `userRegisteredV1` with its inferred type, and the `events` registry; replace the placeholder; verify with unit tests for the event-contracts scenarios (missing `eventId`, valid event, unknown role, extra `passwordHash` field)
 
 ## 3. Outbox writer (`packages/messaging`)
 
-- [ ] 3.1 Add the Drizzle `outbox` table definition (columns, `seq`, the partial index) and export it; verify that drizzle-kit generates the expected SQL from a scratch schema that imports it
-- [ ] 3.2 Implement `recordEvent(tx, event)` with contract validation; verify with a unit test that an invalid event throws before any insert, and with an integration test (Postgres container) that a rolled-back transaction leaves no outbox row and a committed one leaves exactly one
+- [x] 3.1 Add the Drizzle `outbox` table definition (columns, `seq`, the partial index) and export it; verify that drizzle-kit generates the expected SQL from a scratch schema that imports it
+- [x] 3.2 Implement `recordEvent(tx, event)` with contract validation; verify with a unit test that an invalid event throws before any insert, and with an integration test (Postgres container) that a rolled-back transaction leaves no outbox row and a committed one leaves exactly one
 
 ## 4. Outbox relay (`packages/messaging`)
 
-- [ ] 4.1 Implement `OutboxRelay`: a claim batch with `FOR UPDATE SKIP LOCKED` ordered by `seq`, publishing on a confirm channel to `reservo.events` (routing key, `messageId`, persistent), `published_at` set after confirms, attempts and `last_error` on failure, polling with backoff, start/stop; verify the batch and retry logic with unit tests against fake DB and channel ports
-- [ ] 4.2 Add relay integration tests (Postgres and RabbitMQ containers): an event reaches a bound queue with the right `messageId` and body; two relays claim disjoint rows; events published while RabbitMQ is stopped arrive after it restarts; one relay preserves order. Verify with `pnpm --filter @reservo/messaging test:integration`
+- [x] 4.1 Implement `OutboxRelay`: a claim batch with `FOR UPDATE SKIP LOCKED` ordered by `seq`, publishing on a confirm channel to `reservo.events` (routing key, `messageId`, persistent), `published_at` set after confirms, attempts and `last_error` on failure, polling with backoff, start/stop; verify the batch and retry logic with unit tests against fake DB and channel ports
+- [x] 4.2 Add relay integration tests (Postgres and RabbitMQ containers): an event reaches a bound queue with the right `messageId` and body; two relays claim disjoint rows; events published while RabbitMQ is stopped arrive after it restarts; one relay preserves order. Verify with `pnpm --filter @reservo/messaging test:integration`
 
 ## 5. Auth service foundation (`services/auth`)
 

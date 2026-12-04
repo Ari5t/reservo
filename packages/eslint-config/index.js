@@ -9,6 +9,15 @@ export const base = [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },
+  {
+    rules: {
+      // `_`-prefixed names and rest siblings mark values left out on purpose.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
+    },
+  },
   { files: ['**/*.test.{ts,tsx,js,mjs}'], languageOptions: { globals: { ...globals.jest } } },
   prettier,
 ];
