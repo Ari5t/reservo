@@ -1,0 +1,228 @@
+# Spec Delta
+
+## Purpose
+
+The single public HTTP entry point for every Reservo client: it authenticates callers, enforces roles and rate limits, makes POST requests safe to retry, and describes the whole public API in one OpenAPI document.
+
+## ADDED Requirements
+
+### Requirement: Explicit route table
+
+The gateway SHALL forward only routes listed in its route table, each naming method, path, upstream service and access rule. Method, path, query and body SHALL reach the upstream unchanged; the upstream status, body and content type SHALL come back unchanged unless it is an error. A request matching no route SHALL get `404` without contacting any upstream.
+
+#### Scenario: Auth route is forwarded
+
+- **GIVEN** Auth is running behind the gateway
+- **WHEN** a client posts a valid registration to `POST /auth/register` on the gateway
+- **THEN** the response is Auth's `201` with the new user
+
+#### Scenario: Unknown route
+
+- **WHEN** a client calls `GET /internal/users` on the gateway
+- **THEN** the response is `404` and no upstream receives a request
+
+### Requirement: Upstream failures
+
+If an upstream service cannot be reached the gateway SHALL return `502`, and if it does not answer within the configured timeout it SHALL return `504`. Neither response SHALL expose upstream host names or stack traces.
+
+#### Scenario: Upstream is down
+
+- **GIVEN** the Auth upstream URL points to a port where nothing listens
+- **WHEN** a client calls `POST /auth/login`
+- **THEN** the response is `502` with a problem+json body that does not contain the upstream URL
+
+### Requirement: Access token authentication
+
+Every route that is not marked public SHALL require `Authorization: Bearer <access token>` signed by Auth, checked for signature, issuer `reservo-auth`, audience `reservo`, expiry and the `sub` and `role` claims. A missing, malformed, expired or otherwise invalid token SHALL get `401` and SHALL NOT reach the upstream.
+
+#### Scenario: No token
+
+- **WHEN** a client calls `GET /auth/me` without an `Authorization` header
+- **THEN** the response is `401` and Auth receives no request
+
+#### Scenario: Token signed by another key
+
+- **WHEN** a client calls `GET /auth/me` with a well-formed token signed by a key other than Auth's
+- **THEN** the response is `401`
+
+#### Scenario: Valid token
+
+- **GIVEN** a logged-in client
+- **WHEN** they call `GET /auth/me` with their access token
+- **THEN** the response is `200` with their user, and the `Authorization` header reached Auth unchanged
+
+### Requirement: Role enforcement
+
+A route MAY restrict access to a list of roles. A caller with a valid token whose role is not in that list SHALL get `403` and the request SHALL NOT reach the upstream.
+
+#### Scenario: Wrong role
+
+- **GIVEN** a route that allows only the `owner` role
+- **WHEN** a logged-in `client` calls it
+- **THEN** the response is `403` and the upstream receives no request
+
+#### Scenario: Allowed role
+
+- **GIVEN** a route that allows only the `owner` role
+- **WHEN** a logged-in `owner` calls it
+- **THEN** the request is forwarded and the upstream's response is returned
+
+### Requirement: Request id
+
+The gateway SHALL take the request id from `X-Request-Id` when it is 1–128 characters of letters, digits, `-`, `_` or `.`, and generate a new UUID otherwise. It SHALL return the id in the `X-Request-Id` response header, forward it upstream in the same header, and include it in every log line for the request.
+
+#### Scenario: Id is generated
+
+- **WHEN** a client calls the gateway without `X-Request-Id`
+- **THEN** the response carries an `X-Request-Id` UUID, and the gateway's log lines for the request contain it
+
+#### Scenario: Client id is kept
+
+- **WHEN** a client sends `X-Request-Id: abc-123`
+- **THEN** the response carries `X-Request-Id: abc-123` and the upstream receives the same value
+
+#### Scenario: Unsafe id is replaced
+
+- **WHEN** a client sends an `X-Request-Id` with a newline or longer than 128 characters
+- **THEN** the gateway uses a newly generated UUID instead
+
+### Requirement: Trace context propagation
+
+The gateway SHALL accept a valid W3C `traceparent` header and forward a `traceparent` with the same trace id upstream; when the header is missing or invalid it SHALL start a new trace. The trace id SHALL appear in every log line for the request.
+
+#### Scenario: Incoming trace is continued
+
+- **WHEN** a client sends a valid `traceparent` with trace id `4bf92f3577b34da6a3ce929d0e0e4736`
+- **THEN** the upstream receives a `traceparent` with that trace id, and the gateway logs contain it
+
+#### Scenario: New trace is started
+
+- **WHEN** a client sends no `traceparent`
+- **THEN** the upstream receives a valid `traceparent` with a new non-zero trace id
+
+### Requirement: Rate limit per client IP
+
+Every request SHALL count against a fixed-window limit for the client IP, kept in Redis so that all gateway instances share it. Over the limit the gateway SHALL return `429` with a `Retry-After` header in seconds and SHALL NOT contact the upstream. The client IP SHALL come from `X-Forwarded-For` only when trusted proxies are configured.
+
+#### Scenario: IP limit reached
+
+- **GIVEN** an IP limit of 5 requests per window
+- **WHEN** one IP sends a 6th request inside the window
+- **THEN** the 6th response is `429` with `Retry-After`, and the upstream received 5 requests
+
+#### Scenario: Spoofed forwarded header
+
+- **GIVEN** no trusted proxy is configured
+- **WHEN** a client over the limit sends a different `X-Forwarded-For` value
+- **THEN** it is still limited by its socket address
+
+### Requirement: Rate limit per user
+
+Requests with a valid access token SHALL also count against a separate per-user limit keyed by the token's `sub`, so one account cannot exceed it from many IPs. Over the limit the gateway SHALL return `429` with `Retry-After`.
+
+#### Scenario: User limit across IPs
+
+- **GIVEN** a per-user limit of 3 requests per window and a higher IP limit
+- **WHEN** one user sends 4 authenticated requests inside the window from two different client IPs
+- **THEN** the 4th response is `429`
+
+### Requirement: Rate limiter outage
+
+If Redis is unreachable, rate limiting SHALL be skipped for that request (fail open) and the gateway SHALL log a warning, so a Redis outage does not take the whole API down.
+
+#### Scenario: Redis down
+
+- **GIVEN** Redis is stopped
+- **WHEN** a client calls a public route without an `Idempotency-Key`
+- **THEN** the request is forwarded and a warning is logged
+
+### Requirement: Idempotent POST replay
+
+On a POST route that supports idempotency, a request with an `Idempotency-Key` header (1–255 printable ASCII characters) SHALL be forwarded once. The response, when its status is below `500`, SHALL be stored for 24 hours and returned for every repeat with the same key, scope and body, with the header `Idempotent-Replayed: true`. Keys are scoped per user, or per client IP for anonymous callers.
+
+#### Scenario: Repeated registration
+
+- **WHEN** a client posts the same registration body to `POST /auth/register` twice with `Idempotency-Key: k1`
+- **THEN** both responses are `201` with identical bodies, the second has `Idempotent-Replayed: true`, and exactly one user exists
+
+#### Scenario: Keys are scoped per caller
+
+- **GIVEN** user A completed a POST with `Idempotency-Key: k1`
+- **WHEN** user B sends a POST to the same route with `Idempotency-Key: k1`
+- **THEN** B's request is forwarded and not answered with A's response
+
+#### Scenario: Server error is not stored
+
+- **GIVEN** the first request with key `k2` got a `5xx` response
+- **WHEN** the client retries with key `k2`
+- **THEN** the request is forwarded again
+
+### Requirement: Idempotency key misuse
+
+A repeat of a stored key with a different request body SHALL get `422`. A repeat while the first request with that key is still in progress SHALL get `409`. Neither SHALL reach the upstream. An invalid key value SHALL get `400`.
+
+#### Scenario: Same key, different body
+
+- **GIVEN** a completed `POST /auth/register` with `Idempotency-Key: k1`
+- **WHEN** the client sends `POST /auth/register` with `k1` and a different email
+- **THEN** the response is `422` and no second user is created
+
+#### Scenario: Concurrent duplicate
+
+- **WHEN** two identical requests with the same key arrive while the upstream is still handling the first
+- **THEN** one is forwarded and the other gets `409`
+
+### Requirement: Token responses are never stored
+
+Routes whose responses carry credentials (`/auth/login`, `/auth/refresh`, `/auth/logout`) SHALL NOT support idempotency: the `Idempotency-Key` header SHALL be ignored on them and their responses SHALL NOT be written to Redis. If Redis is unreachable on a route that supports idempotency and the request has a key, the gateway SHALL return `503` rather than risk a duplicate.
+
+#### Scenario: Login with a key
+
+- **WHEN** a client logs in twice with the same `Idempotency-Key`
+- **THEN** both requests reach Auth, each returns its own token pair, and Redis holds no token
+
+### Requirement: Problem details errors
+
+Every error response from the gateway SHALL be `application/problem+json` (RFC 9457) with `type`, `title`, `status`, `detail` and `requestId`. Upstream error responses SHALL be converted to this format, keeping their status, message and field-level `errors`; upstream problem+json SHALL pass through with `requestId` added. `5xx` bodies SHALL NOT include internal details.
+
+#### Scenario: Gateway error
+
+- **WHEN** a client calls `GET /auth/me` without a token
+- **THEN** the body is problem+json with `status` `401` and the same `requestId` as the `X-Request-Id` response header
+
+#### Scenario: Upstream validation error
+
+- **WHEN** a client registers through the gateway with a 6-character password
+- **THEN** the response is `400` problem+json whose `errors` name the `password` field
+
+### Requirement: OpenAPI document
+
+The gateway SHALL serve one OpenAPI 3.1 document at `GET /openapi.json` (public, not rate limited by user) that lists every route in the route table with its request body, success and error responses, security requirement, allowed roles and whether it accepts `Idempotency-Key`. Request and response schemas SHALL be the same schemas the upstream service validates with.
+
+#### Scenario: Document covers the route table
+
+- **WHEN** a client fetches `GET /openapi.json`
+- **THEN** it is a valid OpenAPI 3.1 document with an operation for every route in the table, and `GET /auth/me` declares bearer security
+
+#### Scenario: Committed copy is current
+
+- **WHEN** the gateway's tests run
+- **THEN** they fail if the committed OpenAPI file differs from the document the gateway generates
+
+### Requirement: Gateway configuration from environment
+
+The gateway SHALL read its port, upstream URLs, Redis URL, Auth public key, trusted-proxy setting, upstream timeout and rate-limit numbers from environment variables, validated at startup. An invalid or missing variable SHALL stop startup with an error naming the variable but not its value.
+
+#### Scenario: Missing public key
+
+- **WHEN** the gateway starts without `AUTH_JWT_PUBLIC_KEY`
+- **THEN** it exits with a non-zero code and an error naming `AUTH_JWT_PUBLIC_KEY`
+
+### Requirement: Secrets never reach gateway logs
+
+The gateway SHALL NOT log request or response bodies, the `Authorization` or `Cookie` headers, or idempotency-stored bodies.
+
+#### Scenario: Login through the gateway
+
+- **WHEN** a user logs in and calls `/auth/me` through the gateway with logging at debug level
+- **THEN** neither the password nor the tokens appear in the gateway's captured logs
