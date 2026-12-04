@@ -5,7 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { type AccessClaims, TokenService } from './token.service.js';
+import type { AccessClaims } from '@reservo/contracts';
+import { TokenService } from './token.service.js';
 
 export interface AuthenticatedRequest extends Request {
   auth: AccessClaims;

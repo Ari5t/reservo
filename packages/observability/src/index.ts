@@ -1,2 +1,6 @@
-/** Placeholder entry point; replaced when this workspace gets real code. */
-export const name = '@reservo/observability';
+export {
+  correlationFromHeaders,
+  pinoHttpCorrelation,
+  type Correlation,
+  type CorrelationRequest,
+} from './correlation.js';

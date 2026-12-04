@@ -1,7 +1,8 @@
 import { importSPKI, jwtVerify, SignJWT, importPKCS8 } from 'jose';
 import { testConfig } from '../test-support/config.js';
 import { decideRefresh } from './refresh-decision.js';
-import { hashRefreshToken, JWT_AUDIENCE, JWT_ISSUER, TokenService } from './token.service.js';
+import { JWT_AUDIENCE, JWT_ISSUER } from '@reservo/contracts';
+import { hashRefreshToken, TokenService } from './token.service.js';
 
 const config = testConfig({ AUTH_ACCESS_TOKEN_TTL: '600', AUTH_REFRESH_TOKEN_TTL: '3600' });
 let tokens: TokenService;

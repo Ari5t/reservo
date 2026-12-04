@@ -1,18 +1,17 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
-import type { UserRole } from '@reservo/contracts';
+import {
+  type AccessClaims,
+  accessClaims,
+  JWT_AUDIENCE,
+  JWT_ISSUER,
+  type UserRole,
+} from '@reservo/contracts';
 import { importPKCS8, importSPKI, jwtVerify, SignJWT, type CryptoKey } from 'jose';
 import type { AuthConfig } from '../config.js';
 import { CONFIG } from '../tokens.js';
 
-export const JWT_ISSUER = 'reservo-auth';
-export const JWT_AUDIENCE = 'reservo';
 const ALG = 'EdDSA';
-
-export interface AccessClaims {
-  sub: string;
-  role: UserRole;
-}
 
 @Injectable()
 export class TokenService implements OnModuleInit {
@@ -49,10 +48,9 @@ export class TokenService implements OnModuleInit {
       audience: JWT_AUDIENCE,
       algorithms: [ALG],
     });
-    if (typeof payload.sub !== 'string' || typeof payload.role !== 'string') {
-      throw new Error('access token is missing sub or role');
-    }
-    return { sub: payload.sub, role: payload.role as UserRole };
+    const claims = accessClaims.safeParse(payload);
+    if (!claims.success) throw new Error('access token is missing sub or role');
+    return { sub: claims.data.sub, role: claims.data.role };
   }
 
   /** A new opaque refresh token, its hash for storage, and its expiry. */

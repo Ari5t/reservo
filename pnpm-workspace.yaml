@@ -16,12 +16,16 @@ catalog:
   '@testcontainers/rabbitmq': ^12.2.2
   '@types/express': ^5.0.6
   '@types/pg': ^8.23.1
+  '@readme/openapi-parser': ^11.0.0
   '@types/supertest': ^7.2.1
   amqplib: ^2.4.3
   drizzle-kit: ^0.31.11
+  ioredis: ^6.1.1
   drizzle-orm: ^0.45.4
   jose: ^6.2.19
   nestjs-pino: ^5.3.2
+  openapi-fetch: ^0.17.0
+  openapi-typescript: ^7.13.0
   pg: ^8.23.1
   pino: ^10.4.0
   pino-http: ^11.0.0
@@ -59,3 +63,8 @@ allowBuilds:
   esbuild: false
   protobufjs: false
   ssh2: false
+
+# openapi-typescript 7 declares typescript ^5 but works with 6 (its generated output is plain types).
+peerDependencyRules:
+  allowedVersions:
+    openapi-typescript>typescript: '6'

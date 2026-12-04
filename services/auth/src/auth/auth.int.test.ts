@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { publicUser, tokenPair } from '@reservo/contracts';
 import request from 'supertest';
 import {
   resetDb,
@@ -271,5 +272,53 @@ describe('secrets stay out of logs and the database', () => {
       expect(dump).not.toContain(Buffer.from(secret).toString('hex'));
     }
     expect(dump).toContain('$argon2id$');
+  });
+});
+
+describe('responses match the published contracts', () => {
+  test('register, login, refresh and me parse with the contracts schemas', async () => {
+    const address = email();
+    const registered = await request(app.url)
+      .post('/auth/register')
+      .send({ email: address, password })
+      .expect(201);
+    expect(publicUser.safeParse(registered.body).error).toBeUndefined();
+
+    const login = await request(app.url)
+      .post('/auth/login')
+      .send({ email: address, password })
+      .expect(200);
+    expect(tokenPair.safeParse(login.body).error).toBeUndefined();
+
+    const refreshed = await refresh(login.body.refreshToken).expect(200);
+    expect(tokenPair.safeParse(refreshed.body).error).toBeUndefined();
+
+    const me = await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${refreshed.body.accessToken}`)
+      .expect(200);
+    expect(publicUser.safeParse(me.body).error).toBeUndefined();
+  });
+});
+
+describe('request correlation', () => {
+  test("the gateway's X-Request-Id and trace id appear in Auth's logs", async () => {
+    const { accessToken } = await registerAndLogin();
+    const before = app.logs.lines.length;
+    const res = await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .set('X-Request-Id', 'abc-123')
+      .set('traceparent', '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01')
+      .expect(200);
+    expect(res.headers['x-request-id']).toBe('abc-123');
+    const lines = app.logs.lines
+      .slice(before)
+      .map(
+        (line) => JSON.parse(line) as { reqId?: string; req?: { id?: string }; traceId?: string },
+      )
+      .filter((line) => line.req?.id === 'abc-123' || line.reqId === 'abc-123');
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((line) => line.traceId === '4bf92f3577b34da6a3ce929d0e0e4736')).toBe(true);
   });
 });

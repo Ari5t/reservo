@@ -1,0 +1,65 @@
+import request from 'supertest';
+import { type Route, routes } from './routes.js';
+import { signToken } from './test-support/keys.js';
+import {
+  type RunningGateway,
+  startGateway,
+  startRedis,
+  startStub,
+  type StubUpstream,
+  type TestRedis,
+} from './test-support/harness.js';
+
+let redis: TestRedis;
+let stub: StubUpstream;
+let gateway: RunningGateway;
+
+const ownerOnly: Route = {
+  method: 'GET',
+  path: '/test/owner-only',
+  upstream: 'auth',
+  access: ['owner'],
+  summary: 'test',
+  tag: 'test',
+  responses: { 200: { description: 'ok' } },
+};
+
+beforeAll(async () => {
+  [redis, stub] = await Promise.all([startRedis(), startStub()]);
+  gateway = await startGateway({
+    env: { AUTH_URL: stub.url, REDIS_URL: redis.url },
+    routes: [...routes, ownerOnly],
+  });
+});
+afterAll(async () => {
+  await gateway?.close();
+  await Promise.all([stub?.close(), redis?.stop()]);
+});
+beforeEach(() => {
+  stub.received.length = 0;
+});
+
+test('no token → 401 problem+json, upstream untouched', async () => {
+  const res = await request(gateway.url).get('/auth/me').expect(401);
+  expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
+  expect(res.body).toMatchObject({ status: 401, requestId: res.headers['x-request-id'] });
+  expect(stub.received).toHaveLength(0);
+});
+
+test('wrong role → 403, upstream untouched', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'client' });
+  await request(gateway.url)
+    .get('/test/owner-only')
+    .set('authorization', `Bearer ${token}`)
+    .expect(403);
+  expect(stub.received).toHaveLength(0);
+});
+
+test('allowed role is forwarded with the Authorization header unchanged', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'owner' });
+  await request(gateway.url)
+    .get('/test/owner-only')
+    .set('authorization', `Bearer ${token}`)
+    .expect(200);
+  expect(stub.received[0]?.headers.authorization).toBe(`Bearer ${token}`);
+});

@@ -21,7 +21,7 @@ import {
   refreshDto,
   type RegisterDto,
   registerDto,
-} from './dto.js';
+} from '@reservo/contracts';
 
 @Controller('auth')
 export class AuthController {
