@@ -51,7 +51,7 @@
 
 ## 9. Integration check
 
-- [ ] 9.1 From a fresh clone, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test` (with Docker stopped), then `pnpm test:integration` and `pnpm format:check`; all must exit 0. Then run the service locally against `pnpm infra:up`: register, log in, refresh and call `/auth/me` with curl, and see the `user.registered` message in the RabbitMQ management UI
+- [x] 9.1 From a fresh clone, run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck`, `pnpm test` (with Docker stopped), then `pnpm test:integration` and `pnpm format:check`; all must exit 0. Then run the service locally against `pnpm infra:up`: register, log in, refresh and call `/auth/me` with curl, and see the `user.registered` message in the RabbitMQ management UI
 
 ## Workflow follow-up
 
