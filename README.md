@@ -2,7 +2,7 @@
 
 A microservice platform for booking time-slot services, starting with sports courts. The architecture and every decision behind it are in [docs/architecture.md](docs/architecture.md); short decision records live in [docs/adr](docs/adr).
 
-Business logic arrives one OpenSpec change at a time. Implemented so far: the Auth service (`services/auth`), the event contracts (`packages/contracts`) and the transactional outbox with its RabbitMQ relay (`packages/messaging`). Other workspaces are still shells.
+Business logic arrives one OpenSpec change at a time. Implemented so far: the API gateway (`services/gateway`) with its typed client (`packages/api-client`), the Auth service (`services/auth`), the event and API contracts (`packages/contracts`), request correlation (`packages/observability`) and the transactional outbox with its RabbitMQ relay (`packages/messaging`). Other workspaces are still shells.
 
 ## Prerequisites
 
@@ -83,13 +83,49 @@ Each registration publishes `user.registered` to the `reservo.events` exchange i
 
 After changing `services/auth/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/auth db:generate` and commit the SQL file.
 
+## API gateway
+
+The single public entry point (port 3000). It forwards the routes listed in `services/gateway/src/routes.ts` and answers everything else with `404`. Along the way it:
+
+- checks the access token and the route's roles (`401`, `403`);
+- rate-limits per IP and per user in Redis (`429` with `Retry-After`);
+- replays `POST` responses for a repeated `Idempotency-Key` for 24 hours;
+- returns every error as `application/problem+json` with a `requestId`.
+
+Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md).
+
+With Auth running (above), start Redis (`pnpm infra:up` already did) and the gateway:
+
+```bash
+pnpm --filter @reservo/gateway dev
+curl -s localhost:3000/auth/me            # 401 problem+json
+curl -s localhost:3000/openapi.json       # the whole public API
+```
+
+The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
+
+**Adding a route:**
+
+1. Add an entry to `routes.ts` with its method, path, upstream, `access` (`'public'` or a list of roles), `idempotent` (never on routes that return credentials) and Zod schemas from `packages/contracts`.
+2. For a new service, add its upstream URL to the config.
+3. Regenerate the OpenAPI document and the client types:
+
+```bash
+pnpm --filter @reservo/gateway openapi          # writes packages/api-client/openapi.json
+pnpm --filter @reservo/api-client build
+```
+
+A gateway test fails if the committed `openapi.json` is stale.
+
+**Client:** `createApiClient({ baseUrl, getAccessToken })` from `@reservo/api-client` returns a client typed by that document: `api.GET('/auth/me')` gives `{ data, error }`, and `error` is the problem body.
+
 ## Layout
 
 ```text
 apps/web               Next.js app (shell)
-services/*             NestJS services (shells)
+services/*             NestJS services (auth and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
-packages/*             contracts, messaging, observability, api-client, mcp-server (shells)
+packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
 packages/tsconfig      shared TypeScript presets
 packages/eslint-config shared ESLint config, including the solune-ui import boundary
 packages/jest-config   shared Jest preset (SWC)

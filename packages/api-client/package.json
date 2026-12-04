@@ -3,10 +3,25 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "openapi.json"
+  ],
   "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc",
-    "test": "jest"
+    "generate": "openapi-typescript openapi.json -o src/schema.gen.ts",
+    "build": "pnpm generate && tsc -p tsconfig.build.json",
+    "lint": "pnpm generate && eslint .",
+    "typecheck": "pnpm generate && tsc",
+    "test": "pnpm generate && jest"
+  },
+  "dependencies": {
+    "openapi-fetch": "catalog:"
   },
   "devDependencies": {
     "@reservo/eslint-config": "workspace:*",
@@ -16,6 +31,7 @@
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
+    "openapi-typescript": "catalog:",
     "typescript": "catalog:"
   }
 }

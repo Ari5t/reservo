@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./dist/testing.js"
+    }
+  },
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch --exec \"node --env-file-if-exists=../../.env\"",
@@ -23,6 +29,7 @@
     "@node-rs/argon2": "catalog:",
     "@reservo/contracts": "workspace:*",
     "@reservo/messaging": "workspace:*",
+    "@reservo/observability": "workspace:*",
     "drizzle-orm": "catalog:",
     "jose": "catalog:",
     "nestjs-pino": "catalog:",

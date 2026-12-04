@@ -1,6 +1,7 @@
 import type { DestinationStream } from 'pino';
 import { type DynamicModule, Module } from '@nestjs/common';
 import { recordEvent } from '@reservo/messaging';
+import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
@@ -43,6 +44,8 @@ export class AppModule {
           pinoHttp: [
             {
               level: config.LOG_LEVEL,
+              // Request id from the gateway's X-Request-Id; traceId on every line.
+              ...pinoHttpCorrelation(),
               redact: { paths: REDACT_PATHS, censor: '[redacted]' },
               // Never attach request or response bodies to logs.
               serializers: {

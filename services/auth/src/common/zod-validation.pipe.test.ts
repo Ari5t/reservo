@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import type { z } from 'zod';
-import { ZodValidationPipe, type FieldError } from '../common/zod-validation.pipe.js';
-import { loginDto, refreshDto, registerDto } from './dto.js';
+import { loginDto, refreshDto, registerDto } from '@reservo/contracts';
+import { ZodValidationPipe, type FieldError } from './zod-validation.pipe.js';
 
 const fieldErrors = (schema: z.ZodType, body: unknown): FieldError[] => {
   try {

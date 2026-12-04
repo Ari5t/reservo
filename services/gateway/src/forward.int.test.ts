@@ -1,0 +1,136 @@
+import request from 'supertest';
+import {
+  type RunningGateway,
+  startGateway,
+  startRedis,
+  startStub,
+  type StubUpstream,
+  type TestRedis,
+} from './test-support/harness.js';
+
+let redis: TestRedis;
+let stub: StubUpstream;
+let gateway: RunningGateway;
+
+beforeAll(async () => {
+  [redis, stub] = await Promise.all([startRedis(), startStub()]);
+  gateway = await startGateway({
+    env: { AUTH_URL: stub.url, REDIS_URL: redis.url, UPSTREAM_TIMEOUT_MS: 500 },
+  });
+});
+afterAll(async () => {
+  await gateway?.close();
+  await Promise.all([stub?.close(), redis?.stop()]);
+});
+beforeEach(() => {
+  stub.received.length = 0;
+  stub.handle((req, res) => {
+    res.writeHead(201, {
+      'content-type': 'application/json',
+      'x-internal': 'secret',
+      location: '/x',
+    });
+    res.end(JSON.stringify({ echoed: req.body, url: req.url }));
+  });
+});
+
+const TRACE = '4bf92f3577b34da6a3ce929d0e0e4736';
+
+describe('forwarding', () => {
+  test('method, path, query and body reach the upstream; status and body come back', async () => {
+    const res = await request(gateway.url)
+      .post('/auth/register?source=web')
+      .set('content-type', 'application/json')
+      .set('cookie', 'session=abc')
+      .send('{"email":"ann@example.com"}')
+      .expect(201);
+    expect(res.body).toEqual({
+      echoed: '{"email":"ann@example.com"}',
+      url: '/auth/register?source=web',
+    });
+    expect(res.headers.location).toBe('/x');
+    expect(res.headers['x-internal']).toBeUndefined();
+    const [received] = stub.received;
+    expect(received?.method).toBe('POST');
+    expect(received?.headers['content-type']).toBe('application/json');
+    expect(received?.headers.cookie).toBeUndefined();
+  });
+
+  test('request id and trace context are sent upstream and logged', async () => {
+    const res = await request(gateway.url)
+      .post('/auth/login')
+      .set('x-request-id', 'abc-123')
+      .set('traceparent', `00-${TRACE}-00f067aa0ba902b7-01`)
+      .send({})
+      .expect(201);
+    expect(res.headers['x-request-id']).toBe('abc-123');
+    const [received] = stub.received;
+    expect(received?.headers['x-request-id']).toBe('abc-123');
+    expect(received?.headers.traceparent).toMatch(new RegExp(`^00-${TRACE}-[0-9a-f]{16}-01$`));
+    expect(received?.headers.traceparent).not.toContain('00f067aa0ba902b7');
+    const lines = gateway.logs.lines.map((line) => JSON.parse(line) as Record<string, unknown>);
+    expect(
+      lines.some(
+        (line) => (line.req as { id?: string })?.id === 'abc-123' && line.traceId === TRACE,
+      ),
+    ).toBe(true);
+  });
+
+  test('a generated request id is returned, sent upstream and logged', async () => {
+    const res = await request(gateway.url).post('/auth/login').send({}).expect(201);
+    const id = res.headers['x-request-id'];
+    expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(stub.received[0]?.headers['x-request-id']).toBe(id);
+    expect(stub.received[0]?.headers.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+    expect(gateway.logs.text).toContain(id);
+  });
+
+  test('an unknown route is 404 problem+json and never reaches the upstream', async () => {
+    const res = await request(gateway.url).get('/internal/users').expect(404);
+    expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
+    expect(res.body).toMatchObject({ status: 404, requestId: res.headers['x-request-id'] });
+    expect(stub.received).toHaveLength(0);
+  });
+
+  test('an upstream validation error becomes 400 problem+json keeping field errors', async () => {
+    stub.handle((_req, res) => {
+      res.writeHead(400, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          statusCode: 400,
+          message: 'Validation failed',
+          errors: [{ field: 'password', message: 'Too small' }],
+        }),
+      );
+    });
+    const res = await request(gateway.url).post('/auth/register').send({}).expect(400);
+    expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
+    expect(res.body).toMatchObject({
+      status: 400,
+      detail: 'Validation failed',
+      errors: [{ field: 'password', message: 'Too small' }],
+      requestId: res.headers['x-request-id'],
+    });
+  });
+
+  test('an upstream that does not answer in time is 504', async () => {
+    stub.handle(() => undefined); // never responds
+    const res = await request(gateway.url).post('/auth/login').send({}).expect(504);
+    expect(res.body.status).toBe(504);
+  });
+});
+
+describe('upstream down', () => {
+  test('502 problem+json without the upstream address', async () => {
+    const down = await startGateway({
+      env: { AUTH_URL: 'http://127.0.0.1:1', REDIS_URL: redis.url },
+    });
+    try {
+      const res = await request(down.url).post('/auth/login').send({}).expect(502);
+      expect(res.headers['content-type']).toMatch(/^application\/problem\+json/);
+      expect(JSON.stringify(res.body)).not.toContain('127.0.0.1');
+    } finally {
+      await down.close();
+    }
+  });
+});

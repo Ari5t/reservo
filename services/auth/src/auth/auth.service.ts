@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import type { TokenPair } from '@reservo/contracts';
 import { and, eq, isNull } from 'drizzle-orm';
 import { DB, type Database } from '../db/database.module.js';
 import { refreshTokens, users } from '../db/schema.js';
@@ -8,12 +9,7 @@ import { UsersService } from '../users/users.service.js';
 import { decideRefresh } from './refresh-decision.js';
 import { hashRefreshToken, TokenService } from './token.service.js';
 
-export interface TokenPair {
-  accessToken: string;
-  refreshToken: string;
-  tokenType: 'Bearer';
-  expiresIn: number;
-}
+export type { TokenPair };
 
 /** One body for every credential failure, so responses reveal nothing. */
 export const INVALID_CREDENTIALS = 'Invalid credentials';
