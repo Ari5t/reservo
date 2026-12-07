@@ -47,8 +47,8 @@
 
 ## 9. Docs and verification
 
-- [ ] 9.1 Write ADR 0005 (slot calculation: time zones, DST, start step, per-minute pricing) and ADR 0006 (busy-time projection, inbox and dead-lettering), update the Catalog row in `docs/architecture.md` (also consumes `booking.held` and `booking.expired`), and add Catalog to `README.md` and `.env.example`; verify every command in the README runs as written
-- [ ] 9.2 From a fresh clone: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test` with Docker stopped, and `pnpm test:integration`; then run Auth, Catalog and the gateway locally, seed, and fetch availability for a seeded venue through the gateway
+- [x] 9.1 Write ADR 0005 (slot calculation: time zones, DST, start step, per-minute pricing) and ADR 0006 (busy-time projection, inbox and dead-lettering), update the Catalog row in `docs/architecture.md` (also consumes `booking.held` and `booking.expired`), and add Catalog to `README.md` and `.env.example`; verify every command in the README runs as written
+- [x] 9.2 From a fresh clone: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test` with Docker stopped, and `pnpm test:integration`; then run Auth, Catalog and the gateway locally, seed, and fetch availability for a seeded venue through the gateway
 
 ## Workflow follow-up
 
