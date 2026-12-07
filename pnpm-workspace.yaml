@@ -5,6 +5,7 @@ packages:
 
 # Shared dev-tool versions; workspaces reference them as "catalog:".
 catalog:
+  '@internationalized/date': ^3.12.4
   '@nestjs/cli': ^12.0.15
   '@nestjs/common': ^12.6.3
   '@nestjs/core': ^12.6.3

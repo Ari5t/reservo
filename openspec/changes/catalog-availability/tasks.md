@@ -13,16 +13,16 @@
 
 ## 3. Catalog service foundation (`services/catalog`)
 
-- [ ] 3.1 Turn the shell into a NestJS 12 app on the `auth` template (config schema with `ConfigError`, pino redaction, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, graceful shutdown); verify with a config unit test and an `AppModule` boot test
-- [ ] 3.2 Add the Drizzle schema with `int4range` and `tstzrange` custom types, the `btree_gist` extension, the pricing exclusion constraint, the `NULLS NOT DISTINCT` exception key and the busy-interval GiST index; generate the first migration and add `runMigrations`; verify that migrating twice is a no-op and that two overlapping `pricing_rule_days` rows raise `23P01`, in an integration test
+- [x] 3.1 Turn the shell into a NestJS 12 app on the `auth` template (config schema with `ConfigError`, pino redaction, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, graceful shutdown); verify with a config unit test and an `AppModule` boot test
+- [x] 3.2 Add the Drizzle schema with `int4range` and `tstzrange` custom types, the `btree_gist` extension, the pricing exclusion constraint, the `NULLS NOT DISTINCT` exception key and the busy-interval GiST index; generate the first migration and add `runMigrations`; verify that migrating twice is a no-op and that two overlapping `pricing_rule_days` rows raise `23P01`, in an integration test
 - [ ] 3.3 Add the test harness (Postgres, Redis and RabbitMQ containers, `startApp` with a fixed clock, test key pair and token helper, `resetDb`); verify with a smoke integration test that boots the app and gets `200` from `GET /venues`
-- [ ] 3.4 Add `BearerAuthGuard` and the `@Roles` decorator (EdDSA via `jose`, issuer, audience, `accessClaims`); verify with unit tests for a missing, expired, wrong-key and wrong-role token
+- [x] 3.4 Add `BearerAuthGuard` and the `@Roles` decorator (EdDSA via `jose`, issuer, audience, `accessClaims`); verify with unit tests for a missing, expired, wrong-key and wrong-role token
 
 ## 4. Slot calculation (pure)
 
-- [ ] 4.1 Implement the opening-interval resolver (regular hours, venue exception, resource exception, venue closure wins) and the slot grid in elapsed time with `@internationalized/date`; verify with unit tests for the grid, split hours, closure, special hours, today with a fixed `now`, spring forward and fall back in `Europe/Warsaw`
-- [ ] 4.2 Add busy-time filtering (half-open overlap, held counts only until `holdExpiresAt`); verify with unit tests for the confirmed-booking, touching-boundary and expired-hold scenarios
-- [ ] 4.3 Implement per-minute pricing with integer half-up rounding; verify with unit tests for every slot-price scenario (off-peak, crossing in, starting at the boundary, crossing out, weekend) plus a rounding case and a DST-day peak window
+- [x] 4.1 Implement the opening-interval resolver (regular hours, venue exception, resource exception, venue closure wins) and the slot grid in elapsed time with `@internationalized/date`; verify with unit tests for the grid, split hours, closure, special hours, today with a fixed `now`, spring forward and fall back in `Europe/Warsaw`
+- [x] 4.2 Add busy-time filtering (half-open overlap, held counts only until `holdExpiresAt`); verify with unit tests for the confirmed-booking, touching-boundary and expired-hold scenarios
+- [x] 4.3 Implement per-minute pricing with integer half-up rounding; verify with unit tests for every slot-price scenario (off-peak, crossing in, starting at the boundary, crossing out, weekend) plus a rounding case and a DST-day peak window
 
 ## 5. Venue management
 
