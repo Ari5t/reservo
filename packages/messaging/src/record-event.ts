@@ -8,12 +8,18 @@ import { outbox } from './outbox-table.js';
 export type PgExecutor = PgDatabase<PgQueryResultHKT, any, any>;
 
 /** Builds an event envelope with a fresh id and the current time. */
-export function newEvent<const E extends KnownEvent>(
-  type: E['type'],
-  version: E['version'],
-  data: E['data'],
-): E {
-  return { eventId: randomUUID(), type, version, occurredAt: new Date().toISOString(), data } as E;
+export function newEvent<const T extends KnownEvent['type']>(
+  type: T,
+  version: Extract<KnownEvent, { type: T }>['version'],
+  data: Extract<KnownEvent, { type: T }>['data'],
+): Extract<KnownEvent, { type: T }> {
+  return {
+    eventId: randomUUID(),
+    type,
+    version,
+    occurredAt: new Date().toISOString(),
+    data,
+  } as Extract<KnownEvent, { type: T }>;
 }
 
 /**

@@ -1,9 +1,21 @@
 import type { z } from 'zod';
+import {
+  bookingCancelledV1,
+  bookingConfirmedV1,
+  bookingExpiredV1,
+  bookingHeldV1,
+} from './booking.js';
 import { userRegisteredV1 } from './user-registered.js';
+import { venueUpdatedV1 } from './venue-updated.js';
 
 /** Every event schema by `type@version`. Producers and consumers look schemas up here. */
 export const events = {
   'user.registered@1': userRegisteredV1,
+  'venue.updated@1': venueUpdatedV1,
+  'booking.held@1': bookingHeldV1,
+  'booking.confirmed@1': bookingConfirmedV1,
+  'booking.cancelled@1': bookingCancelledV1,
+  'booking.expired@1': bookingExpiredV1,
 } as const;
 
 export type EventKey = keyof typeof events;
