@@ -149,12 +149,8 @@
           "name": "opening_hours_venue_id_venues_id_fk",
           "tableFrom": "opening_hours",
           "tableTo": "venues",
-          "columnsFrom": [
-            "venue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["venue_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -162,11 +158,7 @@
       "compositePrimaryKeys": {
         "opening_hours_venue_id_weekday_start_min_pk": {
           "name": "opening_hours_venue_id_weekday_start_min_pk",
-          "columns": [
-            "venue_id",
-            "weekday",
-            "start_min"
-          ]
+          "columns": ["venue_id", "weekday", "start_min"]
         }
       },
       "uniqueConstraints": {},
@@ -294,12 +286,8 @@
           "name": "pricing_rule_days_rule_id_pricing_rules_id_fk",
           "tableFrom": "pricing_rule_days",
           "tableTo": "pricing_rules",
-          "columnsFrom": [
-            "rule_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["rule_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -307,10 +295,7 @@
       "compositePrimaryKeys": {
         "pricing_rule_days_rule_id_weekday_pk": {
           "name": "pricing_rule_days_rule_id_weekday_pk",
-          "columns": [
-            "rule_id",
-            "weekday"
-          ]
+          "columns": ["rule_id", "weekday"]
         }
       },
       "uniqueConstraints": {},
@@ -389,12 +374,8 @@
           "name": "pricing_rules_service_id_services_id_fk",
           "tableFrom": "pricing_rules",
           "tableTo": "services",
-          "columnsFrom": [
-            "service_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["service_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -471,12 +452,8 @@
           "name": "resources_venue_id_venues_id_fk",
           "tableFrom": "resources",
           "tableTo": "venues",
-          "columnsFrom": [
-            "venue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["venue_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -536,12 +513,8 @@
           "name": "schedule_exceptions_venue_id_venues_id_fk",
           "tableFrom": "schedule_exceptions",
           "tableTo": "venues",
-          "columnsFrom": [
-            "venue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["venue_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         },
@@ -549,12 +522,8 @@
           "name": "schedule_exceptions_resource_id_resources_id_fk",
           "tableFrom": "schedule_exceptions",
           "tableTo": "resources",
-          "columnsFrom": [
-            "resource_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["resource_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -564,11 +533,7 @@
         "schedule_exceptions_target_date_key": {
           "name": "schedule_exceptions_target_date_key",
           "nullsNotDistinct": true,
-          "columns": [
-            "venue_id",
-            "resource_id",
-            "date"
-          ]
+          "columns": ["venue_id", "resource_id", "date"]
         }
       },
       "policies": {},
@@ -598,12 +563,8 @@
           "name": "service_resources_service_id_services_id_fk",
           "tableFrom": "service_resources",
           "tableTo": "services",
-          "columnsFrom": [
-            "service_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["service_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -611,12 +572,8 @@
           "name": "service_resources_resource_id_resources_id_fk",
           "tableFrom": "service_resources",
           "tableTo": "resources",
-          "columnsFrom": [
-            "resource_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["resource_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
@@ -624,10 +581,7 @@
       "compositePrimaryKeys": {
         "service_resources_service_id_resource_id_pk": {
           "name": "service_resources_service_id_resource_id_pk",
-          "columns": [
-            "service_id",
-            "resource_id"
-          ]
+          "columns": ["service_id", "resource_id"]
         }
       },
       "uniqueConstraints": {},
@@ -718,12 +672,8 @@
           "name": "services_venue_id_venues_id_fk",
           "tableFrom": "services",
           "tableTo": "venues",
-          "columnsFrom": [
-            "venue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["venue_id"],
+          "columnsTo": ["id"],
           "onDelete": "no action",
           "onUpdate": "no action"
         }
