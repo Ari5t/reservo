@@ -15,7 +15,7 @@
 
 - [x] 3.1 Turn the shell into a NestJS 12 app on the `auth` template (config schema with `ConfigError`, pino redaction, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, graceful shutdown); verify with a config unit test and an `AppModule` boot test
 - [x] 3.2 Add the Drizzle schema with `int4range` and `tstzrange` custom types, the `btree_gist` extension, the pricing exclusion constraint, the `NULLS NOT DISTINCT` exception key and the busy-interval GiST index; generate the first migration and add `runMigrations`; verify that migrating twice is a no-op and that two overlapping `pricing_rule_days` rows raise `23P01`, in an integration test
-- [ ] 3.3 Add the test harness (Postgres, Redis and RabbitMQ containers, `startApp` with a fixed clock, test key pair and token helper, `resetDb`); verify with a smoke integration test that boots the app and gets `200` from `GET /venues`
+- [x] 3.3 Add the test harness (Postgres, Redis and RabbitMQ containers, `startApp` with a fixed clock, test key pair and token helper, `resetDb`); verify with a smoke integration test that boots the app and gets `200` from `GET /venues`
 - [x] 3.4 Add `BearerAuthGuard` and the `@Roles` decorator (EdDSA via `jose`, issuer, audience, `accessClaims`); verify with unit tests for a missing, expired, wrong-key and wrong-role token
 
 ## 4. Slot calculation (pure)
@@ -26,10 +26,10 @@
 
 ## 5. Venue management
 
-- [ ] 5.1 Implement `VenueChanges.apply` (ownership `FOR UPDATE`, revision bump, `venue.updated` in the same transaction, cache invalidation after commit) and venue create/update/archive plus the owner reads; verify with integration tests: create sets the owner and revision 1 with one event, another owner gets `404`, a client gets `403`, no token gets `401`, a `400` records no event
-- [ ] 5.2 Add resource and service endpoints (create, update, archive, service-to-resource links within the venue); verify with integration tests for attributes kept as sent, a service on another venue's resource returning `400`, and an archived court disappearing from public reads and staying visible to its owner
-- [ ] 5.3 Add opening hours (`PUT`, replaced as a whole), exceptions (add and delete, `409` on a second one for the same date and target) and pricing rules (add and delete, `409` from the exclusion constraint); verify with integration tests for split days, overlaps, past-midnight hours, holiday closure, court maintenance and overlapping rules
-- [ ] 5.4 Add the public list (category filter, keyset pagination) and venue read with no owner id; verify with integration tests for read, unknown, archived and paging
+- [x] 5.1 Implement `VenueChanges.apply` (ownership `FOR UPDATE`, revision bump, `venue.updated` in the same transaction, cache invalidation after commit) and venue create/update/archive plus the owner reads; verify with integration tests: create sets the owner and revision 1 with one event, another owner gets `404`, a client gets `403`, no token gets `401`, a `400` records no event
+- [x] 5.2 Add resource and service endpoints (create, update, archive, service-to-resource links within the venue); verify with integration tests for attributes kept as sent, a service on another venue's resource returning `400`, and an archived court disappearing from public reads and staying visible to its owner
+- [x] 5.3 Add opening hours (`PUT`, replaced as a whole), exceptions (add and delete, `409` on a second one for the same date and target) and pricing rules (add and delete, `409` from the exclusion constraint); verify with integration tests for split days, overlaps, past-midnight hours, holiday closure, court maintenance and overlapping rules
+- [x] 5.4 Add the public list (category filter, keyset pagination) and venue read with no owner id; verify with integration tests for read, unknown, archived and paging
 
 ## 6. Busy-time projection and availability
 

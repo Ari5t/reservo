@@ -3,11 +3,16 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
 import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
+import { AvailabilityCache } from './cache/availability-cache.js';
 import { createRedis, RedisLifecycle } from './cache/redis.js';
 import type { CatalogConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
 import { OutboxRelayService } from './outbox/outbox-relay.service.js';
 import { CLOCK, type Clock, CONFIG, REDIS } from './tokens.js';
+import { OwnerVenuesController } from './venues/owner-venues.controller.js';
+import { PublicVenuesController } from './venues/public-venues.controller.js';
+import { VenueChanges } from './venues/venue-changes.js';
+import { VenuesService } from './venues/venues.service.js';
 
 /** Paths pino replaces with "[redacted]". Bodies are never logged at all. */
 export const REDACT_PATHS = [
@@ -64,8 +69,15 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [],
-      providers: [BearerAuthGuard, RedisLifecycle, ...(background ? [OutboxRelayService] : [])],
+      controllers: [PublicVenuesController, OwnerVenuesController],
+      providers: [
+        BearerAuthGuard,
+        RedisLifecycle,
+        AvailabilityCache,
+        VenueChanges,
+        VenuesService,
+        ...(background ? [OutboxRelayService] : []),
+      ],
     };
   }
 }

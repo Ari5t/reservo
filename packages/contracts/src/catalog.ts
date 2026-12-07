@@ -253,6 +253,8 @@ export const venueListJson = z.strictObject({
   items: z.array(venueSummaryJson),
   nextCursor: z.string().nullable(),
 });
+/** The caller's own venues, archived ones included. */
+export const ownerVenueListJson = z.strictObject({ items: z.array(venueJson) });
 export const slotJson = z.strictObject({
   resourceId: z.uuid(),
   start: timestamp,
@@ -274,5 +276,6 @@ export type ExceptionJson = z.infer<typeof exceptionJson>;
 export type VenueSummaryJson = z.infer<typeof venueSummaryJson>;
 export type VenueJson = z.infer<typeof venueJson>;
 export type VenueListJson = z.infer<typeof venueListJson>;
+export type OwnerVenueListJson = z.infer<typeof ownerVenueListJson>;
 export type SlotJson = z.infer<typeof slotJson>;
 export type AvailabilityJson = z.infer<typeof availabilityJson>;
