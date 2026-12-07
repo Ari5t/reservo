@@ -1,16 +1,35 @@
 import {
+  availabilityJson,
+  availabilityQuery,
+  exceptionCreateDto,
+  exceptionJson,
   loginDto,
   logoutDto,
+  openingHoursDto,
+  ownerVenueListJson,
+  pricingRuleCreateDto,
+  pricingRuleJson,
   publicUser,
   refreshDto,
   registerDto,
+  resourceCreateDto,
+  resourceJson,
+  resourceUpdateDto,
+  serviceCreateDto,
+  serviceJson,
+  serviceUpdateDto,
   tokenPair,
   type UserRole,
   userRoles,
+  venueCreateDto,
+  venueJson,
+  venueListJson,
+  venueListQuery,
+  venueUpdateDto,
 } from '@reservo/contracts';
 import type { z } from 'zod';
 
-export type Upstream = 'auth';
+export type Upstream = 'auth' | 'catalog';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface RouteResponse {
@@ -30,11 +49,169 @@ export interface Route {
   summary: string;
   tag: string;
   request?: z.ZodType;
+  /** Query string schema; documented as query parameters. The upstream validates it. */
+  query?: z.ZodType;
   /** Success and route-specific error responses; common errors are added to the document. */
   responses: Record<number, RouteResponse>;
 }
 
 export const ALL_ROLES = userRoles;
+
+const OWNER = ['owner'] as const;
+const notFound = { description: 'No such venue, or not yours' };
+/** An owner-only Catalog route; creates take `Idempotency-Key`. */
+const owner = (
+  method: HttpMethod,
+  path: string,
+  summary: string,
+  responses: Route['responses'],
+  request?: z.ZodType,
+): Route => ({
+  method,
+  path,
+  upstream: 'catalog',
+  access: OWNER,
+  idempotent: method === 'POST' && responses[201] !== undefined,
+  summary,
+  tag: 'catalog',
+  ...(request && { request }),
+  responses: { ...responses, 404: notFound },
+});
+
+const catalogRoutes: Route[] = [
+  {
+    method: 'GET',
+    path: '/venues',
+    upstream: 'catalog',
+    access: 'public',
+    summary: 'List active venues',
+    tag: 'catalog',
+    query: venueListQuery,
+    responses: {
+      200: { description: 'A page of venues', schema: venueListJson },
+      400: { description: 'Invalid query' },
+    },
+  },
+  {
+    method: 'GET',
+    path: '/venues/:venueId',
+    upstream: 'catalog',
+    access: 'public',
+    summary: 'An active venue with its resources, services, hours and prices',
+    tag: 'catalog',
+    responses: {
+      200: { description: 'The venue', schema: venueJson },
+      404: { description: 'No such active venue' },
+    },
+  },
+  {
+    method: 'GET',
+    path: '/venues/:venueId/availability',
+    upstream: 'catalog',
+    access: 'public',
+    summary: 'Free slots of a service, with a price each',
+    tag: 'catalog',
+    query: availabilityQuery,
+    responses: {
+      200: { description: 'Free slots in the venue time zone', schema: availabilityJson },
+      400: { description: 'Invalid query' },
+      404: { description: 'Unknown venue, service or resource' },
+    },
+  },
+  owner('GET', '/owner/venues', "The caller's venues, archived ones included", {
+    200: { description: 'Your venues', schema: ownerVenueListJson },
+  }),
+  owner('GET', '/owner/venues/:venueId', 'One of your venues', {
+    200: { description: 'The venue', schema: venueJson },
+  }),
+  owner(
+    'POST',
+    '/venues',
+    'Create a venue',
+    { 201: { description: 'The new venue', schema: venueJson } },
+    venueCreateDto,
+  ),
+  owner(
+    'PATCH',
+    '/venues/:venueId',
+    'Update a venue',
+    { 200: { description: 'The venue', schema: venueJson } },
+    venueUpdateDto,
+  ),
+  owner('POST', '/venues/:venueId/archive', 'Archive a venue', {
+    200: { description: 'The archived venue', schema: venueJson },
+  }),
+  owner(
+    'POST',
+    '/venues/:venueId/resources',
+    'Add a resource',
+    { 201: { description: 'The new resource', schema: resourceJson } },
+    resourceCreateDto,
+  ),
+  owner(
+    'PATCH',
+    '/venues/:venueId/resources/:resourceId',
+    'Update a resource',
+    { 200: { description: 'The resource', schema: resourceJson } },
+    resourceUpdateDto,
+  ),
+  owner('POST', '/venues/:venueId/resources/:resourceId/archive', 'Archive a resource', {
+    200: { description: 'The archived resource', schema: resourceJson },
+  }),
+  owner(
+    'POST',
+    '/venues/:venueId/services',
+    'Add a service',
+    { 201: { description: 'The new service', schema: serviceJson } },
+    serviceCreateDto,
+  ),
+  owner(
+    'PATCH',
+    '/venues/:venueId/services/:serviceId',
+    'Update a service',
+    { 200: { description: 'The service', schema: serviceJson } },
+    serviceUpdateDto,
+  ),
+  owner('POST', '/venues/:venueId/services/:serviceId/archive', 'Archive a service', {
+    200: { description: 'The archived service', schema: serviceJson },
+  }),
+  owner(
+    'PUT',
+    '/venues/:venueId/opening-hours',
+    'Replace the weekly opening hours',
+    { 200: { description: 'The opening hours', schema: openingHoursDto } },
+    openingHoursDto,
+  ),
+  owner(
+    'POST',
+    '/venues/:venueId/exceptions',
+    'Add a closure or special hours for a date',
+    {
+      201: { description: 'The exception', schema: exceptionJson },
+      409: { description: 'An exception for that date and target exists' },
+    },
+    exceptionCreateDto,
+  ),
+  owner('DELETE', '/venues/:venueId/exceptions/:exceptionId', 'Remove an exception', {
+    204: { description: 'Removed' },
+  }),
+  owner(
+    'POST',
+    '/venues/:venueId/services/:serviceId/pricing-rules',
+    'Add a pricing rule',
+    {
+      201: { description: 'The rule', schema: pricingRuleJson },
+      409: { description: 'Overlaps another rule of the service' },
+    },
+    pricingRuleCreateDto,
+  ),
+  owner(
+    'DELETE',
+    '/venues/:venueId/services/:serviceId/pricing-rules/:ruleId',
+    'Remove a pricing rule',
+    { 204: { description: 'Removed' } },
+  ),
+];
 
 /** Every public route. Anything not listed here is 404 at the gateway. */
 export const routes: readonly Route[] = [
@@ -91,6 +268,7 @@ export const routes: readonly Route[] = [
     tag: 'auth',
     responses: { 200: { description: 'The caller', schema: publicUser } },
   },
+  ...catalogRoutes,
 ];
 
 /** Finds the route for a method and path (query string ignored). */

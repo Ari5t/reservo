@@ -3,6 +3,7 @@ import { keyPair } from './test-support/keys.js';
 
 const validEnv = () => ({
   AUTH_URL: 'http://127.0.0.1:3001',
+  CATALOG_URL: 'http://127.0.0.1:3002',
   REDIS_URL: 'redis://:secret-redis-pass@127.0.0.1:6379',
   AUTH_JWT_PUBLIC_KEY: keyPair().publicKey.replace(/\n/g, '\\n'),
 });

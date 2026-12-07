@@ -27,7 +27,7 @@ const ownerOnly: Route = {
 beforeAll(async () => {
   [redis, stub] = await Promise.all([startRedis(), startStub()]);
   gateway = await startGateway({
-    env: { AUTH_URL: stub.url, REDIS_URL: redis.url },
+    env: { AUTH_URL: stub.url, CATALOG_URL: stub.url, REDIS_URL: redis.url },
     routes: [...routes, ownerOnly],
   });
 });
@@ -62,4 +62,22 @@ test('allowed role is forwarded with the Authorization header unchanged', async 
     .set('authorization', `Bearer ${token}`)
     .expect(200);
   expect(stub.received[0]?.headers.authorization).toBe(`Bearer ${token}`);
+});
+
+test('a client token on POST /venues → 403, Catalog untouched', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'client' });
+  await request(gateway.url)
+    .post('/venues')
+    .set('authorization', `Bearer ${token}`)
+    .send({ name: 'X', category: 'padel', timeZone: 'Europe/Lisbon', currency: 'EUR' })
+    .expect(403);
+  expect(stub.received).toHaveLength(0);
+});
+
+test('public catalog reads are forwarded with the query string', async () => {
+  await request(gateway.url).get('/venues?category=padel&limit=2').expect(200);
+  expect(stub.received.at(-1)).toMatchObject({
+    method: 'GET',
+    url: '/venues?category=padel&limit=2',
+  });
 });

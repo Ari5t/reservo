@@ -39,7 +39,7 @@
 
 ## 7. Gateway and API client
 
-- [ ] 7.1 Add the `catalog` upstream, `CATALOG_URL`, and all Catalog routes with their access rules, idempotent creates and schemas from `@reservo/contracts`; regenerate the committed OpenAPI file and `packages/api-client`; verify with the gateway's route, OpenAPI and client sync tests, and an integration test that a `client` token gets `403` on `POST /venues` without reaching Catalog
+- [x] 7.1 Add the `catalog` upstream, `CATALOG_URL`, and all Catalog routes with their access rules, idempotent creates and schemas from `@reservo/contracts`; regenerate the committed OpenAPI file and `packages/api-client`; verify with the gateway's route, OpenAPI and client sync tests, and an integration test that a `client` token gets `403` on `POST /venues` without reaching Catalog
 
 ## 8. Seed
 

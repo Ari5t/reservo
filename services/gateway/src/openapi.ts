@@ -30,10 +30,41 @@ const problemResponse = (description: string) => ({
   },
 });
 
-/** JSON Schema 2020-12 for a Zod schema, without the `$schema` key (OpenAPI 3.1 dialect). */
+const isLocalDefRef = (value: unknown) =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as { $ref?: unknown }).$ref === 'string' &&
+  (value as { $ref: string }).$ref.startsWith('#/$defs/');
+
+/**
+ * JSON Schema 2020-12 for a Zod schema, without the `$schema` key (OpenAPI 3.1 dialect).
+ * Recursive schemas (only `z.json()` in `attributes` today) emit local `$defs` refs, which do
+ * not resolve once embedded in the document; they become `{}`, any JSON value.
+ */
 function jsonSchema(schema: z.ZodType, io: 'input' | 'output'): Record<string, unknown> {
-  const { $schema: _dialect, ...rest } = z.toJSONSchema(schema, { io, unrepresentable: 'any' });
-  return rest;
+  const {
+    $schema: _dialect,
+    $defs,
+    ...rest
+  } = z.toJSONSchema(schema, { io, unrepresentable: 'any' });
+  if (!$defs) return rest;
+  return JSON.parse(JSON.stringify(rest), (_key, value: unknown) =>
+    isLocalDefRef(value) ? {} : value,
+  ) as Record<string, unknown>;
+}
+
+/** One `in: query` parameter per property of a query schema. */
+function queryParameters(schema: z.ZodType) {
+  const json = jsonSchema(schema, 'input') as {
+    properties?: Record<string, Record<string, unknown>>;
+    required?: string[];
+  };
+  return Object.entries(json.properties ?? {}).map(([name, property]) => ({
+    name,
+    in: 'query',
+    required: json.required?.includes(name) ?? false,
+    schema: property,
+  }));
 }
 
 /** The single public OpenAPI 3.1 document, built from the route table. */
@@ -54,6 +85,7 @@ export function buildOpenApi(routes: readonly Route[]) {
           : problemResponse(response.description);
     }
     if (route.request) responses['400'] ??= problemResponse('Invalid request body');
+    if (route.query) responses['400'] ??= problemResponse('Invalid query');
     if (!isPublic) {
       responses['401'] ??= problemResponse('Missing or invalid access token');
       responses['403'] ??= problemResponse('Role not allowed');
@@ -75,6 +107,7 @@ export function buildOpenApi(routes: readonly Route[]) {
     }));
     const parameters = [
       ...pathParams,
+      ...(route.query ? queryParameters(route.query) : []),
       ...(route.idempotent ? [{ $ref: '#/components/parameters/IdempotencyKey' }] : []),
     ];
 
