@@ -25,3 +25,16 @@ export {
   type RegisterDto,
   type TokenPair,
 } from './auth.js';
+export { venueUpdatedV1, type VenueUpdatedV1 } from './venue-updated.js';
+export {
+  bookingCancelledV1,
+  bookingConfirmedV1,
+  bookingExpiredV1,
+  bookingHeldV1,
+  type BookingCancelledV1,
+  type BookingConfirmedV1,
+  type BookingEvent,
+  type BookingExpiredV1,
+  type BookingHeldV1,
+} from './booking.js';
+export * from './catalog.js';

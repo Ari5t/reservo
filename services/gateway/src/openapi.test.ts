@@ -52,3 +52,18 @@ test('the committed api-client/openapi.json is current', () => {
     );
   }
 });
+
+test('query schemas become query parameters', () => {
+  const availability = buildOpenApi(routes).paths['/venues/{venueId}/availability']?.get as {
+    parameters: { name: string; in: string; required: boolean }[];
+  };
+  expect(
+    availability.parameters.map(({ name, in: where, required }) => [name, where, required]),
+  ).toEqual([
+    ['venueId', 'path', true],
+    ['serviceId', 'query', true],
+    ['from', 'query', true],
+    ['to', 'query', true],
+    ['resourceId', 'query', false],
+  ]);
+});

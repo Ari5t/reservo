@@ -35,7 +35,7 @@ export class GatewayService {
       redisIdempotencyStore(redis),
       Math.ceil(config.UPSTREAM_TIMEOUT_MS / 1000) + 30,
     );
-    this.upstreams = { auth: config.AUTH_URL };
+    this.upstreams = { auth: config.AUTH_URL, catalog: config.CATALOG_URL };
   }
 
   async handle(req: Request & CorrelationRequest, res: Response): Promise<void> {

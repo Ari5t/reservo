@@ -26,6 +26,7 @@
     "pg": "catalog:"
   },
   "devDependencies": {
+    "@jest/globals": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
@@ -34,10 +35,10 @@
     "@types/jest": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
+    "drizzle-kit": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
     "testcontainers": "catalog:",
-    "typescript": "catalog:",
-    "drizzle-kit": "catalog:"
+    "typescript": "catalog:"
   }
 }

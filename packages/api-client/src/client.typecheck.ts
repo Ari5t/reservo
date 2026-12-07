@@ -11,6 +11,17 @@ export async function checks(): Promise<void> {
   // @ts-expect-error register body without password
   await api.POST('/auth/register', { body: { email: 'ann@example.com' } });
 
+  // @ts-expect-error availability needs serviceId, from and to
+  await api.GET('/venues/{venueId}/availability', { params: { path: { venueId: 'v' } } });
+  const slots = await api.GET('/venues/{venueId}/availability', {
+    params: {
+      path: { venueId: 'v' },
+      query: { serviceId: 's', from: '2027-01-15', to: '2027-01-15' },
+    },
+  });
+  const price: number | undefined = slots.data?.slots[0]?.price;
+  void price;
+
   const { data, error } = await api.GET('/auth/me');
   if (data) {
     const role: Role = data.role;

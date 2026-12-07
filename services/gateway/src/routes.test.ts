@@ -33,3 +33,14 @@ test('token-issuing routes never accept Idempotency-Key', () => {
   }
   expect(matchRoute(routes, 'POST', '/auth/register')?.idempotent).toBe(true);
 });
+
+test('catalog management is owner-only and creates accept Idempotency-Key', () => {
+  expect(matchRoute(routes, 'POST', '/venues')).toMatchObject({
+    access: ['owner'],
+    idempotent: true,
+  });
+  expect(matchRoute(routes, 'PATCH', '/venues/v1')).toMatchObject({ access: ['owner'] });
+  expect(matchRoute(routes, 'POST', '/venues/v1/archive')?.idempotent).toBe(false);
+  expect(matchRoute(routes, 'GET', '/venues/v1/availability')?.access).toBe('public');
+  expect(matchRoute(routes, 'GET', '/venues/v1')?.upstream).toBe('catalog');
+});
