@@ -43,7 +43,7 @@
 
 ## 8. Seed
 
-- [ ] 8.1 Implement `db:seed` (owner id via Auth login and `GET /auth/me`, three venues with fixed ids, two time zones, hours, a closure, peak rules, `venue.updated` per new venue); verify with an integration test that seeds twice against a stub Auth and finds three venues, each with free slots in the coming week
+- [x] 8.1 Implement `db:seed` (owner id via Auth login and `GET /auth/me`, three venues with fixed ids, two time zones, hours, a closure, peak rules, `venue.updated` per new venue); verify with an integration test that seeds twice against a stub Auth and finds three venues, each with free slots in the coming week
 
 ## 9. Docs and verification
 
