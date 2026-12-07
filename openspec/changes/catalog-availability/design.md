@@ -84,7 +84,7 @@ _Alternatives:_
 The calculator works in elapsed time between instants and converts to local time only at the edges.
 
 1. For each local date in the range, find the opening intervals: the regular hours for its weekday, replaced by a venue exception for that date, then by a resource exception for that date, unless the venue is closed that day.
-2. Convert each interval's local start and end to instants with `toZoned(…, timeZone, 'later')`. `24:00` is the next date at `00:00`. A start inside a spring-forward gap moves to the first valid instant.
+2. Convert each interval's local start and end to instants with `toZoned(…, timeZone, 'compatible')`. `24:00` is the next date at `00:00`. A start inside a spring-forward gap moves to the first valid instant, and an ambiguous fall-back time takes the earlier offset, so a venue open from `00:00` gets both `02:00` slots.
 3. Slot starts are `intervalStart + k × step` while `start + duration ≤ intervalEnd`. All of it is arithmetic on epoch milliseconds, so a 23- or 25-hour day falls out naturally.
 4. Drop slots with `start ≤ now`, and those overlapping a busy interval (half-open comparison).
 5. Format `start` and `end` with the offset in force at each instant.
@@ -152,7 +152,7 @@ _Alternatives:_
 
 **Cache.**
 
-- The cache key is `catalog:avail:{venueId}:{version}:{serviceId}:{resourceId|all}:{from}:{to}`, with a 30-second TTL. `version` is read from `catalog:avail-ver:{venueId}`.
+- The cache key is `catalog:avail:{venueId}:{version}:{serviceId}|{from}|{to}|{resourceId}` (empty `resourceId` for all), with a 30-second TTL. `version` is read from `catalog:avail-ver:{venueId}`.
 - Invalidating is a single `INCR` of that version key. Booking events carry `venueId`, so a booking event and an owner change invalidate in the same way. Stale keys simply age out.
 - On a cache hit, slots that started by now are filtered out again, so a cached answer never offers a past slot.
 - Redis calls have a 200 ms timeout. Any Redis error is logged and treated as a cache miss, or as a skipped invalidation; the 30-second TTL limits staleness either way.
