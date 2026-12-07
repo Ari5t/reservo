@@ -3,6 +3,9 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
 import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
+import { AvailabilityController } from './availability/availability.controller.js';
+import { AvailabilityService } from './availability/availability.service.js';
+import { BookingEventsService } from './bookings/booking-events.service.js';
 import { AvailabilityCache } from './cache/availability-cache.js';
 import { createRedis, RedisLifecycle } from './cache/redis.js';
 import type { CatalogConfig } from './config.js';
@@ -69,14 +72,15 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [PublicVenuesController, OwnerVenuesController],
+      controllers: [PublicVenuesController, OwnerVenuesController, AvailabilityController],
       providers: [
         BearerAuthGuard,
         RedisLifecycle,
         AvailabilityCache,
         VenueChanges,
         VenuesService,
-        ...(background ? [OutboxRelayService] : []),
+        AvailabilityService,
+        ...(background ? [OutboxRelayService, BookingEventsService] : []),
       ],
     };
   }

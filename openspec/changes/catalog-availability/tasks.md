@@ -33,9 +33,9 @@
 
 ## 6. Busy-time projection and availability
 
-- [ ] 6.1 Implement the busy-interval projection handler (rank-based upsert, final cancelled and expired) and start `consumeEvents` on `catalog.booking-events` with cache invalidation in `afterCommit`; verify the rank rules with unit tests and out-of-order and duplicate delivery with an integration test
-- [ ] 6.2 Implement `GET /venues/:venueId/availability` (404 rules, busy-interval query, calculator, response with offsets) and the Redis cache (version key, 30 s TTL, past slots filtered on hit, 200 ms timeout, fail open); verify with integration tests for a one-day request, a range that is too long and a resource the service does not use
-- [ ] 6.3 Add the cache integration tests from the slot-availability spec: `booking.confirmed` published to `reservo.events` removes a cached slot on the next request, `booking.cancelled` brings it back, an owner closure empties a cached date, and the endpoint answers correctly with Redis stopped
+- [x] 6.1 Implement the busy-interval projection handler (rank-based upsert, final cancelled and expired) and start `consumeEvents` on `catalog.booking-events` with cache invalidation in `afterCommit`; verify the rank rules with unit tests and out-of-order and duplicate delivery with an integration test
+- [x] 6.2 Implement `GET /venues/:venueId/availability` (404 rules, busy-interval query, calculator, response with offsets) and the Redis cache (version key, 30 s TTL, past slots filtered on hit, 200 ms timeout, fail open); verify with integration tests for a one-day request, a range that is too long and a resource the service does not use
+- [x] 6.3 Add the cache integration tests from the slot-availability spec: `booking.confirmed` published to `reservo.events` removes a cached slot on the next request, `booking.cancelled` brings it back, an owner closure empties a cached date, and the endpoint answers correctly with Redis stopped
 
 ## 7. Gateway and API client
 

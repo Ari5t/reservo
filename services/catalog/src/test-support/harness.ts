@@ -67,7 +67,8 @@ export async function startInfra(): Promise<Infra> {
     keys: keyPair(),
     async stop() {
       await admin.end();
-      await Promise.all([postgres.stop(), rabbit.stop(), redis.stop()]);
+      // allSettled: a test may have stopped a container already.
+      await Promise.allSettled([postgres.stop(), rabbit.stop(), redis.stop()]);
     },
   };
 }
