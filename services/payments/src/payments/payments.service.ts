@@ -12,6 +12,7 @@ import type Stripe from 'stripe';
 import { ProblemException } from '../common/problem.js';
 import { DB, type Database } from '../db/database.module.js';
 import { type PaymentRow, payments, stripeEvents } from '../db/schema.js';
+import { cancelIntent, createIntent, refundIntent } from '../stripe/calls.js';
 import { isUnexpectedState } from '../stripe/stripe.js';
 import { CLOCK, type Clock, CONFIG, STRIPE } from '../tokens.js';
 import type { PaymentsConfig } from '../config.js';
@@ -81,15 +82,12 @@ export class PaymentsService {
     // A row already exists: a redelivery, or the booking ended first.
     if (!row) return;
     // The key makes a retry after a failed commit get the same Intent back.
-    const intent = await this.stripe.paymentIntents.create(
-      {
-        amount: d.price,
-        currency: d.currency.toLowerCase(),
-        metadata: { bookingId: d.bookingId, paymentId: row.id },
-        automatic_payment_methods: { enabled: true },
-      },
-      { idempotencyKey: `intent:${d.bookingId}` },
-    );
+    const intent = await createIntent(this.stripe, {
+      bookingId: d.bookingId,
+      paymentId: row.id,
+      amount: d.price,
+      currency: d.currency,
+    });
     await tx
       .update(payments)
       .set({ intentId: intent.id, clientSecret: intent.client_secret, updatedAt: now })
@@ -171,21 +169,14 @@ export class PaymentsService {
     if (plan.call === 'cancel') {
       if (row.intentId) {
         try {
-          await this.stripe.paymentIntents.cancel(
-            row.intentId,
-            {},
-            { idempotencyKey: `cancel:${row.id}` },
-          );
+          await cancelIntent(this.stripe, row.intentId, row.id);
         } catch (error) {
           if (!isUnexpectedState(error)) throw error;
           plan = cancelRejected(plan);
         }
       }
     } else if (plan.call === 'refund') {
-      await this.stripe.refunds.create(
-        { payment_intent: must(row.intentId, 'Intent') },
-        { idempotencyKey: `refund:${row.id}` },
-      );
+      await refundIntent(this.stripe, must(row.intentId, 'Intent'), row.id);
     }
     if (plan.status !== row.status || plan.bookingEnded !== row.bookingEnded) {
       await tx

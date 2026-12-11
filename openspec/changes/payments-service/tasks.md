@@ -34,7 +34,7 @@
 
 ## 7. Stripe contract check
 
-- [ ] 7.1 Add an integration test that runs `stripe/stripe-mock` (pinned tag) and sends Payments' real create, cancel and refund calls through the same Stripe client code; verify with `pnpm --filter @reservo/payments test:integration`
+- [x] 7.1 Add an integration test that runs `stripe/stripe-mock` (pinned tag) and sends Payments' real create, cancel and refund calls through the same Stripe client code; verify with `pnpm --filter @reservo/payments test:integration`
 
 ## 8. Docs and verification
 
