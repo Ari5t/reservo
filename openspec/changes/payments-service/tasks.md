@@ -24,7 +24,7 @@
 
 ## 5. Booking consumes payment events (`services/booking`)
 
-- [ ] 5.1 Add the `inbox` table with a new migration, and a consumer on `booking.payment-events` for `payment.succeeded` (`held → confirmed`) and `payment.failed` (`held → cancelled`) over the existing `transition()`; verify with integration tests for "Paid in time", "Paid after expiry", "Redelivered payment" and "Card declined" (the slot can be booked again afterwards)
+- [x] 5.1 Add the `inbox` table with a new migration, and a consumer on `booking.payment-events` for `payment.succeeded` (`held → confirmed`) and `payment.failed` (`held → cancelled`) over the existing `transition()`; verify with integration tests for "Paid in time", "Paid after expiry", "Redelivered payment" and "Card declined" (the slot can be booked again afterwards)
 
 ## 6. Gateway and API client
 

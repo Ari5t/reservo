@@ -1,5 +1,5 @@
 import { bookingStatuses } from '@reservo/contracts';
-import { outbox } from '@reservo/messaging';
+import { inbox, outbox } from '@reservo/messaging';
 import { sql } from 'drizzle-orm';
 import {
   char,
@@ -14,7 +14,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { tstzrange } from './ranges.js';
 
-export { outbox };
+export { inbox, outbox };
 
 export const bookings = pgTable(
   'bookings',
