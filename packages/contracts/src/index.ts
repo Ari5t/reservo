@@ -27,6 +27,8 @@ export {
 } from './auth.js';
 export { venueUpdatedV1, type VenueUpdatedV1 } from './venue-updated.js';
 export {
+  bookingStatuses,
+  type BookingStatus,
   bookingCancelledV1,
   bookingConfirmedV1,
   bookingExpiredV1,
@@ -38,3 +40,13 @@ export {
   type BookingHeldV1,
 } from './booking.js';
 export * from './catalog.js';
+export {
+  bookingCreateDto,
+  bookingListJson,
+  bookingListQuery,
+  bookingJson,
+  type BookingCreateDto,
+  type BookingJson,
+  type BookingListJson,
+  type BookingListQuery,
+} from './booking-api.js';

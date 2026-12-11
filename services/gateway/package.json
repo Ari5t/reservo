@@ -33,6 +33,8 @@
     "@nestjs/cli": "catalog:",
     "@readme/openapi-parser": "catalog:",
     "@reservo/auth": "workspace:*",
+    "@reservo/booking": "workspace:*",
+    "@reservo/catalog": "workspace:*",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",

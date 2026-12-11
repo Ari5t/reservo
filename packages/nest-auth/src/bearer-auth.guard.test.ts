@@ -1,15 +1,38 @@
 import 'reflect-metadata';
-import { randomUUID } from 'node:crypto';
+import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import { type ExecutionContext, ForbiddenException, UnauthorizedException } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { keyPair, signToken, testConfig } from '../test-support/config.js';
+import { JWT_AUDIENCE, JWT_ISSUER, type UserRole } from '@reservo/contracts';
+import { importPKCS8, SignJWT } from 'jose';
 import { type AuthenticatedRequest, BearerAuthGuard, Roles } from './bearer-auth.guard.js';
+
+const keyPair = () =>
+  generateKeyPairSync('ed25519', {
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+  });
+
+/** Signs an access token the way Auth does; options let tests break one property. */
+async function signToken(
+  privateKey: string,
+  claims: { sub?: string; role?: UserRole | string } = {},
+  options: { expiresIn?: string | number; audience?: string } = {},
+): Promise<string> {
+  return new SignJWT({ role: claims.role ?? 'owner' })
+    .setProtectedHeader({ alg: 'EdDSA', typ: 'JWT' })
+    .setSubject(claims.sub ?? randomUUID())
+    .setIssuer(JWT_ISSUER)
+    .setAudience(options.audience ?? JWT_AUDIENCE)
+    .setIssuedAt()
+    .setExpirationTime(options.expiresIn ?? '15m')
+    .setJti(randomUUID())
+    .sign(await importPKCS8(privateKey, 'EdDSA'));
+}
 
 const keys = keyPair();
 let guard: BearerAuthGuard;
 
 beforeAll(async () => {
-  guard = new BearerAuthGuard(testConfig(keys.publicKey), new Reflector());
+  guard = new BearerAuthGuard(keys.publicKey);
   await guard.onModuleInit();
 });
 

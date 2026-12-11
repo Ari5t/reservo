@@ -44,6 +44,8 @@ describe('booking lifecycle v1', () => {
       ...period(),
       userId: randomUUID(),
       holdExpiresAt: '2027-01-15T17:10:00Z',
+      price: 2400,
+      currency: 'EUR',
     });
 
   test('held event parses, also through the registry', () => {
@@ -55,6 +57,21 @@ describe('booking lifecycle v1', () => {
     const event = held();
     delete (event.data as Record<string, unknown>).holdExpiresAt;
     expect(paths(bookingHeldV1.safeParse(event))).toContain('data.holdExpiresAt');
+  });
+
+  test.each([
+    ['missing', undefined],
+    ['fractional', 24.5],
+  ])('held event with %s price fails naming price', (_name, price) => {
+    const event = held();
+    (event.data as Record<string, unknown>).price = price;
+    expect(paths(bookingHeldV1.safeParse(event))).toContain('data.price');
+  });
+
+  test('held event with a lowercase currency fails naming currency', () => {
+    const event = held();
+    (event.data as Record<string, unknown>).currency = 'eur';
+    expect(paths(bookingHeldV1.safeParse(event))).toContain('data.currency');
   });
 
   test.each([

@@ -24,12 +24,15 @@ export async function forward(
   baseUrl: string,
   correlation: Correlation,
   timeoutMs: number,
+  /** Set only on idempotent routes, after the gateway validated the key. */
+  idempotencyKey?: string,
 ): Promise<ClientResponse> {
   const headers = new Headers();
   for (const name of REQUEST_HEADERS) {
     const value = req.headers[name];
     if (typeof value === 'string') headers.set(name, value);
   }
+  if (idempotencyKey !== undefined) headers.set('idempotency-key', idempotencyKey);
   headers.set('x-request-id', correlation.requestId);
   headers.set('traceparent', correlation.traceparent);
   headers.set('x-forwarded-for', req.ip ?? '');

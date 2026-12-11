@@ -44,3 +44,16 @@ test('catalog management is owner-only and creates accept Idempotency-Key', () =
   expect(matchRoute(routes, 'GET', '/venues/v1/availability')?.access).toBe('public');
   expect(matchRoute(routes, 'GET', '/venues/v1')?.upstream).toBe('catalog');
 });
+
+test('booking routes are client-only; only creating takes Idempotency-Key', () => {
+  for (const [method, path] of [
+    ['POST', '/bookings'],
+    ['GET', '/bookings'],
+    ['GET', '/bookings/b1'],
+    ['POST', '/bookings/b1/cancel'],
+  ] as const) {
+    const found = matchRoute(routes, method, path);
+    expect(found).toMatchObject({ upstream: 'booking', access: ['client'] });
+    expect(Boolean(found?.idempotent)).toBe(method === 'POST' && path === '/bookings');
+  }
+});

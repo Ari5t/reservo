@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { signToken } from './test-support/keys.js';
 import {
   type RunningGateway,
   startGateway,
@@ -15,7 +16,12 @@ let gateway: RunningGateway;
 beforeAll(async () => {
   [redis, stub] = await Promise.all([startRedis(), startStub()]);
   gateway = await startGateway({
-    env: { AUTH_URL: stub.url, REDIS_URL: redis.url, UPSTREAM_TIMEOUT_MS: 500 },
+    env: {
+      AUTH_URL: stub.url,
+      BOOKING_URL: stub.url,
+      REDIS_URL: redis.url,
+      UPSTREAM_TIMEOUT_MS: 500,
+    },
   });
 });
 afterAll(async () => {
@@ -132,5 +138,40 @@ describe('upstream down', () => {
     } finally {
       await down.close();
     }
+  });
+});
+
+describe('Idempotency-Key reaches the upstream', () => {
+  test('Booking receives the key of POST /bookings unchanged', async () => {
+    const token = await signToken(gateway.privateKey, { role: 'client' });
+    await request(gateway.url)
+      .post('/bookings')
+      .set('authorization', `Bearer ${token}`)
+      .set('idempotency-key', 'k1')
+      .send({})
+      .expect(201);
+    expect(stub.received[0]).toMatchObject({ method: 'POST', url: '/bookings' });
+    expect(stub.received[0]?.headers['idempotency-key']).toBe('k1');
+  });
+
+  test('a route that is not idempotent drops the header', async () => {
+    await request(gateway.url)
+      .post('/auth/login')
+      .set('idempotency-key', 'k1')
+      .send({})
+      .expect(201);
+    expect(stub.received[0]?.url).toBe('/auth/login');
+    expect(stub.received[0]?.headers['idempotency-key']).toBeUndefined();
+  });
+
+  test('an invalid key is refused before it reaches the upstream', async () => {
+    const token = await signToken(gateway.privateKey, { role: 'client' });
+    await request(gateway.url)
+      .post('/bookings')
+      .set('authorization', `Bearer ${token}`)
+      .set('idempotency-key', 'k'.repeat(256))
+      .send({})
+      .expect(400);
+    expect(stub.received).toHaveLength(0);
   });
 });

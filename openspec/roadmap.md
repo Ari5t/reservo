@@ -10,7 +10,7 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 - [x] `auth-service`: register, login, JWT + refresh, roles, outbox
 - [x] `api-gateway`: JWT validation, rate limits, idempotency, typed client
 - [x] `catalog-availability`: venues, resources, pricing, free slots, busy-time projection
-- [ ] `booking-service`: `POST /bookings` with a 10-minute hold, lifecycle, exclusion constraint (409), outbox events, hold expiry worker
+- [x] `booking-service`: `POST /bookings` with a 10-minute hold, lifecycle, exclusion constraint (409), outbox events, hold expiry worker
 - [ ] `payments-service`: Stripe test mode, Payment Intents, webhooks, saga with compensations and refunds
 - [ ] `notifications-minimal`: logged email on `booking.confirmed` and `booking.cancelled`
 - [ ] `solune-ui-booking`: tokens and only the components the booking screens need, Storybook, a11y checks

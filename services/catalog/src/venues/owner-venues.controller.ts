@@ -32,7 +32,7 @@ import {
   type VenueUpdateDto,
   venueUpdateDto,
 } from '@reservo/contracts';
-import { type AuthenticatedRequest, BearerAuthGuard, Roles } from '../auth/bearer-auth.guard.js';
+import { type AuthenticatedRequest, BearerAuthGuard, Roles } from '@reservo/nest-auth';
 import { idParam } from '../common/params.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { VenuesService } from './venues.service.js';

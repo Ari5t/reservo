@@ -32,6 +32,7 @@ export function testConfig(overrides: Record<string, string | number> = {}): Gat
   return configSchema.parse({
     AUTH_URL: 'http://127.0.0.1:1',
     CATALOG_URL: 'http://127.0.0.1:1',
+    BOOKING_URL: 'http://127.0.0.1:1',
     REDIS_URL: 'redis://127.0.0.1:1',
     AUTH_JWT_PUBLIC_KEY: keyPair().publicKey,
     LOG_LEVEL: 'silent',

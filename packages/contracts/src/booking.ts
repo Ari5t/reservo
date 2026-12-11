@@ -16,12 +16,22 @@ const endsAfterStarts = (d: { startsAt: string; endsAt: string }) =>
   Date.parse(d.endsAt) > Date.parse(d.startsAt);
 const periodError = { message: 'endsAt must be after startsAt', path: ['endsAt'] };
 
+export const bookingStatuses = ['held', 'confirmed', 'cancelled', 'expired'] as const;
+export type BookingStatus = (typeof bookingStatuses)[number];
+
 /** booking.held v1: a slot is held until `holdExpiresAt` while the client pays. */
 export const bookingHeldV1 = eventEnvelope(
   'booking.held',
   1,
   z
-    .strictObject({ ...period, userId: z.uuid(), holdExpiresAt: utc })
+    .strictObject({
+      ...period,
+      userId: z.uuid(),
+      holdExpiresAt: utc,
+      /** Minor currency units for the whole booking; Payments creates the Payment Intent from it. */
+      price: z.number().int().nonnegative(),
+      currency: z.string().regex(/^[A-Z]{3}$/, 'expected an ISO 4217 code in capitals'),
+    })
     .refine(endsAfterStarts, periodError),
 );
 /** booking.confirmed v1: payment succeeded; the slot is booked. */

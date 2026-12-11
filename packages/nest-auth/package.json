@@ -1,0 +1,43 @@
+{
+  "name": "@reservo/nest-auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
+  },
+  "dependencies": {
+    "@reservo/contracts": "workspace:*",
+    "jose": "catalog:",
+    "reflect-metadata": "catalog:"
+  },
+  "devDependencies": {
+    "@jest/globals": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@reservo/eslint-config": "workspace:*",
+    "@reservo/jest-config": "workspace:*",
+    "@reservo/tsconfig": "workspace:*",
+    "@swc/core": "catalog:",
+    "@types/express": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "jest": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:"
+  }
+}

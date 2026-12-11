@@ -27,7 +27,7 @@ const ownerOnly: Route = {
 beforeAll(async () => {
   [redis, stub] = await Promise.all([startRedis(), startStub()]);
   gateway = await startGateway({
-    env: { AUTH_URL: stub.url, CATALOG_URL: stub.url, REDIS_URL: redis.url },
+    env: { AUTH_URL: stub.url, CATALOG_URL: stub.url, BOOKING_URL: stub.url, REDIS_URL: redis.url },
     routes: [...routes, ownerOnly],
   });
 });
@@ -80,4 +80,27 @@ test('public catalog reads are forwarded with the query string', async () => {
     method: 'GET',
     url: '/venues?category=padel&limit=2',
   });
+});
+
+test('an owner token on POST /bookings → 403, Booking untouched', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'owner' });
+  await request(gateway.url)
+    .post('/bookings')
+    .set('authorization', `Bearer ${token}`)
+    .set('idempotency-key', 'k1')
+    .send({})
+    .expect(403);
+  expect(stub.received).toHaveLength(0);
+});
+
+test('a client token on the Booking routes is forwarded to Booking', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'client' });
+  for (const [method, path] of [
+    ['get', '/bookings?limit=2'],
+    ['get', '/bookings/2f2e8cf0-0000-4000-8000-000000000000'],
+    ['post', '/bookings/2f2e8cf0-0000-4000-8000-000000000000/cancel'],
+  ] as const) {
+    await request(gateway.url)[method](path).set('authorization', `Bearer ${token}`).expect(200);
+    expect(stub.received.at(-1)).toMatchObject({ method: method.toUpperCase(), url: path });
+  }
 });

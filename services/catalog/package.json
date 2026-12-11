@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./testing": {
+      "types": "./src/testing.ts",
+      "default": "./dist/testing.js"
+    }
+  },
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch --exec \"node --env-file-if-exists=../../.env\"",
@@ -22,6 +28,7 @@
     "@nestjs/platform-express": "catalog:",
     "@reservo/contracts": "workspace:*",
     "@reservo/messaging": "workspace:*",
+    "@reservo/nest-auth": "workspace:*",
     "@reservo/observability": "workspace:*",
     "drizzle-orm": "catalog:",
     "ioredis": "catalog:",

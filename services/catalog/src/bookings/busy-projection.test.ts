@@ -30,6 +30,8 @@ test('a held event maps to a row with its hold expiry', () => {
     ...data,
     userId,
     holdExpiresAt: '2027-01-15T12:10:00Z',
+    price: 2400,
+    currency: 'EUR',
   });
   expect(busyRow(event)).toEqual({
     bookingId: data.bookingId,
