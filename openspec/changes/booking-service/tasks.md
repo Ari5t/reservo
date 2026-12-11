@@ -29,7 +29,7 @@
 
 ## 6. Reads
 
-- [ ] 6.1 Implement `GET /bookings` (newest first, keyset cursor) and `GET /bookings/:id`; verify with unit tests for the cursor and integration tests for privacy, paging over 3 bookings, unknown id and another user's id
+- [x] 6.1 Implement `GET /bookings` (newest first, keyset cursor) and `GET /bookings/:id`; verify with unit tests for the cursor and integration tests for privacy, paging over 3 bookings, unknown id and another user's id
 
 ## 7. Gateway and API client
 

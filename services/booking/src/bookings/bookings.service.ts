@@ -1,7 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import type { BookingCreateDto, BookingJson } from '@reservo/contracts';
+import type {
+  BookingCreateDto,
+  BookingJson,
+  BookingListJson,
+  BookingListQuery,
+} from '@reservo/contracts';
 import { newEvent, recordEvent } from '@reservo/messaging';
-import { and, eq, lte, sql } from 'drizzle-orm';
+import { and, desc, eq, lte, sql } from 'drizzle-orm';
 import { CatalogClient, slotUnavailable } from '../catalog/catalog-client.js';
 import { ProblemException } from '../common/problem.js';
 import { EXCLUSION_VIOLATION, pgCode, UNIQUE_VIOLATION } from '../common/pg-errors.js';
@@ -9,6 +14,7 @@ import { DB, type Database } from '../db/database.module.js';
 import { type BookingRow, bookings } from '../db/schema.js';
 import { CLOCK, type Clock } from '../tokens.js';
 import { toBookingJson } from './booking-json.js';
+import { decodeCursor, encodeCursor } from './cursor.js';
 import { requestHash } from './request-hash.js';
 import { recordTransition, transition } from './transitions.js';
 
@@ -131,6 +137,30 @@ export class BookingsService {
       throw new ProblemException(409, 'booking-expired', 'The hold expired; book the slot again.');
     }
     return current;
+  }
+
+  /** The caller's bookings in every state, newest first. */
+  async list(userId: string, query: BookingListQuery): Promise<BookingListJson> {
+    const limit = query.limit ?? 20;
+    const after = query.cursor ? decodeCursor(query.cursor) : undefined;
+    const rows = await this.db
+      .select()
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.userId, userId),
+          after &&
+            sql`(${bookings.createdAt}, ${bookings.id}) < (${after.createdAt.toISOString()}::timestamptz, ${after.id}::uuid)`,
+        ),
+      )
+      .orderBy(desc(bookings.createdAt), desc(bookings.id))
+      .limit(limit + 1);
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    return {
+      items: page.map(toBookingJson),
+      nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
+    };
   }
 
   /** The caller's booking; 404 for an unknown id and for another user's. */
