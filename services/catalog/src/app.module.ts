@@ -1,8 +1,8 @@
 import type { DestinationStream } from 'pino';
 import { type DynamicModule, Module } from '@nestjs/common';
+import { AUTH_PUBLIC_KEY, BearerAuthGuard } from '@reservo/nest-auth';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
-import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
 import { AvailabilityController } from './availability/availability.controller.js';
 import { AvailabilityService } from './availability/availability.service.js';
 import { BookingEventsService } from './bookings/booking-events.service.js';
@@ -65,10 +65,11 @@ export class AppModule {
           global: true,
           providers: [
             { provide: CONFIG, useValue: config },
+            { provide: AUTH_PUBLIC_KEY, useValue: config.AUTH_JWT_PUBLIC_KEY },
             { provide: CLOCK, useValue: clock ?? (() => new Date()) },
             { provide: REDIS, useFactory: () => createRedis(config.REDIS_URL) },
           ],
-          exports: [CONFIG, CLOCK, REDIS],
+          exports: [CONFIG, AUTH_PUBLIC_KEY, CLOCK, REDIS],
         },
         DatabaseModule,
       ],

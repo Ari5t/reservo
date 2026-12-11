@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import {
   type CanActivate,
   type ExecutionContext,
@@ -8,7 +9,6 @@ import {
   SetMetadata,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
 import {
   type AccessClaims,
   accessClaims,
@@ -18,33 +18,31 @@ import {
 } from '@reservo/contracts';
 import type { Request } from 'express';
 import { type CryptoKey, importSPKI, jwtVerify } from 'jose';
-import type { CatalogConfig } from '../config.js';
-import { CONFIG } from '../tokens.js';
 
 export interface AuthenticatedRequest extends Request {
   auth: AccessClaims;
 }
 
-const ROLES = 'catalog:roles';
+/** Injection token for Auth's public key (PEM); each service provides it from its own config. */
+export const AUTH_PUBLIC_KEY = Symbol('AUTH_PUBLIC_KEY');
+
+const ROLES = 'nest-auth:roles';
 /** Restricts a route to the given roles; use with `BearerAuthGuard`. */
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES, roles);
 
 /**
  * Requires a valid Auth access token in `Authorization: Bearer <token>` and, with `@Roles`,
- * one of the listed roles. Catalog verifies tokens itself and trusts no identity header.
+ * one of the listed roles. Services verify tokens themselves and trust no identity header.
  */
-// shortcut: same ~25 lines as the gateway's AccessControl and Auth's guard; extract a shared verifier when Booking needs one
+// shortcut: the gateway's AccessControl and Auth's guard still have their own verifier; move them here when one of them changes
 @Injectable()
 export class BearerAuthGuard implements CanActivate, OnModuleInit {
   private publicKey: CryptoKey | undefined;
 
-  constructor(
-    @Inject(CONFIG) private readonly config: CatalogConfig,
-    private readonly reflector: Reflector,
-  ) {}
+  constructor(@Inject(AUTH_PUBLIC_KEY) private readonly publicKeyPem: string) {}
 
   async onModuleInit(): Promise<void> {
-    this.publicKey = await importSPKI(this.config.AUTH_JWT_PUBLIC_KEY, 'EdDSA');
+    this.publicKey = await importSPKI(this.publicKeyPem, 'EdDSA');
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -61,10 +59,10 @@ export class BearerAuthGuard implements CanActivate, OnModuleInit {
     } catch {
       throw new UnauthorizedException();
     }
-    const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    // Read with Reflect, not Nest's Reflector: pnpm can resolve this package's @nestjs/core
+    // as a different copy than the service's, and the two Reflector classes are not the same token.
+    const roles = (Reflect.getMetadata(ROLES, context.getHandler()) ??
+      Reflect.getMetadata(ROLES, context.getClass())) as UserRole[] | undefined;
     if (roles && !roles.includes(request.auth.role)) throw new ForbiddenException();
     return true;
   }

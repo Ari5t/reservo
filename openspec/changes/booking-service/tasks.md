@@ -7,8 +7,8 @@
 
 ## 2. Shared token guard (`packages/nest-auth`)
 
-- [ ] 2.1 Create `@reservo/nest-auth` with `BearerAuthGuard`, `Roles`, `AuthenticatedRequest` and an `AUTH_PUBLIC_KEY` injection token, moved from `services/catalog/src/auth`; move Catalog's guard unit tests with it; verify with `pnpm --filter @reservo/nest-auth test` (missing, expired, wrong-key, wrong-audience, unknown-role token → 401; client on an owner route → 403)
-- [ ] 2.2 Switch Catalog to the package (provide `AUTH_PUBLIC_KEY` from its config, delete `src/auth`); verify with Catalog's existing integration tests for `401` and `403` passing unchanged
+- [x] 2.1 Create `@reservo/nest-auth` with `BearerAuthGuard`, `Roles`, `AuthenticatedRequest` and an `AUTH_PUBLIC_KEY` injection token, moved from `services/catalog/src/auth`; move Catalog's guard unit tests with it; verify with `pnpm --filter @reservo/nest-auth test` (missing, expired, wrong-key, wrong-audience, unknown-role token → 401; client on an owner route → 403)
+- [x] 2.2 Switch Catalog to the package (provide `AUTH_PUBLIC_KEY` from its config, delete `src/auth`); verify with Catalog's existing integration tests for `401` and `403` passing unchanged
 
 ## 3. Booking service foundation (`services/booking`)
 

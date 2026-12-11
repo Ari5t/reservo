@@ -526,6 +526,58 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/nest-auth:
+    dependencies:
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
+      '@reservo/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      jose:
+        specifier: 'catalog:'
+        version: 6.2.19
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+    devDependencies:
+      '@jest/globals':
+        specifier: 'catalog:'
+        version: 30.5.2(supports-color@8.1.1)
+      '@reservo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@reservo/jest-config':
+        specifier: workspace:*
+        version: link:../jest-config
+      '@reservo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@swc/core':
+        specifier: 'catalog:'
+        version: 1.16.22(@swc/helpers@0.5.24)
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
+      '@types/jest':
+        specifier: 'catalog:'
+        version: 30.0.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(supports-color@8.1.1)
+      jest:
+        specifier: 'catalog:'
+        version: 30.5.2(@types/node@24.19.4)(supports-color@8.1.1)
+      supports-color:
+        specifier: 8.1.1
+        version: 8.1.1
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   packages/observability:
     devDependencies:
       '@reservo/eslint-config':
@@ -778,6 +830,9 @@ importers:
       '@reservo/messaging':
         specifier: workspace:*
         version: link:../../packages/messaging
+      '@reservo/nest-auth':
+        specifier: workspace:*
+        version: link:../../packages/nest-auth
       '@reservo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

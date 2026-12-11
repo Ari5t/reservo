@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
+import { BearerAuthGuard } from '@reservo/nest-auth';
 import { keyPair, testConfig } from './test-support/config.js';
 
 test('the app module boots without background workers', async () => {
