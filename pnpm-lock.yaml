@@ -1079,6 +1079,12 @@ importers:
       '@reservo/auth':
         specifier: workspace:*
         version: link:../auth
+      '@reservo/booking':
+        specifier: workspace:*
+        version: link:../booking
+      '@reservo/catalog':
+        specifier: workspace:*
+        version: link:../catalog
       '@reservo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config

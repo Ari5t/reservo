@@ -118,18 +118,42 @@ curl -s "localhost:3002/venues/$VENUE/availability?serviceId=$SERVICE&from=$(dat
 
 After changing `services/catalog/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/catalog db:generate` and commit the SQL file.
 
+## Booking service
+
+Holds a slot for 10 minutes, keeps one court from ever having two overlapping bookings, and publishes `booking.held`, `booking.cancelled` and `booking.expired` through the outbox. Confirmation arrives with the Payments service. Design notes are in [ADR 0008](docs/adr/0008-booking-slot-validation.md).
+
+With Auth, Catalog and RabbitMQ running (above):
+
+```bash
+pnpm --filter @reservo/booking db:migrate
+pnpm --filter @reservo/booking dev
+```
+
+The service listens on `http://localhost:3003` and reads `BOOKING_PORT`, `BOOKING_DATABASE_URL`, `RABBITMQ_URL`, `CATALOG_URL` and `AUTH_JWT_PUBLIC_KEY` from `.env`. All routes need a `client` token; call them through the gateway.
+
+| Endpoint                    | Result                                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `POST /bookings`            | `201` held booking. Body `{ venueId, serviceId, resourceId, startsAt }` and a required `Idempotency-Key` |
+| `GET /bookings`             | `200` your bookings, newest first (`limit` 1–50, `cursor`)                                               |
+| `GET /bookings/:id`         | `200` one of your bookings                                                                               |
+| `POST /bookings/:id/cancel` | `200` cancelled booking; `409` if the hold already expired                                               |
+
+A taken slot is `409` with problem type `slot-unavailable`; unknown venue or service is `422`; Catalog not answering is `503`. A worker expires overdue holds every 10 seconds.
+
+After changing `services/booking/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/booking db:generate` and commit the SQL file.
+
 ## API gateway
 
 The single public entry point (port 3000). It forwards the routes listed in `services/gateway/src/routes.ts` and answers everything else with `404`. Along the way it:
 
 - checks the access token and the route's roles (`401`, `403`);
 - rate-limits per IP and per user in Redis (`429` with `Retry-After`);
-- replays `POST` responses for a repeated `Idempotency-Key` for 24 hours;
+- replays `POST` responses for a repeated `Idempotency-Key` for 24 hours, and forwards the key to the upstream on idempotent routes;
 - returns every error as `application/problem+json` with a `requestId`.
 
 Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md).
 
-With Auth and Catalog running (above), start Redis (`pnpm infra:up` already did) and the gateway:
+With Auth, Catalog and Booking running (above), start Redis (`pnpm infra:up` already did) and the gateway:
 
 ```bash
 pnpm --filter @reservo/gateway dev
@@ -137,7 +161,7 @@ curl -s localhost:3000/auth/me            # 401 problem+json
 curl -s localhost:3000/openapi.json       # the whole public API
 ```
 
-The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
+The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `BOOKING_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
 
 **Adding a route:**
 
@@ -158,7 +182,7 @@ A gateway test fails if the committed `openapi.json` is stale.
 
 ```text
 apps/web               Next.js app (shell)
-services/*             NestJS services (auth, catalog and gateway implemented, others shells)
+services/*             NestJS services (auth, catalog, booking and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
 packages/tsconfig      shared TypeScript presets

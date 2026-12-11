@@ -35,11 +35,11 @@
 
 - [x] 7.1 Forward `Idempotency-Key` to the upstream on idempotent routes only; verify with a gateway integration test for both scenarios of "Idempotency key reaches the upstream"
 - [x] 7.2 Add the `booking` upstream, `BOOKING_URL` and the four Booking routes (client only, `POST /bookings` idempotent, schemas from `@reservo/contracts`); regenerate the OpenAPI file and `packages/api-client`; verify with the route, OpenAPI and client sync tests and an integration test that an owner token gets `403` on `POST /bookings` without reaching Booking
-- [ ] 7.3 Extend the gateway e2e test with Booking and Catalog: hold a seeded slot through the gateway, then Catalog's availability no longer lists it ("Catalog sees the hold"); verify with `pnpm --filter @reservo/gateway test:integration`
+- [x] 7.3 Extend the gateway e2e test with Booking and Catalog: hold a seeded slot through the gateway, then Catalog's availability no longer lists it ("Catalog sees the hold"); verify with `pnpm --filter @reservo/gateway test:integration`
 
 ## 8. Docs and verification
 
-- [ ] 8.1 Write ADR 0008 (slot validation through Catalog's public API, the constraint decides races, overdue holds expired on insert), add Booking to `README.md` and `.env.example`; verify every new README command runs as written
+- [x] 8.1 Write ADR 0008 (slot validation through Catalog's public API, the constraint decides races, overdue holds expired on insert), add Booking to `README.md` and `.env.example`; verify every new README command runs as written
 - [ ] 8.2 From a clean checkout: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test` with Docker stopped, `pnpm test:integration`; then run Auth, Catalog, Booking and the gateway locally, seed Catalog, hold and cancel a slot through the gateway
 
 ## Workflow follow-up
