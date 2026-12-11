@@ -7,9 +7,9 @@
 
 ## 2. Payments service foundation (`services/payments`)
 
-- [ ] 2.1 Turn the shell into a NestJS 12 app on the `booking` template (Zod config rejecting a non-`sk_test_` key and a missing `whsec_` secret without printing them, pino redaction of both, `rawBody: true`, SWC build, ESM Jest unit and integration configs, `CLOCK`, outbox relay, graceful shutdown, `./testing` entry point); add the `stripe` dependency with a pinned `apiVersion`, `maxNetworkRetries: 0` and a 10-second timeout; verify with config unit tests (live key, missing secret, the error message contains neither value) and an `AppModule` boot test
-- [ ] 2.2 Add the Drizzle schema (`payments` with the status check and unique `booking_id` and `intent_id`, `stripe_events`, `outbox`, `inbox`) and the first migration; verify in an integration test that migrating twice is a no-op and a second payment for one booking raises `23505`
-- [ ] 2.3 Add the test harness: Postgres and RabbitMQ containers, the stub Stripe server (create, cancel and refund Payment Intents with in-memory state, `Idempotency-Key` replay, call log, programmable failures including `payment_intent_unexpected_state`), a webhook signing helper using `stripe.webhooks.generateTestHeaderString`, `startApp` with a movable clock, token helper, `resetDb`; verify with a smoke integration test that boots the app and gets `401` from `GET /payments` without a token
+- [x] 2.1 Turn the shell into a NestJS 12 app on the `booking` template (Zod config rejecting a non-`sk_test_` key and a missing `whsec_` secret without printing them, pino redaction of both, `rawBody: true`, SWC build, ESM Jest unit and integration configs, `CLOCK`, outbox relay, graceful shutdown, `./testing` entry point); add the `stripe` dependency with a pinned `apiVersion`, `maxNetworkRetries: 0` and a 10-second timeout; verify with config unit tests (live key, missing secret, the error message contains neither value) and an `AppModule` boot test
+- [x] 2.2 Add the Drizzle schema (`payments` with the status check and unique `booking_id` and `intent_id`, `stripe_events`, `outbox`, `inbox`) and the first migration; verify in an integration test that migrating twice is a no-op and a second payment for one booking raises `23505`
+- [x] 2.3 Add the test harness: Postgres and RabbitMQ containers, the stub Stripe server (create, cancel and refund Payment Intents with in-memory state, `Idempotency-Key` replay, call log, programmable failures including `payment_intent_unexpected_state`), a webhook signing helper using `stripe.webhooks.generateTestHeaderString`, `startApp` with a movable clock, token helper, `resetDb`; verify with a smoke integration test that boots the app and gets `401` from `GET /payments` without a token
 
 ## 3. Intents and the client read
 
@@ -18,7 +18,7 @@
 
 ## 4. Webhook and the saga state function
 
-- [ ] 4.1 Implement the payment state function from design D5 as a pure function (input, row → new row, events to record, Stripe call to make); verify with unit tests covering every row of the D5 table, including cancel failing with `payment_intent_unexpected_state`
+- [x] 4.1 Implement the payment state function from design D5 as a pure function (input, row → new row, events to record, Stripe call to make); verify with unit tests covering every row of the D5 table, including cancel failing with `payment_intent_unexpected_state`
 - [ ] 4.2 Implement `POST /payments/webhooks/stripe` (signature check on the raw body, `stripe_events` dedup in the same transaction, unhandled types and unknown Intents ignored, D5 applied under `FOR UPDATE`, `500` and rollback on failure); verify with integration tests for "Forged event", "Same event twice", "Unhandled type", "Card accepted" and "Card declined"
 - [ ] 4.3 Implement the `booking.expired` and `booking.cancelled` handlers through the D5 function (cancel with key `cancel:<paymentId>`, refund with key `refund:<paymentId>`); verify with integration tests for "Hold expires unpaid", "End arrives before the hold", "Payment after expiry" (cancel rejected as already charged, then the webhook refunds), "Client cancels a confirmed booking" and "Refund already done"
 
