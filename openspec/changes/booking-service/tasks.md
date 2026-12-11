@@ -23,9 +23,9 @@
 
 ## 5. Lifecycle
 
-- [ ] 5.1 Implement the transition table and `transition()` (conditional update plus event in one transaction); verify with unit tests for every allowed and refused transition
-- [ ] 5.2 Implement `POST /bookings/:id/cancel`; verify with integration tests for cancel a hold, cancel twice (one event), cancel expired (`409`), another user's (`404`), and concurrent cancel and expiry (one transition, one event)
-- [ ] 5.3 Implement the expiry worker (10-second tick, `SKIP LOCKED` batches of 100, no overlapping ticks, stops on shutdown); verify with integration tests that a hold is expired with one `booking.expired` after the clock moves past it, and that two workers over 20 overdue holds record exactly 20 events
+- [x] 5.1 Implement the transition table and `transition()` (conditional update plus event in one transaction); verify with unit tests for every allowed and refused transition
+- [x] 5.2 Implement `POST /bookings/:id/cancel`; verify with integration tests for cancel a hold, cancel twice (one event), cancel expired (`409`), another user's (`404`), and concurrent cancel and expiry (one transition, one event)
+- [x] 5.3 Implement the expiry worker (10-second tick, `SKIP LOCKED` batches of 100, no overlapping ticks, stops on shutdown); verify with integration tests that a hold is expired with one `booking.expired` after the clock moves past it, and that two workers over 20 overdue holds record exactly 20 events
 
 ## 6. Reads
 

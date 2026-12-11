@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { BookingCreateDto, BookingJson } from '@reservo/contracts';
 import { newEvent, recordEvent } from '@reservo/messaging';
 import { and, eq, lte, sql } from 'drizzle-orm';
@@ -10,7 +10,7 @@ import { type BookingRow, bookings } from '../db/schema.js';
 import { CLOCK, type Clock } from '../tokens.js';
 import { toBookingJson } from './booking-json.js';
 import { requestHash } from './request-hash.js';
-import { recordTransition } from './transitions.js';
+import { recordTransition, transition } from './transitions.js';
 
 /** How long an unpaid hold blocks its slot. */
 export const HOLD_MINUTES = 10;
@@ -109,6 +109,38 @@ export class BookingsService {
       if (code === EXCLUSION_VIOLATION) throw slotUnavailable();
       throw error;
     }
+  }
+
+  /** Cancels the caller's own booking. Repeating it is fine; an expired hold cannot be cancelled. */
+  async cancel(userId: string, bookingId: string): Promise<BookingJson> {
+    const now = this.clock();
+    const cancelled = await this.db.transaction((tx) =>
+      transition(
+        tx,
+        bookingId,
+        ['held', 'confirmed'],
+        'cancelled',
+        now,
+        eq(bookings.userId, userId),
+      ),
+    );
+    if (cancelled) return toBookingJson(cancelled);
+    // Not moved: it is already final, or it is not this user's.
+    const current = await this.get(userId, bookingId);
+    if (current.status === 'expired') {
+      throw new ProblemException(409, 'booking-expired', 'The hold expired; book the slot again.');
+    }
+    return current;
+  }
+
+  /** The caller's booking; 404 for an unknown id and for another user's. */
+  async get(userId: string, bookingId: string): Promise<BookingJson> {
+    const [row] = await this.db
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.id, bookingId), eq(bookings.userId, userId)));
+    if (!row) throw new NotFoundException();
+    return toBookingJson(row);
   }
 
   private async findByKey(userId: string, key: string): Promise<BookingRow | undefined> {
