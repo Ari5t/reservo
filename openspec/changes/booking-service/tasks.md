@@ -40,7 +40,7 @@
 ## 8. Docs and verification
 
 - [x] 8.1 Write ADR 0008 (slot validation through Catalog's public API, the constraint decides races, overdue holds expired on insert), add Booking to `README.md` and `.env.example`; verify every new README command runs as written
-- [ ] 8.2 From a clean checkout: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test` with Docker stopped, `pnpm test:integration`; then run Auth, Catalog, Booking and the gateway locally, seed Catalog, hold and cancel a slot through the gateway
+- [x] 8.2 From a clean checkout: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test` with Docker stopped, `pnpm test:integration`; then run Auth, Catalog, Booking and the gateway locally, seed Catalog, hold and cancel a slot through the gateway
 
 ## Workflow follow-up
 
