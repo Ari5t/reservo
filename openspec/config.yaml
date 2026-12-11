@@ -7,7 +7,7 @@ context: |
   AI runtime: OpenRouter :free models only (50 requests/day cap).
 rules:
   proposal: |
-    Name the phase (1–4) and the services touched.
+    Name the phase (1 or 2, see ADR 0007) and the services touched.
   tasks: |
     Every task list includes tests; UI tasks include a Storybook story
     and an a11y check; AI tasks include eval cases.
