@@ -17,6 +17,11 @@ AI: OpenRouter :free models only (50 requests/day) — never add paid providers.
 - The order of changes is in openspec/roadmap.md. When the user says "next"
   ("далі"), run /openspec-propose for the first unchecked item without asking.
   Check the item off in the archive commit.
+- Opus plans, Sonnet builds: after the user approves a proposal, delegate
+  /openspec-apply-change to the `implementer` agent (.claude/agents/implementer.md)
+  without asking. Then review its commits against tasks.md and the specs, run
+  the tests, fix small issues or send the agent back, and only then archive
+  and open the PR.
 - /openspec-verify-change only for large changes; small ones rely on tests and CI.
 - Current scope: booking core, then MCP + RAG; the AI agent is deferred
   (docs/adr/0007-reduce-scope.md). Do not build "Later" items unasked.
