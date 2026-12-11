@@ -1,5 +1,9 @@
 import {
   availabilityJson,
+  bookingCreateDto,
+  bookingJson,
+  bookingListJson,
+  bookingListQuery,
   availabilityQuery,
   exceptionCreateDto,
   exceptionJson,
@@ -29,7 +33,7 @@ import {
 } from '@reservo/contracts';
 import type { z } from 'zod';
 
-export type Upstream = 'auth' | 'catalog';
+export type Upstream = 'auth' | 'catalog' | 'booking';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface RouteResponse {
@@ -77,6 +81,67 @@ const owner = (
   ...(request && { request }),
   responses: { ...responses, 404: notFound },
 });
+
+const CLIENT = ['client'] as const;
+const bookingNotFound = { description: 'No such booking, or not yours' };
+
+const bookingRoutes: Route[] = [
+  {
+    method: 'POST',
+    path: '/bookings',
+    upstream: 'booking',
+    access: CLIENT,
+    idempotent: true,
+    summary: 'Hold a slot for 10 minutes',
+    tag: 'booking',
+    request: bookingCreateDto,
+    responses: {
+      201: { description: 'The held booking', schema: bookingJson },
+      400: { description: 'Invalid body or missing Idempotency-Key' },
+      409: { description: 'The slot is not available (problem type `slot-unavailable`)' },
+      422: { description: 'Unknown venue, service or resource' },
+      503: { description: 'Availability could not be checked' },
+    },
+  },
+  {
+    method: 'GET',
+    path: '/bookings',
+    upstream: 'booking',
+    access: CLIENT,
+    summary: "The caller's bookings, newest first",
+    tag: 'booking',
+    query: bookingListQuery,
+    responses: {
+      200: { description: 'A page of bookings', schema: bookingListJson },
+      400: { description: 'Invalid query' },
+    },
+  },
+  {
+    method: 'GET',
+    path: '/bookings/:id',
+    upstream: 'booking',
+    access: CLIENT,
+    summary: 'One of your bookings',
+    tag: 'booking',
+    responses: {
+      200: { description: 'The booking', schema: bookingJson },
+      404: bookingNotFound,
+    },
+  },
+  {
+    method: 'POST',
+    path: '/bookings/:id/cancel',
+    upstream: 'booking',
+    access: CLIENT,
+    summary: 'Cancel a held or confirmed booking',
+    tag: 'booking',
+    responses: {
+      200: { description: 'The cancelled booking', schema: bookingJson },
+      404: bookingNotFound,
+      409: { description: 'The hold already expired' },
+    },
+  },
+];
 
 const catalogRoutes: Route[] = [
   {
@@ -269,6 +334,7 @@ export const routes: readonly Route[] = [
     responses: { 200: { description: 'The caller', schema: publicUser } },
   },
   ...catalogRoutes,
+  ...bookingRoutes,
 ];
 
 /** Finds the route for a method and path (query string ignored). */

@@ -22,6 +22,15 @@ export async function checks(): Promise<void> {
   const price: number | undefined = slots.data?.slots[0]?.price;
   void price;
 
+  // @ts-expect-error a booking needs a startsAt
+  await api.POST('/bookings', { body: { venueId: 'v', serviceId: 's', resourceId: 'r' } });
+  const held = await api.POST('/bookings', {
+    params: { header: { 'Idempotency-Key': 'k1' } },
+    body: { venueId: 'v', serviceId: 's', resourceId: 'r', startsAt: '2027-01-15T18:00:00Z' },
+  });
+  const status: 'held' | 'confirmed' | 'cancelled' | 'expired' | undefined = held.data?.status;
+  void status;
+
   const { data, error } = await api.GET('/auth/me');
   if (data) {
     const role: Role = data.role;
@@ -32,9 +41,9 @@ export async function checks(): Promise<void> {
     void back;
   }
   if (error) {
-    const status: number = error.status;
+    const errorStatus: number = error.status;
     const requestId: string = error.requestId;
-    void status;
+    void errorStatus;
     void requestId;
   }
 }

@@ -35,7 +35,11 @@ export class GatewayService {
       redisIdempotencyStore(redis),
       Math.ceil(config.UPSTREAM_TIMEOUT_MS / 1000) + 30,
     );
-    this.upstreams = { auth: config.AUTH_URL, catalog: config.CATALOG_URL };
+    this.upstreams = {
+      auth: config.AUTH_URL,
+      catalog: config.CATALOG_URL,
+      booking: config.BOOKING_URL,
+    };
   }
 
   async handle(req: Request & CorrelationRequest, res: Response): Promise<void> {
@@ -50,8 +54,14 @@ export class GatewayService {
     const claims = await this.access.check(route, req.headers.authorization);
     if (claims) await this.limiter.hit('user', claims.sub);
 
-    const send = () =>
-      forward(req, this.upstreams[route.upstream], correlation, this.config.UPSTREAM_TIMEOUT_MS);
+    const send = (idempotencyKey?: string) =>
+      forward(
+        req,
+        this.upstreams[route.upstream],
+        correlation,
+        this.config.UPSTREAM_TIMEOUT_MS,
+        idempotencyKey,
+      );
     const key = req.header('idempotency-key');
     if (!route.idempotent || req.method !== 'POST' || key === undefined) {
       return reply(res, await send());
@@ -84,7 +94,8 @@ export class GatewayService {
 
     let response: ClientResponse;
     try {
-      response = await send();
+      // The upstream gets the key too, to enforce idempotency in its own storage.
+      response = await send(key);
     } catch (error) {
       await this.idempotency.release(begun.storeKey).catch(() => undefined);
       throw error;
