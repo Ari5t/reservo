@@ -39,6 +39,7 @@ export class GatewayService {
       auth: config.AUTH_URL,
       catalog: config.CATALOG_URL,
       booking: config.BOOKING_URL,
+      payments: config.PAYMENTS_URL,
     };
   }
 
@@ -61,6 +62,7 @@ export class GatewayService {
         correlation,
         this.config.UPSTREAM_TIMEOUT_MS,
         idempotencyKey,
+        route.forwardHeaders,
       );
     const key = req.header('idempotency-key');
     if (!route.idempotent || req.method !== 'POST' || key === undefined) {

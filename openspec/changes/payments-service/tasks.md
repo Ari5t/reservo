@@ -28,9 +28,9 @@
 
 ## 6. Gateway and API client
 
-- [ ] 6.1 Add optional `forwardHeaders` to the gateway's `Route` and forward them in `forward()` for that route only; verify with a gateway integration test for both "Route-specific request headers" scenarios, checking that the forwarded body bytes are identical
-- [ ] 6.2 Add the `payments` upstream, `PAYMENTS_URL`, and the two Payments routes (`GET /payments` client only; the webhook public with `forwardHeaders: ['stripe-signature']`); regenerate the OpenAPI file and `packages/api-client`; verify with the route, OpenAPI and client sync tests
-- [ ] 6.3 Extend the gateway e2e test with Payments and the stub Stripe: hold a seeded slot through the gateway, wait for the payment, post a signed `payment_intent.succeeded` to the gateway's webhook route, and see the booking `confirmed`; verify with `pnpm --filter @reservo/gateway test:integration`
+- [x] 6.1 Add optional `forwardHeaders` to the gateway's `Route` and forward them in `forward()` for that route only; verify with a gateway integration test for both "Route-specific request headers" scenarios, checking that the forwarded body bytes are identical
+- [x] 6.2 Add the `payments` upstream, `PAYMENTS_URL`, and the two Payments routes (`GET /payments` client only; the webhook public with `forwardHeaders: ['stripe-signature']`); regenerate the OpenAPI file and `packages/api-client`; verify with the route, OpenAPI and client sync tests
+- [x] 6.3 Extend the gateway e2e test with Payments and the stub Stripe: hold a seeded slot through the gateway, wait for the payment, post a signed `payment_intent.succeeded` to the gateway's webhook route, and see the booking `confirmed`; verify with `pnpm --filter @reservo/gateway test:integration`
 
 ## 7. Stripe contract check
 

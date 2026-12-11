@@ -31,6 +31,12 @@ export async function checks(): Promise<void> {
   const status: 'held' | 'confirmed' | 'cancelled' | 'expired' | undefined = held.data?.status;
   void status;
 
+  // @ts-expect-error a payment lookup needs the bookingId
+  await api.GET('/payments');
+  const payment = await api.GET('/payments', { params: { query: { bookingId: 'b' } } });
+  const secret: string | undefined = payment.data?.clientSecret;
+  void secret;
+
   const { data, error } = await api.GET('/auth/me');
   if (data) {
     const role: Role = data.role;

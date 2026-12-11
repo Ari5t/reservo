@@ -1091,6 +1091,9 @@ importers:
       '@reservo/jest-config':
         specifier: workspace:*
         version: link:../../packages/jest-config
+      '@reservo/payments':
+        specifier: workspace:*
+        version: link:../payments
       '@reservo/tsconfig':
         specifier: workspace:*
         version: link:../../packages/tsconfig

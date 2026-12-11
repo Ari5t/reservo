@@ -37,6 +37,7 @@
     "@reservo/catalog": "workspace:*",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
+    "@reservo/payments": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
     "@swc/cli": "catalog:",
     "@swc/core": "catalog:",

@@ -19,6 +19,14 @@ import {
   startApp as startCatalog,
   startInfra as startCatalogInfra,
 } from '@reservo/catalog/testing';
+import {
+  type Infra as PaymentsInfra,
+  intentEvent,
+  type RunningApp as PaymentsApp,
+  signWebhook,
+  startApp as startPayments,
+  startInfra as startPaymentsInfra,
+} from '@reservo/payments/testing';
 import request from 'supertest';
 import { type Route, routes } from './routes.js';
 import {
@@ -54,6 +62,8 @@ let catalogInfra: CatalogInfra;
 let catalog: CatalogApp;
 let bookingInfra: BookingInfra;
 let booking: BookingApp;
+let paymentsInfra: PaymentsInfra;
+let payments: PaymentsApp;
 
 /** GET /auth/me restricted to owners, so a real client token gets 403 at the gateway. */
 const ownerOnlyRoutes: Route[] = routes.map((route) =>
@@ -65,6 +75,7 @@ beforeAll(async () => {
   infra = await startInfra();
   catalogInfra = await startCatalogInfra();
   bookingInfra = await startBookingInfra();
+  paymentsInfra = await startPaymentsInfra();
   redis = await startRedis();
   auth = await startApp(infra);
   const authPublicKey = auth.config.AUTH_JWT_PUBLIC_KEY;
@@ -78,11 +89,17 @@ beforeAll(async () => {
     background: true,
     env: { AUTH_JWT_PUBLIC_KEY: authPublicKey, CATALOG_URL: catalog.url },
   });
+  // Payments talks to the stub Stripe of its infra and joins the same bus.
+  payments = await startPayments(paymentsInfra, {
+    background: true,
+    env: { AUTH_JWT_PUBLIC_KEY: authPublicKey, RABBITMQ_URL: bus },
+  });
   gateway = await startGateway({
     env: {
       AUTH_URL: auth.url,
       CATALOG_URL: catalog.url,
       BOOKING_URL: booking.url,
+      PAYMENTS_URL: payments.url,
       REDIS_URL: redis.url,
     },
     routes: ownerOnlyRoutes,
@@ -94,8 +111,14 @@ beforeAll(async () => {
 });
 afterAll(async () => {
   await gateway?.close();
-  await Promise.all([auth?.close(), booking?.close(), catalog?.close()]);
-  await Promise.all([infra?.stop(), redis?.stop(), catalogInfra?.stop(), bookingInfra?.stop()]);
+  await Promise.all([auth?.close(), booking?.close(), catalog?.close(), payments?.close()]);
+  await Promise.all([
+    infra?.stop(),
+    redis?.stop(),
+    catalogInfra?.stop(),
+    bookingInfra?.stop(),
+    paymentsInfra?.stop(),
+  ]);
 });
 beforeEach(async () => {
   await resetDb(infra);
@@ -176,7 +199,8 @@ test('GET /openapi.json serves the document', async () => {
   expect(Object.keys(res.body.paths)).toContain('/auth/me');
 });
 
-test('a held slot disappears from Catalog availability, and cancelling brings it back', async () => {
+/** A venue with one court and an open slot two days out, plus a logged-in client. */
+async function openSlot() {
   await seed(auth.config, SEED_ENV);
   const owner = await login('owner@reservo.local', SEED_ENV.SEED_OWNER_PASSWORD);
   const client = await login('client@reservo.local', SEED_ENV.SEED_CLIENT_PASSWORD);
@@ -216,7 +240,12 @@ test('a held slot disappears from Catalog availability, and cancelling brings it
     ).body.slots as { start: string }[];
   const [slot] = await offered();
   expect(slot).toBeDefined();
-  const isOffered = async () => (await offered()).some((s) => s.start === slot!.start);
+  return { venue, court, service, slot: slot!, offered, client };
+}
+
+test('a held slot disappears from Catalog availability, and cancelling brings it back', async () => {
+  const { venue, court, service, slot, offered, client } = await openSlot();
+  const isOffered = async () => (await offered()).some((s) => s.start === slot.start);
 
   const held = await request(gateway.url)
     .post('/bookings')
@@ -226,7 +255,7 @@ test('a held slot disappears from Catalog availability, and cancelling brings it
       venueId: venue.id,
       serviceId: service.id,
       resourceId: court.id,
-      startsAt: slot!.start,
+      startsAt: slot.start,
     })
     .expect(201);
   expect(held.body).toMatchObject({ status: 'held', price: 2400, currency: 'EUR' });
@@ -238,4 +267,45 @@ test('a held slot disappears from Catalog availability, and cancelling brings it
     .set('authorization', `Bearer ${client.accessToken}`)
     .expect(200);
   await waitFor(isOffered);
+});
+
+test('hold, pay by signed webhook through the gateway, and the booking is confirmed', async () => {
+  const { venue, court, service, slot, client } = await openSlot();
+  const auth = { authorization: `Bearer ${client.accessToken}` };
+  const held = await request(gateway.url)
+    .post('/bookings')
+    .set(auth)
+    .set('idempotency-key', randomUUID())
+    .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt: slot.start })
+    .expect(201);
+
+  // Payments consumes booking.held and creates the Intent; the client polls until it exists.
+  let payment: { status: string; clientSecret?: string; amount: number } | undefined;
+  await waitFor(async () => {
+    const res = await request(gateway.url)
+      .get('/payments')
+      .query({ bookingId: held.body.id })
+      .set(auth);
+    payment = res.status === 200 ? res.body : undefined;
+    return payment !== undefined;
+  });
+  expect(payment).toMatchObject({ status: 'pending', amount: 2400 });
+  expect(payment?.clientSecret).toContain('_secret_');
+
+  const intentId = [...paymentsInfra.stripe.intents.values()].find(
+    (intent) => (intent.metadata as { bookingId?: string }).bookingId === held.body.id,
+  )?.id as string;
+  const { body, signature } = signWebhook(intentEvent('payment_intent.succeeded', intentId));
+  await request(gateway.url)
+    .post('/payments/webhooks/stripe')
+    .set('content-type', 'application/json')
+    .set('stripe-signature', signature)
+    .send(body)
+    .expect(200);
+
+  await waitFor(
+    async () =>
+      (await request(gateway.url).get(`/bookings/${held.body.id}`).set(auth)).body.status ===
+      'confirmed',
+  );
 });

@@ -57,3 +57,18 @@ test('booking routes are client-only; only creating takes Idempotency-Key', () =
     expect(Boolean(found?.idempotent)).toBe(method === 'POST' && path === '/bookings');
   }
 });
+
+test('payments: clients read their payment; the webhook is public and forwards the signature', () => {
+  expect(matchRoute(routes, 'GET', '/payments')).toMatchObject({
+    upstream: 'payments',
+    access: ['client'],
+  });
+  expect(matchRoute(routes, 'POST', '/payments/webhooks/stripe')).toMatchObject({
+    upstream: 'payments',
+    access: 'public',
+    forwardHeaders: ['stripe-signature'],
+  });
+  expect(routes.filter((r) => r.forwardHeaders).map((r) => r.path)).toEqual([
+    '/payments/webhooks/stripe',
+  ]);
+});

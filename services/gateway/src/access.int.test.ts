@@ -27,7 +27,13 @@ const ownerOnly: Route = {
 beforeAll(async () => {
   [redis, stub] = await Promise.all([startRedis(), startStub()]);
   gateway = await startGateway({
-    env: { AUTH_URL: stub.url, CATALOG_URL: stub.url, BOOKING_URL: stub.url, REDIS_URL: redis.url },
+    env: {
+      AUTH_URL: stub.url,
+      CATALOG_URL: stub.url,
+      BOOKING_URL: stub.url,
+      PAYMENTS_URL: stub.url,
+      REDIS_URL: redis.url,
+    },
     routes: [...routes, ownerOnly],
   });
 });

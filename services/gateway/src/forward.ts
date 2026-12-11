@@ -26,9 +26,11 @@ export async function forward(
   timeoutMs: number,
   /** Set only on idempotent routes, after the gateway validated the key. */
   idempotencyKey?: string,
+  /** Extra request headers this route's upstream needs, such as a webhook signature. */
+  forwardHeaders: readonly string[] = [],
 ): Promise<ClientResponse> {
   const headers = new Headers();
-  for (const name of REQUEST_HEADERS) {
+  for (const name of [...REQUEST_HEADERS, ...forwardHeaders]) {
     const value = req.headers[name];
     if (typeof value === 'string') headers.set(name, value);
   }

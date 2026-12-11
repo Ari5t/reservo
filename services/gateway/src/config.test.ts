@@ -5,6 +5,7 @@ const validEnv = () => ({
   AUTH_URL: 'http://127.0.0.1:3001',
   CATALOG_URL: 'http://127.0.0.1:3002',
   BOOKING_URL: 'http://127.0.0.1:3003',
+  PAYMENTS_URL: 'http://127.0.0.1:3004',
   REDIS_URL: 'redis://:secret-redis-pass@127.0.0.1:6379',
   AUTH_JWT_PUBLIC_KEY: keyPair().publicKey.replace(/\n/g, '\\n'),
 });
