@@ -18,8 +18,8 @@
 
 ## 4. Holding a slot
 
-- [ ] 4.1 Implement the Catalog client (date window around `startsAt`, exact-instant match, 2-second timeout, the D4 answer table); verify with unit tests against a fake fetch for a match, no match, 404, 400, 500, network error and timeout
-- [ ] 4.2 Implement `POST /bookings` (required `Idempotency-Key`, request hash, idempotent lookup and `23505` race, expiring overlapping overdue holds, insert with `booking.held`, `23P01` → `409 slot-unavailable`, client role only); verify with unit tests for the request hash and integration tests for every scenario of the "Hold a slot", "No overlapping active bookings" (including 50 concurrent posts → exactly one `201`), "Overdue holds do not block a slot" and "Idempotent creation" requirements, plus "Rejected booking records nothing"
+- [x] 4.1 Implement the Catalog client (date window around `startsAt`, exact-instant match, 2-second timeout, the D4 answer table); verify with unit tests against a fake fetch for a match, no match, 404, 400, 500, network error and timeout
+- [x] 4.2 Implement `POST /bookings` (required `Idempotency-Key`, request hash, idempotent lookup and `23505` race, expiring overlapping overdue holds, insert with `booking.held`, `23P01` → `409 slot-unavailable`, client role only); verify with unit tests for the request hash and integration tests for every scenario of the "Hold a slot", "No overlapping active bookings" (including 50 concurrent posts → exactly one `201`), "Overdue holds do not block a slot" and "Idempotent creation" requirements, plus "Rejected booking records nothing"
 
 ## 5. Lifecycle
 

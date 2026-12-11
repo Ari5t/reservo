@@ -4,7 +4,9 @@ import { APP_FILTER } from '@nestjs/core';
 import { AUTH_PUBLIC_KEY, BearerAuthGuard } from '@reservo/nest-auth';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
+import { CatalogClient } from './catalog/catalog-client.js';
 import { BookingsController } from './bookings/bookings.controller.js';
+import { BookingsService } from './bookings/bookings.service.js';
 import { ProblemFilter } from './common/problem.js';
 import type { BookingConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
@@ -69,6 +71,8 @@ export class AppModule {
       controllers: [BookingsController],
       providers: [
         BearerAuthGuard,
+        BookingsService,
+        { provide: CatalogClient, useFactory: () => new CatalogClient(config.CATALOG_URL) },
         { provide: APP_FILTER, useClass: ProblemFilter },
         ...(background ? [OutboxRelayService] : []),
       ],

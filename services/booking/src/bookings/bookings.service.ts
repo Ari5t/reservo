@@ -1,0 +1,132 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { BookingCreateDto, BookingJson } from '@reservo/contracts';
+import { newEvent, recordEvent } from '@reservo/messaging';
+import { and, eq, lte, sql } from 'drizzle-orm';
+import { CatalogClient, slotUnavailable } from '../catalog/catalog-client.js';
+import { ProblemException } from '../common/problem.js';
+import { EXCLUSION_VIOLATION, pgCode, UNIQUE_VIOLATION } from '../common/pg-errors.js';
+import { DB, type Database } from '../db/database.module.js';
+import { type BookingRow, bookings } from '../db/schema.js';
+import { CLOCK, type Clock } from '../tokens.js';
+import { toBookingJson } from './booking-json.js';
+import { requestHash } from './request-hash.js';
+import { recordTransition } from './transitions.js';
+
+/** How long an unpaid hold blocks its slot. */
+export const HOLD_MINUTES = 10;
+
+@Injectable()
+export class BookingsService {
+  constructor(
+    @Inject(DB) private readonly db: Database,
+    @Inject(CLOCK) private readonly clock: Clock,
+    private readonly catalog: CatalogClient,
+  ) {}
+
+  /**
+   * Holds a slot. The exclusion constraint is the only thing that decides a race; the
+   * Catalog check and the overdue-hold sweep exist for good answers, not for correctness.
+   */
+  async create(
+    userId: string,
+    idempotencyKey: string,
+    body: BookingCreateDto,
+  ): Promise<BookingJson> {
+    const hash = requestHash(body);
+    // A repeat is answered before asking Catalog: its own hold already makes the slot busy there.
+    const earlier = await this.findByKey(userId, idempotencyKey);
+    if (earlier) return replay(earlier, hash);
+
+    const startsAt = new Date(body.startsAt);
+    const offered = await this.catalog.findSlot(
+      body.venueId,
+      body.serviceId,
+      body.resourceId,
+      startsAt,
+    );
+    const now = this.clock();
+    const period = { start: startsAt, end: offered.endsAt };
+    const range = `[${period.start.toISOString()},${period.end.toISOString()})`;
+    const holdExpiresAt = new Date(now.getTime() + HOLD_MINUTES * 60_000);
+
+    try {
+      return await this.db.transaction(async (tx) => {
+        // Holds that ran out but are not swept yet must not block the slot.
+        const overdue = await tx
+          .update(bookings)
+          .set({ status: 'expired', updatedAt: now })
+          .where(
+            and(
+              eq(bookings.resourceId, body.resourceId),
+              eq(bookings.status, 'held'),
+              lte(bookings.holdExpiresAt, now),
+              sql`${bookings.period} && ${range}::tstzrange`,
+            ),
+          )
+          .returning();
+        for (const row of overdue) await recordTransition(tx, row, 'expired');
+
+        const [row] = await tx
+          .insert(bookings)
+          .values({
+            userId,
+            venueId: body.venueId,
+            serviceId: body.serviceId,
+            resourceId: body.resourceId,
+            period,
+            status: 'held',
+            holdExpiresAt,
+            price: offered.price,
+            currency: offered.currency,
+            idempotencyKey,
+            requestHash: hash,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .returning();
+        await recordEvent(
+          tx,
+          newEvent('booking.held', 1, {
+            bookingId: row!.id,
+            venueId: row!.venueId,
+            resourceId: row!.resourceId,
+            startsAt: period.start.toISOString(),
+            endsAt: period.end.toISOString(),
+            userId,
+            holdExpiresAt: holdExpiresAt.toISOString(),
+            price: row!.price,
+            currency: row!.currency,
+          }),
+        );
+        return toBookingJson(row!);
+      });
+    } catch (error) {
+      const code = pgCode(error);
+      if (code !== EXCLUSION_VIOLATION && code !== UNIQUE_VIOLATION) throw error;
+      // A concurrent request with the same key may have won the race: answer as a repeat.
+      const winner = await this.findByKey(userId, idempotencyKey);
+      if (winner) return replay(winner, hash);
+      if (code === EXCLUSION_VIOLATION) throw slotUnavailable();
+      throw error;
+    }
+  }
+
+  private async findByKey(userId: string, key: string): Promise<BookingRow | undefined> {
+    const [row] = await this.db
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.userId, userId), eq(bookings.idempotencyKey, key)));
+    return row;
+  }
+}
+
+function replay(stored: BookingRow, hash: string): BookingJson {
+  if (stored.requestHash !== hash) {
+    throw new ProblemException(
+      422,
+      'idempotency-key-reused',
+      'This Idempotency-Key was used for a different request.',
+    );
+  }
+  return toBookingJson(stored);
+}
