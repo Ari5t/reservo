@@ -120,7 +120,7 @@ After changing `services/catalog/src/db/schema.ts`, generate a migration with `p
 
 ## Booking service
 
-Holds a slot for 10 minutes, keeps one court from ever having two overlapping bookings, and publishes `booking.held`, `booking.cancelled` and `booking.expired` through the outbox. Confirmation arrives with the Payments service. Design notes are in [ADR 0008](docs/adr/0008-booking-slot-validation.md).
+Holds a slot for 10 minutes, keeps one court from ever having two overlapping bookings, and publishes `booking.held`, `booking.cancelled` and `booking.expired` through the outbox. It confirms a booking when `payment.succeeded` arrives and cancels it on `payment.failed` (queue `booking.payment-events`). Design notes are in [ADR 0008](docs/adr/0008-booking-slot-validation.md).
 
 With Auth, Catalog and RabbitMQ running (above):
 
@@ -142,6 +142,35 @@ A taken slot is `409` with problem type `slot-unavailable`; unknown venue or ser
 
 After changing `services/booking/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/booking db:generate` and commit the SQL file.
 
+## Payments service
+
+Takes the money for held bookings through Stripe **test mode**: it creates a Payment Intent when a booking is held, learns the result from Stripe's webhook, and publishes `payment.succeeded`, `payment.failed` or `payment.refunded`. It also cancels the Intent when a hold expires unpaid and refunds in full when money arrives for a booking that is gone. Design notes are in [ADR 0009](docs/adr/0009-payments-saga.md).
+
+```bash
+pnpm --filter @reservo/payments db:migrate
+pnpm --filter @reservo/booking db:migrate     # Booking's new inbox table
+pnpm --filter @reservo/payments dev
+```
+
+The service listens on `http://localhost:3004` and reads `PAYMENTS_PORT`, `PAYMENTS_DATABASE_URL`, `RABBITMQ_URL`, `AUTH_JWT_PUBLIC_KEY`, `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` from `.env`. It refuses to start with a key that does not start with `sk_test_`.
+
+| Endpoint                         | Access | Result                                                                                                |
+| -------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| `GET /payments?bookingId=`       | client | `200` your payment, with `clientSecret` while `pending`; `404` until the Intent exists (poll)         |
+| `POST /payments/webhooks/stripe` | public | Stripe only: `400` without a valid `Stripe-Signature`; the gateway forwards that header on this route |
+
+**Manual run with Stripe test mode.** This needs your own Stripe account and the [Stripe CLI](https://stripe.com/docs/stripe-cli); no real key belongs in the repository.
+
+1. Put your test secret key in `.env` as `STRIPE_SECRET_KEY=sk_test_...`.
+2. Start Auth, Catalog, Booking, Payments and the gateway, then forward webhooks: `stripe listen --forward-to localhost:3000/payments/webhooks/stripe`.
+3. Put the `whsec_...` secret it prints in `.env` as `STRIPE_WEBHOOK_SECRET`, and restart Payments.
+4. Hold a slot (`POST /bookings` through the gateway), then read the payment: `GET /payments?bookingId=<id>` gives the Intent's `clientSecret` and, in the Stripe dashboard, its id.
+5. Pay it: `stripe payment_intents confirm <intent id> --payment-method pm_card_visa`. The booking becomes `confirmed`. With `pm_card_chargeCustomerFail` it is `cancelled` and the slot is free again.
+
+Automated tests never call Stripe: they use an in-memory stub and `stripe/stripe-mock` (needs Docker).
+
+After changing `services/payments/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/payments db:generate` and commit the SQL file.
+
 ## API gateway
 
 The single public entry point (port 3000). It forwards the routes listed in `services/gateway/src/routes.ts` and answers everything else with `404`. Along the way it:
@@ -153,7 +182,7 @@ The single public entry point (port 3000). It forwards the routes listed in `ser
 
 Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md).
 
-With Auth, Catalog and Booking running (above), start Redis (`pnpm infra:up` already did) and the gateway:
+With Auth, Catalog, Booking and Payments running (above), start Redis (`pnpm infra:up` already did) and the gateway:
 
 ```bash
 pnpm --filter @reservo/gateway dev
@@ -161,7 +190,7 @@ curl -s localhost:3000/auth/me            # 401 problem+json
 curl -s localhost:3000/openapi.json       # the whole public API
 ```
 
-The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `BOOKING_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
+The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `BOOKING_URL`, `PAYMENTS_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
 
 **Adding a route:**
 
@@ -182,7 +211,7 @@ A gateway test fails if the committed `openapi.json` is stale.
 
 ```text
 apps/web               Next.js app (shell)
-services/*             NestJS services (auth, catalog, booking and gateway implemented, others shells)
+services/*             NestJS services (auth, catalog, booking, payments and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
 packages/tsconfig      shared TypeScript presets
