@@ -2,8 +2,8 @@
 
 ## 1. Contracts (`packages/contracts`)
 
-- [ ] 1.1 Add `paymentSucceededV1`, `paymentFailedV1` and `paymentRefundedV1` in `src/payment-events.ts`, register them in `events`, and export them; verify with unit tests for the "Payment events v1" scenarios (succeeded parses, failed without `reason`, refund with `amount` 24.5) plus a lowercase currency and a 201-character reason
-- [ ] 1.2 Add `paymentQuery` (`bookingId` UUID) and `paymentJson` (`clientSecret` optional) in `src/payment-api.ts`; verify with unit tests for a valid query, a missing or malformed `bookingId`, and a response with and without `clientSecret`
+- [x] 1.1 Add `paymentSucceededV1`, `paymentFailedV1` and `paymentRefundedV1` in `src/payment-events.ts`, register them in `events`, and export them; verify with unit tests for the "Payment events v1" scenarios (succeeded parses, failed without `reason`, refund with `amount` 24.5) plus a lowercase currency and a 201-character reason
+- [x] 1.2 Add `paymentQuery` (`bookingId` UUID) and `paymentJson` (`clientSecret` optional) in `src/payment-api.ts`; verify with unit tests for a valid query, a missing or malformed `bookingId`, and a response with and without `clientSecret`
 
 ## 2. Payments service foundation (`services/payments`)
 

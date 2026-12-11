@@ -5,6 +5,7 @@ import {
   bookingExpiredV1,
   bookingHeldV1,
 } from './booking.js';
+import { paymentFailedV1, paymentRefundedV1, paymentSucceededV1 } from './payment-events.js';
 import { userRegisteredV1 } from './user-registered.js';
 import { venueUpdatedV1 } from './venue-updated.js';
 
@@ -16,6 +17,9 @@ export const events = {
   'booking.confirmed@1': bookingConfirmedV1,
   'booking.cancelled@1': bookingCancelledV1,
   'booking.expired@1': bookingExpiredV1,
+  'payment.succeeded@1': paymentSucceededV1,
+  'payment.failed@1': paymentFailedV1,
+  'payment.refunded@1': paymentRefundedV1,
 } as const;
 
 export type EventKey = keyof typeof events;
