@@ -14,6 +14,9 @@ AI: OpenRouter :free models only (50 requests/day) — never add paid providers.
 - All work goes through OpenSpec: /openspec-propose → /openspec-apply-change
   → /openspec-archive-change. One change per branch; the archive commit lands
   in the same branch and PR, not a separate one.
+- The order of changes is in openspec/roadmap.md. When the user says "next"
+  ("далі"), run /openspec-propose for the first unchecked item without asking.
+  Check the item off in the archive commit.
 - /openspec-verify-change only for large changes; small ones rely on tests and CI.
 - Current scope: booking core, then MCP + RAG; the AI agent is deferred
   (docs/adr/0007-reduce-scope.md). Do not build "Later" items unasked.
