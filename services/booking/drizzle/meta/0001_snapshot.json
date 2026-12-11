@@ -145,10 +145,7 @@
         "bookings_user_key_unique": {
           "name": "bookings_user_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "user_id",
-            "idempotency_key"
-          ]
+          "columns": ["user_id", "idempotency_key"]
         }
       },
       "policies": {},

@@ -38,8 +38,8 @@
 
 ## 8. Docs and verification
 
-- [ ] 8.1 Write ADR 0009 (choreographed saga, the D5 state function and refund rule, stub Stripe plus `stripe-mock`), update `docs/architecture.md` (Payments also consumes `booking.held` and `booking.expired`), add Payments to `README.md` with the manual Stripe test-mode run from design D9, and add the Payments variables to `.env.example` with placeholder values only; verify every README command that needs no Stripe account runs as written
-- [ ] 8.2 From a clean checkout: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test`, `pnpm test:integration`; then run Auth, Catalog, Booking, Payments (stub Stripe via `STRIPE_API_URL`) and the gateway locally, hold a slot, post a signed success webhook, and see the booking confirmed; report that the real-Stripe run in the README was not executed
+- [x] 8.1 Write ADR 0009 (choreographed saga, the D5 state function and refund rule, stub Stripe plus `stripe-mock`), update `docs/architecture.md` (Payments also consumes `booking.held` and `booking.expired`), add Payments to `README.md` with the manual Stripe test-mode run from design D9, and add the Payments variables to `.env.example` with placeholder values only; verify every README command that needs no Stripe account runs as written
+- [x] 8.2 From a clean checkout: `pnpm install --frozen-lockfile`, lint, typecheck, format check, `pnpm test`, `pnpm test:integration`; then run Auth, Catalog, Booking, Payments (stub Stripe via `STRIPE_API_URL`) and the gateway locally, hold a slot, post a signed success webhook, and see the booking confirmed; report that the real-Stripe run in the README was not executed
 
 ## Workflow follow-up
 
