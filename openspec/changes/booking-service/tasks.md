@@ -12,9 +12,9 @@
 
 ## 3. Booking service foundation (`services/booking`)
 
-- [ ] 3.1 Turn the shell into a NestJS 12 app on the `catalog` template (Zod config with `ConfigError`, pino redaction, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, injected `CLOCK`, graceful shutdown, outbox relay); verify with a config unit test and an `AppModule` boot test
-- [ ] 3.2 Add the Drizzle schema (`tstzrange` copied with its `shortcut:` comment, `bookings` with the status check, exclusion constraint, `UNIQUE (user_id, idempotency_key)`, list index, partial hold index; `outbox`) and the first migration with `btree_gist`; verify in an integration test that migrating twice is a no-op, two overlapping `held` rows on one resource raise `23P01`, and an overlapping `cancelled` row does not
-- [ ] 3.3 Add the test harness (Postgres and RabbitMQ containers, a stub Catalog HTTP server with programmable answers, `startApp` with a movable clock, test key pair and token helper, `resetDb`); verify with a smoke integration test that boots the app and gets `401` from `GET /bookings` without a token
+- [x] 3.1 Turn the shell into a NestJS 12 app on the `catalog` template (Zod config with `ConfigError`, pino redaction, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, injected `CLOCK`, graceful shutdown, outbox relay); verify with a config unit test and an `AppModule` boot test
+- [x] 3.2 Add the Drizzle schema (`tstzrange` copied with its `shortcut:` comment, `bookings` with the status check, exclusion constraint, `UNIQUE (user_id, idempotency_key)`, list index, partial hold index; `outbox`) and the first migration with `btree_gist`; verify in an integration test that migrating twice is a no-op, two overlapping `held` rows on one resource raise `23P01`, and an overlapping `cancelled` row does not
+- [x] 3.3 Add the test harness (Postgres and RabbitMQ containers, a stub Catalog HTTP server with programmable answers, `startApp` with a movable clock, test key pair and token helper, `resetDb`); verify with a smoke integration test that boots the app and gets `401` from `GET /bookings` without a token
 
 ## 4. Holding a slot
 
