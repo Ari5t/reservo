@@ -13,14 +13,14 @@
 
 ## 3. Intents and the client read
 
-- [ ] 3.1 Implement the `booking.held` handler (insert-first `ON CONFLICT DO NOTHING`, create the Intent with key `intent:<bookingId>`, store `intent_id` and `client_secret`) and start `consumeEvents` on `payments.booking-events` for `booking.held`, `booking.expired` and `booking.cancelled`; verify with integration tests for "Hold gets an Intent", "Redelivered hold" (one payment, one idempotency key in the stub's log) and "Stripe unavailable" (no row after a stub `500`, one payment after the retry)
-- [ ] 3.2 Implement `GET /payments?bookingId=` (client role, own payment only, `clientSecret` only while `pending`); verify with integration tests for every "Client reads their payment" scenario and `400` on a bad `bookingId`
+- [x] 3.1 Implement the `booking.held` handler (insert-first `ON CONFLICT DO NOTHING`, create the Intent with key `intent:<bookingId>`, store `intent_id` and `client_secret`) and start `consumeEvents` on `payments.booking-events` for `booking.held`, `booking.expired` and `booking.cancelled`; verify with integration tests for "Hold gets an Intent", "Redelivered hold" (one payment, one idempotency key in the stub's log) and "Stripe unavailable" (no row after a stub `500`, one payment after the retry)
+- [x] 3.2 Implement `GET /payments?bookingId=` (client role, own payment only, `clientSecret` only while `pending`); verify with integration tests for every "Client reads their payment" scenario and `400` on a bad `bookingId`
 
 ## 4. Webhook and the saga state function
 
 - [x] 4.1 Implement the payment state function from design D5 as a pure function (input, row → new row, events to record, Stripe call to make); verify with unit tests covering every row of the D5 table, including cancel failing with `payment_intent_unexpected_state`
-- [ ] 4.2 Implement `POST /payments/webhooks/stripe` (signature check on the raw body, `stripe_events` dedup in the same transaction, unhandled types and unknown Intents ignored, D5 applied under `FOR UPDATE`, `500` and rollback on failure); verify with integration tests for "Forged event", "Same event twice", "Unhandled type", "Card accepted" and "Card declined"
-- [ ] 4.3 Implement the `booking.expired` and `booking.cancelled` handlers through the D5 function (cancel with key `cancel:<paymentId>`, refund with key `refund:<paymentId>`); verify with integration tests for "Hold expires unpaid", "End arrives before the hold", "Payment after expiry" (cancel rejected as already charged, then the webhook refunds), "Client cancels a confirmed booking" and "Refund already done"
+- [x] 4.2 Implement `POST /payments/webhooks/stripe` (signature check on the raw body, `stripe_events` dedup in the same transaction, unhandled types and unknown Intents ignored, D5 applied under `FOR UPDATE`, `500` and rollback on failure); verify with integration tests for "Forged event", "Same event twice", "Unhandled type", "Card accepted" and "Card declined"
+- [x] 4.3 Implement the `booking.expired` and `booking.cancelled` handlers through the D5 function (cancel with key `cancel:<paymentId>`, refund with key `refund:<paymentId>`); verify with integration tests for "Hold expires unpaid", "End arrives before the hold", "Payment after expiry" (cancel rejected as already charged, then the webhook refunds), "Client cancels a confirmed booking" and "Refund already done"
 
 ## 5. Booking consumes payment events (`services/booking`)
 
