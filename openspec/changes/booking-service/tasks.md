@@ -2,8 +2,8 @@
 
 ## 1. Contracts (`packages/contracts`)
 
-- [ ] 1.1 Add `price` (non-negative integer) and `currency` (`/^[A-Z]{3}$/`) to `bookingHeldV1`, and update every `booking.held` fixture in `packages/contracts` and `services/catalog` tests; verify with unit tests for the event-contracts scenarios in this change (held parses, no `holdExpiresAt`, no `price`, `price` 24.5, currency `eur`, inverted period, offset timestamp) and a green `pnpm --filter @reservo/catalog test`
-- [ ] 1.2 Add `src/booking-api.ts` with `bookingCreateDto` (strict, UUIDs, `startsAt` with offset), `bookingListQuery` (`limit` 1–50, `cursor`), `bookingJson` and `bookingListJson`, and export them; verify with unit tests for a valid body, missing `startsAt`, a timestamp without offset, an extra field, and `limit` 0 and 51
+- [x] 1.1 Add `price` (non-negative integer) and `currency` (`/^[A-Z]{3}$/`) to `bookingHeldV1`, and update every `booking.held` fixture in `packages/contracts` and `services/catalog` tests; verify with unit tests for the event-contracts scenarios in this change (held parses, no `holdExpiresAt`, no `price`, `price` 24.5, currency `eur`, inverted period, offset timestamp) and a green `pnpm --filter @reservo/catalog test`
+- [x] 1.2 Add `src/booking-api.ts` with `bookingCreateDto` (strict, UUIDs, `startsAt` with offset), `bookingListQuery` (`limit` 1–50, `cursor`), `bookingJson` and `bookingListJson`, and export them; verify with unit tests for a valid body, missing `startsAt`, a timestamp without offset, an extra field, and `limit` 0 and 51
 
 ## 2. Shared token guard (`packages/nest-auth`)
 

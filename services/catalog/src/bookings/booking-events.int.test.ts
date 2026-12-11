@@ -75,7 +75,13 @@ describe('busy-time projection', () => {
     const b = booking(venue.id, c1.id);
     await bus.publish(newEvent('booking.cancelled', 1, b));
     await bus.publish(
-      newEvent('booking.held', 1, { ...b, userId, holdExpiresAt: '2027-01-10T12:10:00Z' }),
+      newEvent('booking.held', 1, {
+        ...b,
+        userId,
+        holdExpiresAt: '2027-01-10T12:10:00Z',
+        price: 2400,
+        currency: 'EUR',
+      }),
     );
     await waitFor(async () => (await inboxCount()) === 2);
     expect(await busyStatus(b.bookingId)).toBe('cancelled');
@@ -90,6 +96,8 @@ describe('busy-time projection', () => {
       ...b,
       userId,
       holdExpiresAt: '2027-01-10T11:59:00Z',
+      price: 2400,
+      currency: 'EUR',
     });
     await bus.publish(held);
     await bus.publish(newEvent('booking.confirmed', 1, { ...b, userId }));
@@ -97,7 +105,13 @@ describe('busy-time projection', () => {
     await waitFor(async () => (await busyStatus(b.bookingId)) === 'confirmed');
     // The redelivered held event is skipped by the inbox; a fresh held event loses on rank.
     await bus.publish(
-      newEvent('booking.held', 1, { ...b, userId, holdExpiresAt: '2027-01-10T13:00:00Z' }),
+      newEvent('booking.held', 1, {
+        ...b,
+        userId,
+        holdExpiresAt: '2027-01-10T13:00:00Z',
+        price: 2400,
+        currency: 'EUR',
+      }),
     );
     await waitFor(async () => (await inboxCount()) === 3);
     expect(await busyStatus(b.bookingId)).toBe('confirmed');
