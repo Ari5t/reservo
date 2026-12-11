@@ -12,7 +12,11 @@ AI: OpenRouter :free models only (50 requests/day) — never add paid providers.
 ## Workflow
 
 - All work goes through OpenSpec: /openspec-propose → /openspec-apply-change
-  → /openspec-verify-change → /openspec-archive-change. One change per branch.
+  → /openspec-archive-change. One change per branch; the archive commit lands
+  in the same branch and PR, not a separate one.
+- /openspec-verify-change only for large changes; small ones rely on tests and CI.
+- Current scope: booking core, then MCP + RAG; the AI agent is deferred
+  (docs/adr/0007-reduce-scope.md). Do not build "Later" items unasked.
 - Do not start coding without an approved proposal and tasks.md.
 - Every task includes tests. UI: story + interaction test + a11y check.
 - Non-obvious decisions → short ADR in docs/adr/.
