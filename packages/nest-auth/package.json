@@ -19,13 +19,13 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "dependencies": {
-    "@nestjs/common": "catalog:",
     "@reservo/contracts": "workspace:*",
     "jose": "catalog:",
     "reflect-metadata": "catalog:"
   },
   "devDependencies": {
     "@jest/globals": "catalog:",
+    "@nestjs/common": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
@@ -35,7 +35,9 @@
     "@types/node": "catalog:",
     "eslint": "catalog:",
     "jest": "catalog:",
-    "supports-color": "8.1.1",
     "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@nestjs/common": "catalog:"
   }
 }

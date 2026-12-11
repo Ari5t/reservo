@@ -528,9 +528,6 @@ importers:
 
   packages/nest-auth:
     dependencies:
-      '@nestjs/common':
-        specifier: 'catalog:'
-        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@reservo/contracts':
         specifier: workspace:*
         version: link:../contracts
@@ -544,6 +541,9 @@ importers:
       '@jest/globals':
         specifier: 'catalog:'
         version: 30.5.2(supports-color@8.1.1)
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@reservo/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -571,9 +571,6 @@ importers:
       jest:
         specifier: 'catalog:'
         version: 30.5.2(@types/node@24.19.4)(supports-color@8.1.1)
-      supports-color:
-        specifier: 8.1.1
-        version: 8.1.1
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
