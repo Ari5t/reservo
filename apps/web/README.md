@@ -1,0 +1,51 @@
+# Reservo web
+
+The Next.js 16 app (App Router) for clients: find a venue, hold a slot, pay with Stripe test mode, follow and cancel bookings. It is the only client of the API gateway; the browser talks to Next.js only. Decisions are in [ADR 0011](../../docs/adr/0011-web-app-data-and-session.md). UI components come from [`solune-ui`](../../packages/ui/README.md); styling is Tailwind 4 on the Solune tokens; all text is in `messages/en.json`.
+
+## Run
+
+Start the stack and the services as the [root README](../../README.md) describes, and start the gateway with the web server in front of it:
+
+```bash
+GATEWAY_TRUST_PROXY=1 pnpm --filter @reservo/gateway dev
+pnpm --filter @reservo/web dev          # http://localhost:3100
+```
+
+`GATEWAY_TRUST_PROXY=1` makes the gateway trust the `X-Forwarded-For` the web server sends, so its per-IP rate limit counts visitors. Keep the gateway off the public network then.
+
+The seed client is `client@reservo.local` with `SEED_CLIENT_PASSWORD` from `.env`.
+
+## Environment
+
+Set in `.env` (see `.env.example`); the web app validates them when it starts and exits with a message if one is wrong.
+
+| Variable                             | Meaning                                                            |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `WEB_PORT`                           | Port of `dev` and `start` (default 3100)                           |
+| `GATEWAY_URL`                        | Gateway origin, used by the Next.js server only                    |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe test publishable key; anything but `pk_test_...` is refused |
+
+## Commands
+
+```bash
+pnpm --filter @reservo/web test               # unit tests (Jest)
+pnpm --filter @reservo/web test:integration   # builds, then Playwright against a stub gateway
+pnpm --filter @reservo/web build
+```
+
+The end-to-end tests need Chromium once per machine; the same install serves `solune-ui`:
+
+```bash
+pnpm --filter solune-ui exec playwright install chromium
+```
+
+Playwright starts a stub gateway (`e2e/stub/server.ts`, in-memory, typed by the API client's OpenAPI types, with a request log tests read) and `next start` against it. Stripe.js is blocked, so the tests check the payment page up to the Payment Element. Every page also gets an axe check (WCAG 2.1 A and AA).
+
+## Paying by hand (Stripe test mode)
+
+CI cannot pay: it needs your own Stripe test keys.
+
+1. Put `sk_test_...` and the `whsec_...` from `stripe listen --forward-to localhost:3000/payments/webhooks/stripe` in `.env` for the Payments service, and your `pk_test_...` in `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+2. Run the services, the gateway with `GATEWAY_TRUST_PROXY=1` and the web app.
+3. Sign in, open a venue, pick a slot, press Book. On the payment page pay with `4242 4242 4242 4242`, any future date and any CVC.
+4. You land on the booking page, which shows "Confirmed" within a few seconds.

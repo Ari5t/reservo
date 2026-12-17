@@ -193,7 +193,7 @@ The single public entry point (port 3000). It forwards the routes listed in `ser
 - replays `POST` responses for a repeated `Idempotency-Key` for 24 hours, and forwards the key to the upstream on idempotent routes;
 - returns every error as `application/problem+json` with a `requestId`.
 
-Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md).
+Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md). The web app in `apps/web` is its only browser-facing client; run the gateway with `GATEWAY_TRUST_PROXY=1` in front of it (see [apps/web/README.md](apps/web/README.md)).
 
 With Auth, Catalog, Booking and Payments running (above), start Redis (`pnpm infra:up` already did) and the gateway:
 
@@ -223,7 +223,7 @@ A gateway test fails if the committed `openapi.json` is stale.
 ## Layout
 
 ```text
-apps/web               Next.js app (shell)
+apps/web               Next.js client app: search, slot picker, payment, My bookings (see apps/web/README.md)
 services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)

@@ -56,7 +56,7 @@
 
 ## 6. Docs and checks
 
-- [ ] 6.1 Write `docs/adr/0011-web-app-data-and-session.md` covering:
+- [x] 6.1 Write `docs/adr/0011-web-app-data-and-session.md` covering:
   - the Next.js server as the only gateway client;
   - httpOnly cookies with refresh in `proxy.ts`;
   - URL-driven pages instead of TanStack Query and React Hook Form;
