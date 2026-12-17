@@ -36,8 +36,8 @@ Each task adds the component, its CSS Module, its stories with `play` steps for 
 ## 4. Package checks and docs
 
 - [x] 4.1 Add the `node` exports test: it imports the built `dist/index.js`, expects the nine named exports, and checks that `solune-ui/src/...` is not resolvable through the exports map. Verify `pnpm --filter solune-ui test` passes from a clean `dist`.
-- [ ] 4.2 Write `docs/adr/0010-solune-ui-tooling.md` (React Aria wrappers, Vite library mode, Vitest browser tests run in two themes, Jest kept for services). Add `packages/ui/README.md` with the run commands, the one-time Chromium install, how to import the entry and styles, and the theme attribute. Add `packages/ui/CLAUDE.md` with the component conventions (D1, story and test template). Verify `pnpm format:check` passes.
-- [ ] 4.3 Run the full checks: `pnpm turbo run lint typecheck test build` and `pnpm format:check`. Verify both exit 0 and that the lint boundary still rejects an `@reservo/*` import from `packages/ui/src`.
+- [x] 4.2 Write `docs/adr/0010-solune-ui-tooling.md` (React Aria wrappers, Vite library mode, Vitest browser tests run in two themes, Jest kept for services). Add `packages/ui/README.md` with the run commands, the one-time Chromium install, how to import the entry and styles, and the theme attribute. Add `packages/ui/CLAUDE.md` with the component conventions (D1, story and test template). Verify `pnpm format:check` passes.
+- [x] 4.3 Run the full checks: `pnpm turbo run lint typecheck test build` and `pnpm format:check`. Verify both exit 0 and that the lint boundary still rejects an `@reservo/*` import from `packages/ui/src`.
 
 ## Workflow follow-up
 

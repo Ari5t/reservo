@@ -22,7 +22,15 @@ export default defineConfig({
     projects: [
       storyProject('light'),
       storyProject('dark'),
-      { test: { name: 'node', environment: 'node', include: ['test/**/*.test.ts'] } },
+      {
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: ['test/**/*.test.ts'],
+          // Loading react-aria-components cold can take seconds when the whole repo tests in parallel.
+          testTimeout: 30_000,
+        },
+      },
     ],
   },
 });

@@ -1,0 +1,9 @@
+# Solune UI conventions
+
+- Never import from `apps/*`, `services/*` or `@reservo/*` in `src` (lint enforces it). No domain names: `TimeSlotGrid`, not `BookingSlotPicker`. Data comes through props; strings arrive already translated and dates already formatted.
+- Each component lives in `src/<name>/` as `Name.tsx`, `Name.module.css` and `Name.stories.tsx`, and is exported from `src/index.ts`.
+- Wrap one React Aria Components part and narrow its props to what the kit supports. Style state through `[data-hovered]`, `[data-focus-visible]`, `[data-selected]`, `[data-disabled]`, `[data-invalid]`, `[data-pending]`.
+- Style only with `--sol-*` tokens. Every interactive element shows the focus ring on `[data-focus-visible]`.
+- Stories are the tests (light and dark, axe included). One story per state; put `play` steps for the spec scenarios in the story. Fix contrast with tokens, not by silencing the check.
+- Popups render outside the canvas: query them through `within(document.body)`.
+- Calendar and date stories rely on the `en-US` locale decorator.
