@@ -11,7 +11,7 @@ GATEWAY_TRUST_PROXY=1 pnpm --filter @reservo/gateway dev
 pnpm --filter @reservo/web dev          # http://localhost:3100
 ```
 
-`GATEWAY_TRUST_PROXY=1` makes the gateway trust the `X-Forwarded-For` the web server sends, so its per-IP rate limit counts visitors. Keep the gateway off the public network then.
+`GATEWAY_TRUST_PROXY=1` makes the gateway trust the `X-Forwarded-For` the web server sends, so its per-IP rate limit counts visitors. Keep the gateway off the public network then. The web server forwards the last `X-Forwarded-For` hop. `next start` keeps whatever header a client sends, so in production put the web app behind a proxy that sets the header itself (Caddy does by default); exposed directly, a visitor can claim any IP.
 
 The seed client is `client@reservo.local` with `SEED_CLIENT_PASSWORD` from `.env`.
 

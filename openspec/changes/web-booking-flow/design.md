@@ -39,7 +39,7 @@ Server components and server actions call the gateway through one helper, `src/s
 
 - builds `createApiClient({ baseUrl: GATEWAY_URL, getAccessToken, fetch })`;
 - reads the access token from cookies;
-- adds `X-Forwarded-For` from the incoming request (`x-forwarded-for` first hop, else `x-real-ip`);
+- adds `X-Forwarded-For` from the incoming request (`x-forwarded-for` last hop, else `x-real-ip`; production runs behind a proxy that sets the header);
 - has a 10-second timeout.
 
 Locally the gateway runs with `GATEWAY_TRUST_PROXY=1`.
