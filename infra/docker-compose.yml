@@ -65,7 +65,7 @@ services:
     command: [run, --quiet, /scripts/booking-race.js]
     environment:
       BASE_URL: ${BASE_URL:-http://host.docker.internal:3000}
-      LOAD_TEST_PASSWORD: ${LOAD_TEST_PASSWORD:?set LOAD_TEST_PASSWORD in .env}
+      LOAD_TEST_PASSWORD: ${LOAD_TEST_PASSWORD:-}
     extra_hosts:
       - host.docker.internal:host-gateway
     volumes:

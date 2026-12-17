@@ -237,4 +237,41 @@ describe('upstream concurrency cap', () => {
       await capped.close();
     }
   });
+
+  test('a full upstream does not hold back another upstream', async () => {
+    const catalog = await startStub();
+    const capped = await startGateway({
+      env: {
+        AUTH_URL: stub.url,
+        CATALOG_URL: catalog.url,
+        BOOKING_URL: stub.url,
+        PAYMENTS_URL: stub.url,
+        REDIS_URL: redis.url,
+        UPSTREAM_MAX_CONCURRENCY: 1,
+      },
+    });
+    let release = () => {};
+    try {
+      stub.handle((_req, res) => {
+        release = () => {
+          release = () => {};
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end('{}');
+        };
+      });
+      const blocked = request(capped.url)
+        .post('/auth/login')
+        .send({})
+        .then((r) => r);
+      while (stub.received.length === 0) await new Promise((r) => setTimeout(r, 5));
+      const other = await request(capped.url).get('/venues');
+      expect(other.status).toBe(200);
+      release();
+      expect((await blocked).status).toBe(200);
+    } finally {
+      release();
+      await capped.close();
+      await catalog.close();
+    }
+  });
 });

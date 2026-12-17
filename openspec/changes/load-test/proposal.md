@@ -23,11 +23,11 @@ Phase 1 ends with one gate: 500 concurrent attempts to book one slot must produc
 
 ### Modified Capabilities
 
-None. Gateway rate limits are already configurable through `RATE_LIMIT_*`; the run raises them through environment variables, with no change to gateway behavior.
+- `api-gateway`: the first runs failed with `502` because 500 simultaneous requests overflowed Booking's listen backlog, so the gateway now caps requests in flight per upstream (`UPSTREAM_MAX_CONCURRENCY`) and queues the rest. Rate limits stay as they are; the run raises them through environment variables.
 
 ## Impact
 
 - New: `infra/k6/`, a `k6` service in `infra/docker-compose.yml` (profile `load`, not started by `pnpm infra:up`), `pnpm load:test`, an on-demand workflow, ADR 0012, README section.
 - Auth: up to 500 load-test users (`loadtest-NNN@reservo.local`) are registered on the first run and reused afterwards.
-- Services: no code change expected; Booking may get a fix if the run exposes a bottleneck.
+- Services: the gateway gains the per-upstream concurrency cap; Booking takes a per-resource advisory lock in the hold transaction, because concurrent inserts into the exclusion constraint deadlocked (`40P01`) under load.
 - No new npm dependencies.
