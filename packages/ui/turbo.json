@@ -4,6 +4,13 @@
   "tasks": {
     "test": {
       "dependsOn": ["^build", "build"]
+    },
+    "build-storybook": {
+      "dependsOn": ["^build"],
+      "outputs": ["storybook-static/**"]
+    },
+    "test:visual": {
+      "dependsOn": ["^build", "build-storybook"]
     }
   }
 }

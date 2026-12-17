@@ -16,7 +16,7 @@
 
 ## 3. Visual regression
 
-- [ ] 3.1 Add `@playwright/test` (catalog) to `packages/ui`, the `build-storybook` and `test:visual` turbo tasks, and `visual/playwright.config.ts` plus `visual/stories.spec.ts` (D4). Each test is titled with the story id and theme, waits for the story's render (play included) to finish, and screenshots it. Verify `pnpm --filter solune-ui test:visual` runs one test per story and theme (56 today) and that a missing baseline fails the run.
+- [x] 3.1 Add `@playwright/test` (catalog) to `packages/ui`, the `build-storybook` and `test:visual` turbo tasks, and `visual/playwright.config.ts` plus `visual/stories.spec.ts` (D4). Each test is titled with the story id and theme, waits for the story's render (play included) to finish, and screenshots it. Verify `pnpm --filter solune-ui test:visual` runs one test per story and theme (56 today) and that a missing baseline fails the run.
 - [ ] 3.2 Add `visual/docker.sh` (D5) that runs `test:visual` or `test:visual:update` in `mcr.microsoft.com/playwright:v<catalog playwright version>-noble` with a separate `node_modules` volume. Generate and commit the baselines in `visual/__screenshots__/`. Verify:
   - a second `docker.sh` run passes with no diff;
   - changing `--sol-color-accent` makes the run fail and name the affected stories and themes (revert afterwards);
