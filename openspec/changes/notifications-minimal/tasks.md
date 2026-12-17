@@ -10,7 +10,7 @@
 
 - [x] 2.1 Implement `render` (subject, plain-text body, local time with `Intl.DateTimeFormat`, UTC fallback). Verify with unit tests for both kinds, a DST date in `Europe/Lisbon` and the no-venue fallback.
 - [x] 2.2 Implement the Catalog venue client (`200` → name and time zone; `404` → `null`; other statuses, timeouts and network errors throw). Verify with unit tests against a fake fetch for each case.
-- [ ] 2.3 Implement the consumer on `notifications.events`: upsert users, record booking owners, store emails with `ON CONFLICT DO NOTHING`, warn on an unknown recipient, log committed emails in `afterCommit`. Verify with integration tests for every scenario in the `booking-notifications` spec: paid booking, client cancels, redelivered confirmation, user registered before Notifications ran, cancellation without a seen hold, Catalog down, archived venue.
+- [x] 2.3 Implement the consumer on `notifications.events`: upsert users, record booking owners, store emails with `ON CONFLICT DO NOTHING`, warn on an unknown recipient, log committed emails in `afterCommit`. Verify with integration tests for every scenario in the `booking-notifications` spec: paid booking, client cancels, redelivered confirmation, user registered before Notifications ran, cancellation without a seen hold, Catalog down, archived venue.
 
 ## 3. Docs and verification
 
