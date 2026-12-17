@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import 'solune-ui/styles.css';
+import { LocaleProvider } from '../components/locale-provider';
 import { SiteHeader } from '../components/site-header';
 import './globals.css';
 
@@ -20,8 +21,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale}>
       <body>
         <NextIntlClientProvider messages={messages}>
-          <SiteHeader />
-          <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+          <LocaleProvider locale={locale}>
+            <SiteHeader />
+            <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+          </LocaleProvider>
         </NextIntlClientProvider>
       </body>
     </html>

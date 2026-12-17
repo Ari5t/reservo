@@ -21,6 +21,7 @@
     "next": "catalog:",
     "next-intl": "catalog:",
     "react": "catalog:",
+    "react-aria-components": "catalog:",
     "react-dom": "catalog:",
     "solune-ui": "workspace:*",
     "zod": "catalog:"
