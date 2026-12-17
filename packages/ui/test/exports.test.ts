@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const names = [
@@ -28,4 +29,9 @@ test('internal files are not importable through the exports map', () => {
   const resolve = createRequire(import.meta.url).resolve;
   expect(() => resolve('solune-ui/src/button/Button')).toThrow();
   expect(() => resolve('solune-ui/src/index.ts')).toThrow();
+});
+
+test('declarations import no CSS, so consumers type-check without CSS module types', () => {
+  const dts = readFileSync(new URL('../dist/index.d.ts', import.meta.url), 'utf8');
+  expect(dts).not.toMatch(/\.css['"]/);
 });

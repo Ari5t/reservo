@@ -1,5 +1,3 @@
-import './tokens/tokens.css';
-
 export { Button, type ButtonProps } from './button/Button';
 export { TextField, type TextFieldProps } from './text-field/TextField';
 export { Select, type SelectOption, type SelectProps } from './select/Select';

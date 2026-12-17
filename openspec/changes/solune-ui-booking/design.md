@@ -51,6 +51,8 @@ Mapping:
 
 `Skeleton` has `aria-hidden="true"`.
 
+As built: React Aria's `Button` drops `aria-busy`, so `Button` sets it in an effect while pending. `TimeSlotGrid` renders slot text as plain spans (React Aria's label and description slots failed axe's label-content-name-mismatch rule) and uses `disallowEmptySelection`.
+
 **Alternatives:**
 
 - Raw React Aria hooks: more code for the same behavior.
@@ -73,6 +75,8 @@ Color pairs are chosen to meet WCAG AA (4.5:1 for text). The browser a11y tests 
 ### D3. Vite library mode for the build
 
 Vite library mode bundles the CSS Modules into one `dist/styles.css` and emits `dist/index.js` (ESM). Declarations come from `tsc -p tsconfig.build.json --emitDeclarationOnly`. A `src/css-modules.d.ts` types `*.module.css`. `react`, `react-dom`, `react/jsx-runtime`, `react-aria-components` and `@internationalized/date` are external.
+
+As built: the bundle entry is `src/build-entry.ts`, which imports `tokens/tokens.css` and re-exports `src/index.ts`. It is excluded from the declaration build, so `dist/index.d.ts` carries no CSS import; TypeScript 6 otherwise reports TS2882 in apps that type-check libraries.
 
 `react-aria-components` and `@internationalized/date` are `dependencies`. `@internationalized/date` is a dependency because `Calendar`'s value type comes from it.
 
@@ -105,7 +109,7 @@ Scripts: `storybook` (dev) and `build-storybook`. The output goes to `storybook-
 - runs its `play` function;
 - runs axe with the a11y addon's `test: 'error'` parameter.
 
-The Vitest config has two projects, `light` and `dark`. Each project's setup file calls `setProjectAnnotations` with `initialGlobals: { theme }`, so every story is checked in both themes (spec: Accessibility). A third Vitest project, `node`, holds plain unit tests:
+The Vitest config has two projects, `light` and `dark`. Each project passes `initialGlobals: { theme }` to the `storybookTest` plugin and sets Playwright's `colorScheme` to the same theme, so every story is checked in both themes and the system-scheme scenarios run for real (spec: Accessibility, Light and dark themes). A third Vitest project, `node`, holds plain unit tests:
 
 - the exports test, which imports `dist/index.js` and checks the nine names;
 - any pure helpers.
