@@ -50,7 +50,7 @@ export async function signIn(
 ): Promise<void> {
   await page.goto(next ? `/login?next=${encodeURIComponent(next)}` : '/login');
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('correct-password-1');
+  await page.getByLabel('Password', { exact: true }).fill('correct-password-1');
   await page.getByRole('button', { name: 'Sign in' }).click();
   // The cookies are set once the action has redirected.
   await page.waitForURL((url) => !url.pathname.startsWith('/login'));

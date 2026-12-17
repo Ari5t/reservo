@@ -39,6 +39,8 @@ export interface SlotPickerProps {
   timeZone: string;
   /** This page with the current choice; where sign-in returns to. */
   returnTo: string;
+  /** Why a hold made right after sign-in did not happen; set by the sign-in actions. */
+  notice?: 'slot-taken' | 'owner-cannot-book';
 }
 
 export function SlotPicker(props: SlotPickerProps) {
@@ -70,11 +72,13 @@ export function SlotPicker(props: SlotPickerProps) {
       ? t('slotTaken')
       : state.error === 'forbidden'
         ? t('ownerCannotBook')
-        : state.error === 'unavailable'
-          ? t('unavailable')
-          : state.error === 'invalid'
-            ? t('invalid')
-            : undefined;
+        : !state.error && props.notice
+          ? t(props.notice === 'slot-taken' ? 'slotTaken' : 'ownerCannotBook')
+          : state.error === 'unavailable'
+            ? t('unavailable')
+            : state.error === 'invalid'
+              ? t('invalid')
+              : undefined;
 
   return (
     <section aria-label={t('title')} aria-busy={navigating} className="flex flex-col gap-4">

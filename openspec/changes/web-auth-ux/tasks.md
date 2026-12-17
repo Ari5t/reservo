@@ -23,14 +23,14 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
 ## 3. Sign-in page
 
-- [ ] 3.1 Add `lib/next-path.ts` helpers:
+- [x] 3.1 Add `lib/next-path.ts` helpers:
   - `homeFor(role)` returns `/dashboard` for owners and `/` otherwise;
   - `parseBookingNext(next)` returns `{ venueId, service, court, date, slot }` for a same-site `/venues/<uuid>?…` with all four values, and `undefined` otherwise.
 
   Unit-test both, including a foreign URL, a missing slot and a non-uuid venue.
 
-- [ ] 3.2 Move the gateway call of `holdSlotAction` into a server-only `holdSlot(choice, key)` that returns the outcome. `holdSlotAction` keeps its behaviour on top of it. Verify the existing hold e2e tests still pass.
-- [ ] 3.3 Rebuild `/login` as `AuthPanel`, a client component with kit `Tabs` ("Sign in", "Create account"):
+- [x] 3.2 Move the gateway call of `holdSlotAction` into a server-only `holdSlot(choice, key)` that returns the outcome. `holdSlotAction` keeps its behaviour on top of it. Verify the existing hold e2e tests still pass.
+- [x] 3.3 Rebuild `/login` as `AuthPanel`, a client component with kit `Tabs` ("Sign in", "Create account"):
   - The email lives in shared state, so switching tabs keeps it.
   - Each tab has its own form and action.
   - The password field has the reveal control.
@@ -39,7 +39,7 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
   Update the auth e2e tests and add tests for Email kept across tabs, Old address and Password can be revealed.
 
-- [ ] 3.4 Show the booking context on the login page:
+- [x] 3.4 Show the booking context on the login page:
   - When `parseBookingNext(next)` gives a choice, load the venue and availability on the server, find the slot, and pass its venue, court, date, time range and price to `AuthPanel`.
   - Render them on the court-green panel with "We hold it for 10 minutes while you pay."
   - Otherwise show the plain panel from the mockup.
@@ -47,7 +47,7 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
   Add e2e tests for Context shown and Plain sign-in, and keep the axe check passing.
 
-- [ ] 3.5 Update `loginAction` and `registerAction`:
+- [x] 3.5 Update `loginAction` and `registerAction`:
   - After signing in, with a booking choice in `next`, call `holdSlot` with the hidden key.
   - `ok` goes to `/bookings/<id>/pay`.
   - `conflict` goes to `next` with `notice=slot-taken`.
@@ -57,7 +57,7 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
   The venue page reads `notice` and passes it to `SlotPicker`'s alert. Add e2e tests for Hold right after sign-in, Taken while signing in, New account and Owner home.
 
-- [ ] 3.6 Make the login page redirect a signed-in visitor to `safeNext(next)`, or to `homeFor(currentRole())` without `next`. Add an e2e test for Already signed in.
+- [x] 3.6 Make the login page redirect a signed-in visitor to `safeNext(next)`, or to `homeFor(currentRole())` without `next`. Add an e2e test for Already signed in.
 
 ## 4. Wrap-up
 

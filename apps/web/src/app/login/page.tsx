@@ -1,7 +1,11 @@
+import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
-import { AuthForm } from '../../components/auth-form';
-import { safeNext } from '../../lib/next-path';
-import { loginAction } from '../../server/auth-actions';
+import { AuthPanel } from '../../components/auth-panel';
+import { homeFor, parseBookingNext, safeNext } from '../../lib/next-path';
+import { bookingContext } from '../../server/booking-context';
+import { currentRole } from '../../server/role';
+import { ACCESS_COOKIE } from '../../server/session';
 
 export async function generateMetadata() {
   return { title: (await getTranslations('auth'))('signIn') };
@@ -10,14 +14,22 @@ export async function generateMetadata() {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; mode?: string }>;
 }) {
-  const t = await getTranslations('auth');
-  const { next } = await searchParams;
+  const query = await searchParams;
+  const next = safeNext(query.next);
+  // Already signed in: go where signing in would have gone.
+  if ((await cookies()).has(ACCESS_COOKIE)) {
+    redirect(next === '/' ? homeFor(await currentRole()) : next);
+  }
+  const choice = parseBookingNext(next);
+  const context = choice && (await bookingContext(choice));
   return (
-    <>
-      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('signIn')}</h1>
-      <AuthForm mode="login" action={loginAction} next={safeNext(next)} />
-    </>
+    <AuthPanel
+      initialMode={query.mode === 'register' ? 'register' : 'login'}
+      next={next}
+      idempotencyKey={crypto.randomUUID()}
+      {...(context && { context })}
+    />
   );
 }

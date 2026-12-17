@@ -85,7 +85,9 @@ test('a slot that was just taken shows a message and fresh slots', async ({ page
   await expectNoA11yViolations(page);
 });
 
-test('a signed-out visitor is sent to sign in and returns to the same choice', async ({ page }) => {
+test('a signed-out visitor is sent to sign in and returns to the same choice and holds it', async ({
+  page,
+}) => {
   await page.goto(venueUrl);
   await slot(page, '19:00').click();
   await expect(page).toHaveURL(/slot=/);
@@ -100,11 +102,11 @@ test('a signed-out visitor is sent to sign in and returns to the same choice', a
   expect(await requestsTo('POST', '/bookings')).toHaveLength(0);
 
   await page.getByLabel('Email').fill('client@reservo.local');
-  await page.getByLabel('Password').fill('correct-password-1');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(`${choice.pathname}${choice.search}`);
-  await expect(slot(page, '19:00')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('button', { name: 'Book' })).toBeEnabled();
+  await page.getByLabel('Password', { exact: true }).fill('correct-password-1');
+  await page.getByRole('button', { name: 'Sign in and hold slot' }).click();
+  // The slot is held right away, with no second press of Book.
+  await expect(page).toHaveURL(/\/bookings\/[0-9a-f-]{36}\/pay$/);
+  expect(await requestsTo('POST', '/bookings')).toHaveLength(1);
 });
 
 /** Presses Tab until `isThere` holds for the focused element: proof the control is reachable. */

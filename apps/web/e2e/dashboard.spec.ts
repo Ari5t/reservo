@@ -37,7 +37,7 @@ test.describe('access', () => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL('/login?next=%2Fdashboard');
     await page.getByLabel('Email').fill(OWNER);
-    await page.getByLabel('Password').fill('correct-password-1');
+    await page.getByLabel('Password', { exact: true }).fill('correct-password-1');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL('/dashboard');
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();

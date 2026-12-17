@@ -14,7 +14,7 @@
   },
   "auth": {
     "signIn": "Sign in",
-    "signUp": "Sign up",
+    "signUp": "Create account",
     "email": "Email",
     "password": "Password",
     "passwordHint": "At least 10 characters.",
@@ -23,7 +23,19 @@
     "unavailable": "We cannot reach the server right now. Try again in a moment.",
     "signedUpSignInFailed": "Your account was created, but signing in failed. Try signing in.",
     "noAccount": "No account yet?",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "tabs": "Account",
+    "signInAndHold": "Sign in and hold slot",
+    "signUpAndHold": "Create account and hold slot",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "plainTitle": "Book a court in a few clicks",
+    "plainBody": "Padel and tennis courts in Lisbon and Kyiv. Sign in to see your bookings and pay.",
+    "holdNote": "We hold it for 10 minutes while you pay.",
+    "court": "Court",
+    "date": "Date",
+    "time": "Time",
+    "total": "Total"
   },
   "search": {
     "title": "Find a court",
