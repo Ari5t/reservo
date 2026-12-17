@@ -1,0 +1,103 @@
+import { expect, test } from '@playwright/test';
+import {
+  confirmedBooking,
+  expectNoA11yViolations,
+  requestsTo,
+  resetStub,
+  setStub,
+  signIn,
+} from './helpers.ts';
+
+test.beforeEach(resetStub);
+
+const OLD = '11111111-aaaa-4aaa-8aaa-111111111111';
+const NEWER = '22222222-aaaa-4aaa-8aaa-222222222222';
+
+const twoBookings = () => [
+  confirmedBooking(OLD, { createdAt: '2026-12-01T10:00:00.000Z' }),
+  confirmedBooking(NEWER, {
+    status: 'expired',
+    startsAt: '2027-01-20T09:00:00.000Z',
+    endsAt: '2027-01-20T10:00:00.000Z',
+    createdAt: '2026-12-10T10:00:00.000Z',
+  }),
+];
+
+test('lists bookings newest first with venue, time and a status badge', async ({ page }) => {
+  await setStub({ bookings: twoBookings() });
+  await signIn(page, '/bookings');
+  await expect(page).toHaveURL('/bookings');
+
+  const rows = page.getByRole('listitem').filter({ hasText: 'Lisbon Padel Club' });
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toContainText('Expired');
+  await expect(rows.nth(0)).toContainText('Wed, Jan 20, 2027, 09:00–10:00');
+  await expect(rows.nth(1)).toContainText('Confirmed');
+  await expect(rows.nth(1)).toContainText('€24.00');
+  // Only bookings that can still be cancelled offer Cancel.
+  await expect(rows.nth(0).getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+  await expect(rows.nth(1).getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test('an empty list points to the search', async ({ page }) => {
+  await signIn(page, '/bookings');
+  await expect(page.getByText('You have no bookings yet.')).toBeVisible();
+  await expectNoA11yViolations(page);
+});
+
+test('Load more follows the cursor', async ({ page }) => {
+  await setStub({ bookings: twoBookings(), bookingsPageSize: 1 });
+  await signIn(page, '/bookings');
+  await expect(page.getByText('Expired')).toBeVisible();
+  await expect(page.getByText('Confirmed')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Load more' }).click();
+  await expect(page.getByText('Confirmed')).toBeVisible();
+  await expect(page.getByText('Expired')).toBeVisible();
+});
+
+test.describe('cancel', () => {
+  test('cancels after confirming in the dialog', async ({ page }) => {
+    await setStub({ bookings: [confirmedBooking(OLD)] });
+    await signIn(page, '/bookings');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Cancel this booking?' });
+    await expect(dialog).toBeVisible();
+    await expectNoA11yViolations(page);
+    await dialog.getByRole('button', { name: 'Cancel booking' }).click();
+
+    await expect(page.getByText('Cancelled')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await requestsTo('POST', `/bookings/${OLD}/cancel`)).toHaveLength(1);
+  });
+
+  test('Escape closes the dialog and sends nothing', async ({ page }) => {
+    await setStub({ bookings: [confirmedBooking(OLD)] });
+    await signIn(page, '/bookings');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+    expect(await requestsTo('POST', /\/cancel$/)).toHaveLength(0);
+    await expect(page.getByText('Confirmed')).toBeVisible();
+  });
+
+  test('"Keep booking" sends nothing either', async ({ page }) => {
+    await setStub({ bookings: [confirmedBooking(OLD)] });
+    await signIn(page, '/bookings');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.getByRole('button', { name: 'Keep booking' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await requestsTo('POST', /\/cancel$/)).toHaveLength(0);
+  });
+
+  test('a 409 says the booking can no longer be cancelled', async ({ page }) => {
+    await setStub({ bookings: [confirmedBooking(OLD)], cancelStatus: 409 });
+    await signIn(page, '/bookings');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await page.getByRole('button', { name: 'Cancel booking' }).click();
+    await expect(page.getByText('This booking can no longer be cancelled.')).toBeVisible();
+    await expect(page.getByText('Confirmed')).toBeVisible();
+  });
+});
