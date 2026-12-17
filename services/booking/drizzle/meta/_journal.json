@@ -8,6 +8,13 @@
       "when": 1796989737797,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796992442918,
+      "tag": "0001_payment_inbox",
+      "breakpoints": true
     }
   ]
 }

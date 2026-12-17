@@ -13,6 +13,7 @@ export const configSchema = z.object({
   AUTH_URL: z.url({ protocol: /^https?$/ }),
   CATALOG_URL: z.url({ protocol: /^https?$/ }),
   BOOKING_URL: z.url({ protocol: /^https?$/ }),
+  PAYMENTS_URL: z.url({ protocol: /^https?$/ }),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   /** Auth's access-token verification key (the same value Auth uses). */
   AUTH_JWT_PUBLIC_KEY: publicKeyPem,

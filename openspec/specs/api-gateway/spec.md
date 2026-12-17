@@ -240,3 +240,17 @@ On a route that supports idempotency, the gateway SHALL forward a valid `Idempot
 
 - **WHEN** a client sends `Idempotency-Key: k1` on `POST /auth/login`
 - **THEN** Auth receives the request without that header
+
+### Requirement: Route-specific request headers
+
+A route MAY name extra request headers that the gateway forwards to its upstream unchanged. No other route SHALL forward them.
+
+#### Scenario: Webhook signature reaches Payments
+
+- **WHEN** a request to `POST /payments/webhooks/stripe` carries `Stripe-Signature`
+- **THEN** Payments receives the header and the body bytes unchanged
+
+#### Scenario: Signature header elsewhere
+
+- **WHEN** a request to `POST /bookings` carries `Stripe-Signature`
+- **THEN** Booking receives the request without that header

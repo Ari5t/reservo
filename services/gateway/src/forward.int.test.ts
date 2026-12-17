@@ -19,6 +19,7 @@ beforeAll(async () => {
     env: {
       AUTH_URL: stub.url,
       BOOKING_URL: stub.url,
+      PAYMENTS_URL: stub.url,
       REDIS_URL: redis.url,
       UPSTREAM_TIMEOUT_MS: 500,
     },
@@ -173,5 +174,33 @@ describe('Idempotency-Key reaches the upstream', () => {
       .send({})
       .expect(400);
     expect(stub.received).toHaveLength(0);
+  });
+});
+
+describe('route-specific request headers', () => {
+  test('the webhook signature and the exact body bytes reach Payments', async () => {
+    const body = '{ "id" :"evt_1",\n  "type":"payment_intent.succeeded" }';
+    await request(gateway.url)
+      .post('/payments/webhooks/stripe')
+      .set('content-type', 'application/json')
+      .set('stripe-signature', 't=1,v1=abc')
+      .send(body)
+      .expect(201);
+    const [received] = stub.received;
+    expect(received).toMatchObject({ method: 'POST', url: '/payments/webhooks/stripe', body });
+    expect(received?.headers['stripe-signature']).toBe('t=1,v1=abc');
+  });
+
+  test('on another route the header is dropped', async () => {
+    const token = await signToken(gateway.privateKey, { role: 'client' });
+    await request(gateway.url)
+      .post('/bookings')
+      .set('authorization', `Bearer ${token}`)
+      .set('idempotency-key', 'k1')
+      .set('stripe-signature', 't=1,v1=abc')
+      .send({})
+      .expect(201);
+    expect(stub.received[0]?.url).toBe('/bookings');
+    expect(stub.received[0]?.headers['stripe-signature']).toBeUndefined();
   });
 });

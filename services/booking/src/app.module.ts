@@ -8,6 +8,7 @@ import { CatalogClient } from './catalog/catalog-client.js';
 import { BookingsController } from './bookings/bookings.controller.js';
 import { ExpiryWorker } from './bookings/expiry-worker.js';
 import { BookingsService } from './bookings/bookings.service.js';
+import { PaymentEventsService } from './bookings/payment-events.service.js';
 import { ProblemFilter } from './common/problem.js';
 import type { BookingConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
@@ -26,7 +27,7 @@ export interface AppOptions {
   config: BookingConfig;
   /** Where logs go; defaults to stdout. Tests pass a capture stream. */
   logStream?: DestinationStream;
-  /** Run the outbox relay and the expiry worker. Default true. */
+  /** Run the outbox relay, the expiry worker and the payment-event consumer. Default true. */
   background?: boolean;
   /** The current time; tests move it. */
   clock?: Clock;
@@ -75,7 +76,7 @@ export class AppModule {
         BookingsService,
         { provide: CatalogClient, useFactory: () => new CatalogClient(config.CATALOG_URL) },
         { provide: APP_FILTER, useClass: ProblemFilter },
-        ...(background ? [OutboxRelayService, ExpiryWorker] : []),
+        ...(background ? [OutboxRelayService, ExpiryWorker, PaymentEventsService] : []),
       ],
     };
   }

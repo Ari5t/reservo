@@ -8,6 +8,8 @@ import {
   exceptionCreateDto,
   exceptionJson,
   loginDto,
+  paymentJson,
+  paymentQuery,
   logoutDto,
   openingHoursDto,
   ownerVenueListJson,
@@ -33,7 +35,7 @@ import {
 } from '@reservo/contracts';
 import type { z } from 'zod';
 
-export type Upstream = 'auth' | 'catalog' | 'booking';
+export type Upstream = 'auth' | 'catalog' | 'booking' | 'payments';
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface RouteResponse {
@@ -50,6 +52,8 @@ export interface Route {
   access: 'public' | readonly UserRole[];
   /** Accepts `Idempotency-Key`. Never set on routes whose responses carry credentials. */
   idempotent?: boolean;
+  /** Lowercase names of extra request headers forwarded to the upstream, on this route only. */
+  forwardHeaders?: readonly string[];
   summary: string;
   tag: string;
   request?: z.ZodType;
@@ -139,6 +143,37 @@ const bookingRoutes: Route[] = [
       200: { description: 'The cancelled booking', schema: bookingJson },
       404: bookingNotFound,
       409: { description: 'The hold already expired' },
+    },
+  },
+];
+
+const paymentRoutes: Route[] = [
+  {
+    method: 'GET',
+    path: '/payments',
+    upstream: 'payments',
+    access: CLIENT,
+    summary: 'Your payment for a booking, with the client secret while it is pending',
+    tag: 'payments',
+    query: paymentQuery,
+    responses: {
+      200: { description: 'The payment', schema: paymentJson },
+      400: { description: 'Missing or invalid bookingId' },
+      404: { description: 'Not created yet, or not yours' },
+    },
+  },
+  {
+    method: 'POST',
+    path: '/payments/webhooks/stripe',
+    upstream: 'payments',
+    access: 'public',
+    // The signature covers the raw body, so Payments needs it as sent.
+    forwardHeaders: ['stripe-signature'],
+    summary: 'Stripe webhook (called by Stripe, signed)',
+    tag: 'payments',
+    responses: {
+      200: { description: 'The event was handled or ignored' },
+      400: { description: 'The signature is missing or invalid' },
     },
   },
 ];
@@ -335,6 +370,7 @@ export const routes: readonly Route[] = [
   },
   ...catalogRoutes,
   ...bookingRoutes,
+  ...paymentRoutes,
 ];
 
 /** Finds the route for a method and path (query string ignored). */
