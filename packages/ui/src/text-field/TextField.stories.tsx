@@ -37,3 +37,25 @@ export const Invalid: Story = {
 };
 
 export const Disabled: Story = { args: { isDisabled: true, defaultValue: 'ann@example.com' } };
+
+export const RevealPassword: Story = {
+  args: {
+    label: 'Password',
+    type: 'password',
+    showPasswordLabel: 'Show password',
+    hidePasswordLabel: 'Hide password',
+  },
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement);
+    const input = root.getByLabelText('Password');
+    await userEvent.type(input, 's3cret-pass');
+    expect(input).toHaveAttribute('type', 'password');
+    const toggle = root.getByRole('button', { name: 'Show password' });
+    toggle.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(input).toHaveAttribute('type', 'text');
+    const hide = root.getByRole('button', { name: 'Hide password' });
+    expect(hide).toHaveAttribute('aria-pressed', 'true');
+    expect(hide).toHaveFocus();
+  },
+};

@@ -8,6 +8,7 @@ export {
   type TimeSlotGridProps,
   type TimeSlotGroup,
 } from './time-slot-grid/TimeSlotGrid';
+export { Tabs, type TabItem, type TabsProps } from './tabs/Tabs';
 export { Dialog, type DialogProps } from './dialog/Dialog';
 export { Card, type CardProps } from './card/Card';
 export { Badge, type BadgeProps } from './badge/Badge';
