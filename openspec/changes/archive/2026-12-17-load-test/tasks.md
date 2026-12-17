@@ -18,7 +18,7 @@
 
 ## 4. CI
 
-- [ ] 4.1 Add `.github/workflows/load-test.yml` (`workflow_dispatch` and `pull_request` labelled `load-test`) that sets up `.env` and Auth keys, starts infra, builds, migrates and seeds, starts the four services in the background with raised limits, waits for their ports, runs `pnpm load:test`, uploads `summary.json`, prints service logs on failure and tears down (D7). Verify by opening the PR, adding the `load-test` label and checking the job passes.
+- [x] 4.1 Add `.github/workflows/load-test.yml` (`workflow_dispatch` and `pull_request` labelled `load-test`) that sets up `.env` and Auth keys, starts infra, builds, migrates and seeds, starts the four services in the background with raised limits, waits for their ports, runs `pnpm load:test`, uploads `summary.json`, prints service logs on failure and tears down (D7). Verify by opening the PR, adding the `load-test` label and checking the job passes.
 
 ## 5. Docs
 
