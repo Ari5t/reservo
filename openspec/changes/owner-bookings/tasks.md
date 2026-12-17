@@ -28,11 +28,13 @@
 
 - [x] 4.1 Update `apps/web/README.md` (dashboard pages, the seed owner) and `docs/architecture.md` if the Booking row needs the new endpoint. Verify `pnpm format:check` passes.
 - [x] 4.2 Run `pnpm turbo run lint typecheck test build`, `pnpm --filter @reservo/booking test:integration`, `pnpm --filter @reservo/gateway test:integration`, `pnpm --filter @reservo/web test:integration` and `pnpm format:check`, and verify all exit 0.
-- [ ] 4.3 Manual run on the real stack:
+- [x] 4.3 Manual run on the real stack:
   - sign in as the seed owner, open the dashboard and a venue's bookings;
   - check that a booking held as the seed client appears with its status.
 
   Record what ran in this task. Cancel the booking afterwards.
+
+  Ran on 2026-12-17: local Postgres, RabbitMQ, Redis and the user's already running Auth; I started Catalog, Booking (migrated, `bookings_venue_start_idx` applied), the gateway and the built web app, and stopped them afterwards. Held a slot as the seed client (Padel Club Lisboa, 2026-12-19 09:00 UTC); a client token on the owner list got `403`. Signed in as the seed owner in the browser: `/dashboard` redirected to `/login?next=%2Fdashboard`, then listed the three seed venues; the bookings page showed the held booking as "Awaiting payment" in venue time, next to an older cancelled booking. The booking was cancelled afterwards. Payments and Notifications were not running, so the hold stayed unpaid.
 
 ## Workflow follow-up
 
