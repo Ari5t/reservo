@@ -61,7 +61,7 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
 ## 4. Wrap-up
 
-- [ ] 4.1 Run `pnpm turbo run lint typecheck test build`, `pnpm format:check`, `pnpm --filter @reservo/web test:integration` and `pnpm --filter solune-ui test:visual`. All must pass.
+- [x] 4.1 Run `pnpm turbo run lint typecheck test build`, `pnpm format:check`, `pnpm --filter @reservo/web test:integration` and `pnpm --filter solune-ui test:visual`. All must pass.
 
 ## Workflow follow-up
 
