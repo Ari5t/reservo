@@ -14,7 +14,7 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 - [x] `payments-service`: Stripe test mode, Payment Intents, webhooks, saga with compensations and refunds
 - [x] `notifications-minimal`: logged email on `booking.confirmed` and `booking.cancelled`
 - [x] `solune-ui-booking`: tokens and only the components the booking screens need, Storybook, a11y checks
-- [ ] `web-booking-flow`: sign in and sign up, search, venue page, slot picker, payment, my bookings with cancel (English, `next-intl` wired)
+- [x] `web-booking-flow`: sign in and sign up, search, venue page, slot picker, payment, my bookings with cancel (English, `next-intl` wired)
 - [ ] `owner-bookings`: read-only bookings list for venue owners (Booking endpoint, gateway route, dashboard page)
 - [ ] `load-test`: k6, 500 concurrent attempts on one slot = exactly 1 booking; numbers in the README
 - [ ] `solune-ui-release`: Changesets, npm publishing as `solune-ui` 0.x, visual regression in CI
