@@ -36,7 +36,7 @@ function PayButton({ bookingId }: { bookingId: string }) {
         </p>
       )}
       <div>
-        <Button type="submit" isDisabled={!stripe || !elements} isPending={busy}>
+        <Button type="submit" size="lg" isDisabled={!stripe || !elements} isPending={busy}>
           {t('pay')}
         </Button>
       </div>

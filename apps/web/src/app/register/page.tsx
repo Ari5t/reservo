@@ -10,7 +10,7 @@ export default async function RegisterPage() {
   const t = await getTranslations('auth');
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('signUp')}</h1>
+      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('signUp')}</h1>
       <AuthForm mode="register" action={registerAction} />
     </>
   );

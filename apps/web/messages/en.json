@@ -100,10 +100,15 @@
     "cancel": "Cancel",
     "title": "Cancel this booking?",
     "question": "The slot is released and cannot be restored.",
+    "done": "Booking cancelled",
     "keep": "Keep booking",
     "confirm": "Cancel booking",
     "cannotCancel": "This booking can no longer be cancelled.",
     "unavailable": "We could not cancel right now. Try again."
+  },
+  "toast": {
+    "region": "Notifications",
+    "close": "Close"
   },
   "error": {
     "title": "Something went wrong",

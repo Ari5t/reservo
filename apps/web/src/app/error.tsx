@@ -12,7 +12,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
   const [, startTransition] = useTransition();
   return (
     <div role="alert" className="flex flex-col items-start gap-4">
-      <h1 className="m-0 text-2xl font-bold">{t('title')}</h1>
+      <h1 className="m-0 font-display text-4xl font-semibold">{t('title')}</h1>
       <p className="m-0">{t('body')}</p>
       <Button
         onPress={() =>

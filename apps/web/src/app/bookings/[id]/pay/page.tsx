@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { BookingSummary } from '../../../../components/booking-summary';
 import { HoldCountdown } from '../../../../components/hold-countdown';
+import { Card } from '../../../../components/solune';
 import { PaymentForm } from '../../../../components/payment-form';
 import { PaymentPending } from '../../../../components/payment-pending';
 import { getConfig } from '../../../../config';
@@ -27,20 +28,26 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
 
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
-      <div className="mb-6 flex flex-col gap-4">
-        <BookingSummary booking={booking} venue={venue} />
-        <HoldCountdown expiresAt={booking.holdExpiresAt} />
+      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <Card>
+          <div className="flex flex-col gap-4">
+            <BookingSummary booking={booking} venue={venue} />
+            <HoldCountdown expiresAt={booking.holdExpiresAt} />
+          </div>
+        </Card>
+        <Card>
+          {pending?.clientSecret ? (
+            <PaymentForm
+              publishableKey={getConfig().stripePublishableKey}
+              clientSecret={pending.clientSecret}
+              bookingId={id}
+            />
+          ) : (
+            <PaymentPending holdExpiresAt={booking.holdExpiresAt} />
+          )}
+        </Card>
       </div>
-      {pending?.clientSecret ? (
-        <PaymentForm
-          publishableKey={getConfig().stripePublishableKey}
-          clientSecret={pending.clientSecret}
-          bookingId={id}
-        />
-      ) : (
-        <PaymentPending holdExpiresAt={booking.holdExpiresAt} />
-      )}
     </>
   );
 }

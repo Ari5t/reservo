@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import 'solune-ui/styles.css';
 import { LocaleProvider } from '../components/locale-provider';
+import { ToastRegion } from '../components/solune';
 import { SiteHeader } from '../components/site-header';
 import './globals.css';
 
@@ -16,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, messages, t] = await Promise.all([
+    getLocale(),
+    getMessages(),
+    getTranslations('toast'),
+  ]);
   return (
     <html lang={locale}>
       <body>
@@ -24,6 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <LocaleProvider locale={locale}>
             <SiteHeader />
             <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+            <ToastRegion aria-label={t('region')} closeLabel={t('close')} />
           </LocaleProvider>
         </NextIntlClientProvider>
       </body>

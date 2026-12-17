@@ -66,7 +66,8 @@ test.describe('cancel', () => {
     await expectNoA11yViolations(page);
     await dialog.getByRole('button', { name: 'Cancel booking' }).click();
 
-    await expect(page.getByText('Cancelled')).toBeVisible();
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    await expect(page.getByText('Booking cancelled')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await requestsTo('POST', `/bookings/${OLD}/cancel`)).toHaveLength(1);
   });
