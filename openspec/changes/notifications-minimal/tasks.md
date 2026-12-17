@@ -2,14 +2,14 @@
 
 ## 1. Service foundation (`services/notifications`)
 
-- [ ] 1.1 Turn the shell into a NestJS 12 application context on the `booking` template, with no HTTP server: Zod config with `ConfigError`, pino, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, graceful shutdown, `./testing` entry point. Verify with a config unit test and an `AppModule` boot test.
-- [ ] 1.2 Add the Drizzle schema (`users`, `bookings`, `emails` with `UNIQUE (kind, booking_id)`, `inbox`) and the first migration. Verify in an integration test that migrating twice is a no-op and that a second email of the same kind for one booking raises `23505`.
-- [ ] 1.3 Add the test harness: Postgres and RabbitMQ containers, a stub Catalog server, log capture, `startApp`, `resetDb`, and a helper that publishes an event to `reservo.events` and waits for its inbox row. Verify with a smoke integration test that publishes `user.registered` and finds the user row.
+- [x] 1.1 Turn the shell into a NestJS 12 application context on the `booking` template, with no HTTP server: Zod config with `ConfigError`, pino, SWC build, ESM Jest unit and integration configs, `dev`/`build`/`start`/`db:*` scripts, graceful shutdown, `./testing` entry point. Verify with a config unit test and an `AppModule` boot test.
+- [x] 1.2 Add the Drizzle schema (`users`, `bookings`, `emails` with `UNIQUE (kind, booking_id)`, `inbox`) and the first migration. Verify in an integration test that migrating twice is a no-op and that a second email of the same kind for one booking raises `23505`.
+- [x] 1.3 Add the test harness: Postgres and RabbitMQ containers, a stub Catalog server, log capture, `startApp`, `resetDb`, and a helper that publishes an event to `reservo.events` and waits for its inbox row. Verify with a smoke integration test that publishes `user.registered` and finds the user row.
 
 ## 2. Emails
 
-- [ ] 2.1 Implement `render` (subject, plain-text body, local time with `Intl.DateTimeFormat`, UTC fallback). Verify with unit tests for both kinds, a DST date in `Europe/Lisbon` and the no-venue fallback.
-- [ ] 2.2 Implement the Catalog venue client (`200` → name and time zone; `404` → `null`; other statuses, timeouts and network errors throw). Verify with unit tests against a fake fetch for each case.
+- [x] 2.1 Implement `render` (subject, plain-text body, local time with `Intl.DateTimeFormat`, UTC fallback). Verify with unit tests for both kinds, a DST date in `Europe/Lisbon` and the no-venue fallback.
+- [x] 2.2 Implement the Catalog venue client (`200` → name and time zone; `404` → `null`; other statuses, timeouts and network errors throw). Verify with unit tests against a fake fetch for each case.
 - [ ] 2.3 Implement the consumer on `notifications.events`: upsert users, record booking owners, store emails with `ON CONFLICT DO NOTHING`, warn on an unknown recipient, log committed emails in `afterCommit`. Verify with integration tests for every scenario in the `booking-notifications` spec: paid booking, client cancels, redelivered confirmation, user registered before Notifications ran, cancellation without a seen hold, Catalog down, archived venue.
 
 ## 3. Docs and verification
