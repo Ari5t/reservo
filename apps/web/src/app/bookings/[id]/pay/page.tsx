@@ -1,0 +1,46 @@
+import { getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
+import { BookingSummary } from '../../../../components/booking-summary';
+import { HoldCountdown } from '../../../../components/hold-countdown';
+import { PaymentForm } from '../../../../components/payment-form';
+import { PaymentPending } from '../../../../components/payment-pending';
+import { getConfig } from '../../../../config';
+import { getBooking, getPayment } from '../../../../server/data';
+import { unwrap } from '../../../../server/unwrap';
+import { venueOf } from '../../../../server/venue-lookup';
+
+export async function generateMetadata() {
+  return { title: (await getTranslations('pay'))('title') };
+}
+
+export default async function PayPage({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations('pay');
+  const { id } = await params;
+  const path = `/bookings/${id}/pay`;
+  const booking = unwrap(await getBooking(id), path);
+  if (booking.status !== 'held' || !booking.holdExpiresAt) redirect(`/bookings/${id}`);
+
+  const [venue, payment] = await Promise.all([venueOf(booking.venueId), getPayment(id)]);
+  // 404 until Payments has consumed `booking.held`; anything else unexpected is an error.
+  const pending = payment.kind === 'not-found' ? undefined : unwrap(payment, path);
+  if (pending && pending.status !== 'pending') redirect(`/bookings/${id}`);
+
+  return (
+    <>
+      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
+      <div className="mb-6 flex flex-col gap-4">
+        <BookingSummary booking={booking} venue={venue} />
+        <HoldCountdown expiresAt={booking.holdExpiresAt} />
+      </div>
+      {pending?.clientSecret ? (
+        <PaymentForm
+          publishableKey={getConfig().stripePublishableKey}
+          clientSecret={pending.clientSecret}
+          bookingId={id}
+        />
+      ) : (
+        <PaymentPending holdExpiresAt={booking.holdExpiresAt} />
+      )}
+    </>
+  );
+}

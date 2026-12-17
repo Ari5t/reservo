@@ -1,0 +1,109 @@
+{
+  "meta": {
+    "title": "Reservo",
+    "description": "Book a court in a few clicks."
+  },
+  "header": {
+    "navigation": "Main",
+    "brand": "Reservo",
+    "myBookings": "My bookings",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Sign up",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "credentials": "Email or password is incorrect",
+    "emailTaken": "This email is already registered",
+    "unavailable": "We cannot reach the server right now. Try again in a moment.",
+    "signedUpSignInFailed": "Your account was created, but signing in failed. Try signing in.",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?"
+  },
+  "search": {
+    "title": "Find a court",
+    "category": "Category",
+    "allCategories": "All categories",
+    "empty": "No venues found.",
+    "loadMore": "Load more",
+    "loading": "Loading venues"
+  },
+  "venue": {
+    "services": "Services",
+    "courts": "Courts",
+    "serviceLine": "{name}, {minutes} min, from {price}",
+    "nothingToBook": "This venue has nothing to book right now."
+  },
+  "picker": {
+    "title": "Choose a slot",
+    "timeZone": "Times are shown in {zone}.",
+    "service": "Service",
+    "court": "Court",
+    "date": "Date",
+    "slots": "Free slots",
+    "noSlots": "No free slots on this day.",
+    "book": "Book",
+    "slotTaken": "That slot was just taken. Choose another one.",
+    "unavailable": "We could not hold the slot right now. Try again.",
+    "invalid": "That choice is not valid any more. Pick a slot again."
+  },
+  "pay": {
+    "title": "Payment",
+    "payment": "Payment details",
+    "timeLeft": "Time left to pay:",
+    "holdEnded": "The hold has ended.",
+    "preparing": "Preparing your payment. This takes a moment.",
+    "pay": "Pay now",
+    "failed": "The payment did not go through. Try again.",
+    "stripeUnavailable": "The payment form could not be loaded. Reload the page to try again."
+  },
+  "booking": {
+    "title": "Your booking",
+    "venue": "Venue",
+    "venueUnavailable": "Venue no longer available",
+    "service": "Service",
+    "serviceUnavailable": "Not available",
+    "when": "When",
+    "price": "Price",
+    "status": "Status",
+    "waiting": "Waiting for the payment to be confirmed.",
+    "completePayment": "Complete payment",
+    "allBookings": "All my bookings"
+  },
+  "status": {
+    "held": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "bookings": {
+    "title": "My bookings",
+    "empty": "You have no bookings yet.",
+    "findCourt": "Find a court",
+    "venueUnavailable": "Venue no longer available",
+    "loadMore": "Load more"
+  },
+  "cancel": {
+    "cancel": "Cancel",
+    "title": "Cancel this booking?",
+    "question": "The slot is released and cannot be restored.",
+    "keep": "Keep booking",
+    "confirm": "Cancel booking",
+    "cannotCancel": "This booking can no longer be cancelled.",
+    "unavailable": "We could not cancel right now. Try again."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Venues and bookings cannot be loaded right now. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist, or it is not yours to see.",
+    "home": "Back to search"
+  }
+}

@@ -22,3 +22,8 @@ storybook-static/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# apps/web
+next-env.d.ts
+playwright-report/
+test-results/
