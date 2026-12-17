@@ -58,6 +58,20 @@ services:
       timeout: 10s
       retries: 20
 
+  # Load test (pnpm load:test). Profile `load`: pnpm infra:up does not start it.
+  k6:
+    profiles: [load]
+    image: grafana/k6:1.7.1
+    command: [run, --quiet, /scripts/booking-race.js]
+    environment:
+      BASE_URL: ${BASE_URL:-http://host.docker.internal:3000}
+      LOAD_TEST_PASSWORD: ${LOAD_TEST_PASSWORD:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./k6:/scripts:ro
+      - ./k6/results:/scripts/results
+
 volumes:
   postgres-data:
   redis-data:

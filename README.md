@@ -203,7 +203,7 @@ curl -s localhost:3000/auth/me            # 401 problem+json
 curl -s localhost:3000/openapi.json       # the whole public API
 ```
 
-The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `BOOKING_URL`, `PAYMENTS_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
+The gateway reads `AUTH_JWT_PUBLIC_KEY`, `AUTH_URL`, `CATALOG_URL`, `BOOKING_URL`, `PAYMENTS_URL`, `REDIS_URL` and the `GATEWAY_*`, `UPSTREAM_*` (timeout, requests in flight per upstream) and `RATE_LIMIT_*` variables from `.env` (see `.env.example`).
 
 **Adding a route:**
 
@@ -220,6 +220,32 @@ A gateway test fails if the committed `openapi.json` is stale.
 
 **Client:** `createApiClient({ baseUrl, getAccessToken })` from `@reservo/api-client` returns a client typed by that document: `api.GET('/auth/me')` gives `{ data, error }`, and `error` is the problem body.
 
+## Load test
+
+The phase 1 gate: 500 clients try to hold one free slot at the same moment through the gateway, each with their own account and `Idempotency-Key`. The run passes only if exactly one gets `201` and the other 499 get `409 slot-unavailable`. A second scenario measures the p95 latency of slot search (`GET /venues/:venueId/availability`, 50 requests a second for 30 seconds). Design notes are in [ADR 0012](docs/adr/0012-load-test.md).
+
+k6 runs from a Docker image, so nothing is installed. Start Postgres, Redis and RabbitMQ (`pnpm infra:up`), then Auth, Catalog and Booking as in their sections above (migrated and seeded), and the gateway with its rate limits raised for this process only (one k6 container is one IP):
+
+```bash
+pnpm build
+RATE_LIMIT_IP_MAX=1000000 RATE_LIMIT_USER_MAX=1000000 pnpm --filter @reservo/gateway start
+pnpm load:test        # needs LOAD_TEST_PASSWORD in .env (see .env.example)
+```
+
+The first run registers `loadtest-001…500@reservo.local`; later runs reuse them. The run picks the first free slot from tomorrow, cancels the winning hold at the end and writes `infra/k6/results/summary.json` (gitignored). Set `BASE_URL` to test another gateway (default `http://host.docker.internal:3000`). The exit code is 0 only when every threshold passes.
+
+In CI, run the **Load test** workflow by hand or label a pull request `load-test`.
+
+Measured on an Apple M1 (8 cores, 8 GB), all services as host processes and Postgres, Redis and RabbitMQ in Docker Desktop:
+
+| Measure                             | Result                               |
+| ----------------------------------- | ------------------------------------ |
+| Attempts on one slot                | 500                                  |
+| `201` held / `409 slot-unavailable` | 1 / 499                              |
+| Any other status                    | 0                                    |
+| Attempt latency p50 / p95 / max     | 789 ms / 871 ms / 944 ms             |
+| Slot search p95 at 50 req/s         | 16 ms (threshold 250 ms), 0 failures |
+
 ## Layout
 
 ```text
@@ -230,7 +256,7 @@ packages/*             contracts, messaging, observability, api-client, mcp-serv
 packages/tsconfig      shared TypeScript presets
 packages/eslint-config shared ESLint config, including the solune-ui import boundary
 packages/jest-config   shared Jest preset (SWC)
-infra/                 Docker Compose stack and scripts
+infra/                 Docker Compose stack, scripts and the k6 load test (infra/k6)
 openspec/              specs and changes
 ```
 

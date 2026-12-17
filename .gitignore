@@ -27,3 +27,6 @@ storybook-static/
 next-env.d.ts
 playwright-report/
 test-results/
+
+# k6 run output
+infra/k6/results/

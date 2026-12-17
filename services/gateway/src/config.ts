@@ -20,6 +20,8 @@ export const configSchema = z.object({
   /** Reverse-proxy hops whose X-Forwarded-For is trusted; 0 = use the socket address. */
   GATEWAY_TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
   UPSTREAM_TIMEOUT_MS: positiveInt(10_000),
+  /** Requests in flight per upstream; more wait in the gateway. */
+  UPSTREAM_MAX_CONCURRENCY: positiveInt(64),
   RATE_LIMIT_WINDOW_SECONDS: positiveInt(60),
   RATE_LIMIT_IP_MAX: positiveInt(300),
   RATE_LIMIT_USER_MAX: positiveInt(120),
