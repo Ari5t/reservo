@@ -15,6 +15,13 @@
       "when": 1796992442918,
       "tag": "0001_payment_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797512576658,
+      "tag": "0002_venue_start_idx",
+      "breakpoints": true
     }
   ]
 }

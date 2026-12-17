@@ -2,9 +2,9 @@
 
 ## 1. Booking API
 
-- [ ] 1.1 Add `ownerBookingListQuery` to `@reservo/contracts`, with unit tests for parsing (`from` offset timestamp, `limit` cap, `cursor`).
-- [ ] 1.2 Add `CatalogClient.assertOwner` (D1), with unit tests for `200`, `404`, `403`, `500`, timeout and network error, using a fake fetch.
-- [ ] 1.3 Add the migration for `bookings_venue_start_idx`, the `(startsAt, id)` cursor, `OwnerBookingsController` and the service method (D2). Verify:
+- [x] 1.1 Add `ownerBookingListQuery` to `@reservo/contracts`, with unit tests for parsing (`from` offset timestamp, `limit` cap, `cursor`).
+- [x] 1.2 Add `CatalogClient.assertOwner` (D1), with unit tests for `200`, `404`, `403`, `500`, timeout and network error, using a fake fetch.
+- [x] 1.3 Add the migration for `bookings_venue_start_idx`, the `(startsAt, id)` cursor, `OwnerBookingsController` and the service method (D2). Verify:
   - a unit test for the cursor round trip;
   - integration tests for "Upcoming bookings in order", "Next page", "Client token", "Someone else's venue" and "Catalog down", against a stub Catalog;
   - `pnpm --filter @reservo/booking test:integration` passes.

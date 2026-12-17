@@ -76,3 +76,33 @@ test('no answer within the timeout is 503', async () => {
     })) as unknown as typeof fetch;
   expect((await failure(find(clientFor(hang, 20)))).getStatus()).toBe(503);
 });
+
+describe('assertOwner', () => {
+  const owns = (client: CatalogClient) => client.assertOwner(venueId, 'Bearer token');
+
+  test('200 passes and forwards the venue path and the caller token', async () => {
+    const fetchFn = jest.fn(() => json(200, {}));
+    await owns(clientFor(fetchFn as unknown as typeof fetch));
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new URL(url).pathname).toBe(`/owner/venues/${venueId}`);
+    expect((init.headers as Record<string, string>).authorization).toBe('Bearer token');
+  });
+
+  test.each([404, 403])('Catalog %s is 404', async (status) => {
+    expect((await failure(owns(clientFor(() => json(status, {}))))).getStatus()).toBe(404);
+  });
+
+  test('Catalog 500 and a network error are 503', async () => {
+    expect((await failure(owns(clientFor(() => json(500, {}))))).getStatus()).toBe(503);
+    const down = () => Promise.reject(new TypeError('fetch failed'));
+    expect((await failure(owns(clientFor(down)))).getStatus()).toBe(503);
+  });
+
+  test('no answer within the timeout is 503', async () => {
+    const hang = ((_url: string, init: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+      })) as unknown as typeof fetch;
+    expect((await failure(owns(clientFor(hang, 20)))).getStatus()).toBe(503);
+  });
+});
