@@ -9,3 +9,4 @@
 - Calendar and date stories rely on the `en-US` locale decorator.
 - A visible change (tokens, CSS, markup) needs updated visual baselines: run `visual/docker.sh update` and commit the images. Never generate baselines outside the Docker image.
 - A user-facing change needs a changeset (`pnpm changeset` at the root).
+- Selection: `--sol-color-highlight` (ball yellow) marks only the one picked time (slot, its day in `DateStrip` and `Calendar`), as a fill behind `--sol-color-highlight-text`. Chips and options use the accent. Peak is a border and text colour, never a fill; a strike means taken and only slots use it.

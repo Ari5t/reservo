@@ -17,7 +17,11 @@ import 'solune-ui/styles.css';
 
 Apps import only the `solune-ui` entry and `solune-ui/styles.css`; deep imports are refused by the exports map. `react` and `react-dom` 19 are peer dependencies.
 
-Components: `Button`, `TextField`, `Select`, `Calendar`, `TimeSlotGrid`, `Card`, `Badge`, `Dialog`, `Skeleton`.
+Components: `Button`, `TextField`, `Select`, `Checkbox`, `ChipGroup`, `DateStrip`, `Calendar`, `TimeSlotGrid`, `Card`, `Badge`, `Dialog`, `ToastRegion` (with `toastQueue`) and `Skeleton`.
+
+## Fonts
+
+The kit ships Barlow (400, 500) for text and Barlow Condensed (500, 600) for times, prices and titles, as Latin-subset woff2 files declared in `solune-ui/styles.css`; apps load no font host. Both are licensed under the SIL Open Font License 1.1 (`src/fonts/OFL.txt`). Barlow has no Cyrillic, so those characters fall back to `system-ui`.
 
 ## Themes and tokens
 
