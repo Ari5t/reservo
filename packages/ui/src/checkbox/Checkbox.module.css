@@ -1,0 +1,42 @@
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sol-space-2);
+  color: var(--sol-color-text);
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
+  cursor: pointer;
+}
+
+.box {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid var(--sol-color-border-strong);
+  border-radius: var(--sol-radius-sm);
+  background: var(--sol-color-surface);
+}
+
+.box svg {
+  stroke: transparent;
+}
+
+.check[data-selected] .box {
+  border-color: var(--sol-color-accent);
+  background: var(--sol-color-accent);
+}
+
+.check[data-selected] .box svg {
+  stroke: var(--sol-color-accent-text);
+}
+
+.check[data-focus-visible] .box {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.check[data-disabled] {
+  color: var(--sol-color-text-muted);
+  cursor: not-allowed;
+}

@@ -26,11 +26,11 @@ Each task updates the CSS Module from `reference/kit.css` and the component's gu
 
 Each task adds the component on React Aria Components, its CSS Module from `reference/kit.css`, a `README`-style JSDoc, stories with `play` steps for its spec scenarios, the a11y check in both themes, and its export from `src/index.ts`. Verify with `pnpm --filter solune-ui test`.
 
-- [ ] 4.1 `Checkbox` (RAC `Checkbox`). Play step: Toggle by keyboard.
-- [ ] 4.2 `ChipGroup` (RAC `ToggleButtonGroup`, single selection, no empty selection, 32px pill chips, disabled chips dashed). Play steps: Pick a chip by keyboard, Disabled chip.
-- [ ] 4.3 `DateStrip` (RAC `ToggleButtonGroup` over ISO dates; `startDate`, `days` default 7, `minValue`, `maxValue`, `value`, `onChange`; weekday and day from `useDateFormatter`). Play steps: Pick a day, Day past maximum; a story in another locale shows localized weekdays.
-- [ ] 4.4 `Toast`: wrap RAC `UNSTABLE_ToastRegion` and `UNSTABLE_ToastQueue` in one module and export `ToastRegion` and `toastQueue` (`add({ title, description?, tone })`) with no `UNSTABLE_` name in the public types. Play steps: Announced without focus, Dismiss.
-- [ ] 4.5 Update the exports test to expect the thirteen components plus `ToastRegion` and `toastQueue`. Verify the test passes from a clean `dist`.
+- [x] 4.1 `Checkbox` (RAC `Checkbox`). Play step: Toggle by keyboard.
+- [x] 4.2 `ChipGroup` (RAC `ToggleButtonGroup`, single selection, no empty selection, 32px pill chips, disabled chips dashed). Play steps: Pick a chip by keyboard, Disabled chip.
+- [x] 4.3 `DateStrip` (RAC `ToggleButtonGroup` over ISO dates; `startDate`, `days` default 7, `minValue`, `maxValue`, `value`, `onChange`; weekday and day from `useDateFormatter`). Play steps: Pick a day, Day past maximum; a story in another locale shows localized weekdays.
+- [x] 4.4 `Toast`: wrap RAC `UNSTABLE_ToastRegion` and `UNSTABLE_ToastQueue` in one module and export `ToastRegion` and `toastQueue` (`add({ title, description?, tone })`) with no `UNSTABLE_` name in the public types. Play steps: Announced without focus, Dismiss.
+- [x] 4.5 Update the exports test to expect the thirteen components plus `ToastRegion` and `toastQueue`. Verify the test passes from a clean `dist`.
 
 ## 5. Kit release and docs
 

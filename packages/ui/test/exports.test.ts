@@ -2,21 +2,29 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-const names = [
+const components = [
   'Button',
   'TextField',
   'Select',
+  'Checkbox',
+  'ChipGroup',
+  'DateStrip',
   'Calendar',
   'TimeSlotGrid',
   'Card',
   'Badge',
   'Dialog',
+  'Toast',
   'Skeleton',
 ];
+// `Toast` is exported as the region component and the queue that feeds it.
+const names = [...components.filter((n) => n !== 'Toast'), 'ToastRegion', 'toastQueue'];
 
-test('built entry exports the nine components', async () => {
+test('built entry exports the thirteen components', async () => {
   const entry = await import('solune-ui');
   expect(Object.keys(entry).sort()).toEqual([...names].sort());
+  expect(components).toHaveLength(13);
+  expect(JSON.stringify(Object.keys(entry))).not.toContain('UNSTABLE_');
 });
 
 test('styles.css is exposed', () => {
