@@ -24,6 +24,8 @@ interface State {
   /** Status the hold answers with; 201 creates a booking. */
   holdStatus: number;
   cancelStatus: number;
+  /** Status of the owner's venue bookings list; 404 is a venue that is not theirs. */
+  ownerBookingsStatus: number;
   registerStatus: number;
   /** The payment lookup answers 404 this many times, then the payment. */
   paymentNotFoundCalls: number;
@@ -46,6 +48,7 @@ const fresh = (): State => ({
   holdDelayMs: 0,
   holdStatus: 201,
   cancelStatus: 200,
+  ownerBookingsStatus: 200,
   registerStatus: 201,
   paymentNotFoundCalls: 0,
   paymentStatus: 'pending',
@@ -62,7 +65,14 @@ let paymentCalls = 0;
 let tokenCounter = 0;
 const validAccess = new Set<string>(['at-seed']);
 const holdsByKey = new Map<string, Booking>();
-const accounts = new Map<string, string>([['client@reservo.local', 'correct-password-1']]);
+const accounts = new Map<string, string>([
+  ['client@reservo.local', 'correct-password-1'],
+  ['owner@reservo.local', 'correct-password-1'],
+]);
+
+/** An unsigned JWT: the web app reads only the `role` claim, the stub accepts any issued token. */
+const roleToken = (role: string) =>
+  `e30.${Buffer.from(JSON.stringify({ role, n: tokenCounter })).toString('base64url')}.sig`;
 
 interface LogEntry {
   method: string;
@@ -104,10 +114,10 @@ function page<T>(items: T[], size: number, cursor: string | undefined) {
   };
 }
 
-function issueTokens() {
+function issueTokens(role?: string) {
   tokenCounter += 1;
   const tokens = {
-    accessToken: `at-${tokenCounter}`,
+    accessToken: role ? roleToken(role) : `at-${tokenCounter}`,
     refreshToken: `rt-${tokenCounter}`,
     tokenType: 'Bearer' as const,
     expiresIn: 900,
@@ -180,7 +190,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     const { email, password } = body as { email: string; password: string };
     // The real gateway answers 401 here although its OpenAPI document does not list it.
     if (accounts.get(email) !== password) return problem(res, 401, 'Invalid credentials');
-    return send(res, 200, issueTokens());
+    return send(res, 200, issueTokens(email.startsWith('owner@') ? 'owner' : undefined));
   }
   if (method === 'POST' && path === '/auth/register') {
     const { email, password } = body as { email: string; password: string };
@@ -239,9 +249,37 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     return send(res, 200, venue);
   }
 
-  // ---- booking and payments need a session ----
-  if (path.startsWith('/bookings') || path.startsWith('/payments')) {
+  // ---- booking, payments and owner pages need a session ----
+  if (path.startsWith('/bookings') || path.startsWith('/payments') || path.startsWith('/owner/')) {
     if (!authorized(req)) return problem(res, 401, 'Unauthorized');
+  }
+  // Like the gateway, owner routes answer clients 403.
+  if (path.startsWith('/owner/') || path === '/owner') {
+    const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
+    const role = JSON.parse(Buffer.from(token.split('.')[1] ?? 'e30', 'base64url').toString()).role;
+    if (role !== 'owner') return problem(res, 403, 'Forbidden');
+  }
+  if (method === 'GET' && path === '/owner/venues') {
+    return send(res, 200, { items: state.venues });
+  }
+  const ownerMatch = /^\/owner\/venues\/([^/]+)(\/bookings)?$/.exec(path);
+  if (method === 'GET' && ownerMatch) {
+    const venueId = ownerMatch[1] as string;
+    const venue = state.venues.find((v) => v.id === venueId);
+    if (!venue) return problem(res, 404, 'Venue not found');
+    if (!ownerMatch[2]) return send(res, 200, venue);
+    if (state.ownerBookingsStatus !== 200) {
+      return problem(res, state.ownerBookingsStatus, 'Venue not found');
+    }
+    const from = url.searchParams.get('from') ?? '';
+    const upcoming = state.bookings
+      .filter((b) => b.venueId === venueId && Date.parse(b.startsAt) >= Date.parse(from))
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return send(
+      res,
+      200,
+      page(upcoming, state.bookingsPageSize, url.searchParams.get('cursor') ?? undefined),
+    );
   }
   if (method === 'POST' && path === '/bookings') {
     const key = String(req.headers['idempotency-key'] ?? '');

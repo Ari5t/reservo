@@ -1,0 +1,1 @@
+CREATE INDEX "bookings_venue_start_idx" ON "bookings" USING btree ("venue_id",lower("period"),"id");

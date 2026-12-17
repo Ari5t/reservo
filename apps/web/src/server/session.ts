@@ -1,3 +1,5 @@
+import { userRoles, type UserRole } from '@reservo/contracts';
+
 export const ACCESS_COOKIE = 'rs_at';
 export const REFRESH_COOKIE = 'rs_rt';
 /** The gateway's refresh token lives 30 days (`AUTH_REFRESH_TOKEN_TTL`). */
@@ -70,6 +72,19 @@ export async function refreshTokens(
       refreshToken: body.refreshToken,
       expiresIn: body.expiresIn,
     };
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The `role` claim of an access token, read without verifying it. Only for choosing links and
+ * pages: the gateway checks the signature and the role on every call.
+ */
+export function roleFromToken(token: string | undefined): UserRole | undefined {
+  try {
+    const payload = JSON.parse(Buffer.from(token?.split('.')[1] ?? '', 'base64url').toString());
+    return userRoles.find((role) => role === payload?.role);
   } catch {
     return undefined;
   }

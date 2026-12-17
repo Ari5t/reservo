@@ -58,6 +58,15 @@ test('booking routes are client-only; only creating takes Idempotency-Key', () =
   }
 });
 
+test("the owner's venue bookings route is owner-only and goes to Booking", () => {
+  expect(matchRoute(routes, 'GET', '/owner/venues/v1/bookings')).toMatchObject({
+    upstream: 'booking',
+    access: ['owner'],
+  });
+  expect(matchRoute(routes, 'GET', '/owner/venues/v1')?.upstream).toBe('catalog');
+  expect(matchRoute(routes, 'POST', '/owner/venues/v1/bookings')).toBeUndefined();
+});
+
 test('payments: clients read their payment; the webhook is public and forwards the signature', () => {
   expect(matchRoute(routes, 'GET', '/payments')).toMatchObject({
     upstream: 'payments',

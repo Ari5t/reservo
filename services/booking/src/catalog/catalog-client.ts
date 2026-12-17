@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { availabilityJson } from '@reservo/contracts';
 import { ProblemException } from '../common/problem.js';
 
@@ -68,6 +69,26 @@ export class CatalogClient {
     );
     if (!slot) throw slotUnavailable();
     return { endsAt: new Date(slot.end), price: slot.price, currency: parsed.data.currency };
+  }
+
+  /**
+   * Passes when Catalog says the caller owns the venue. Catalog answers 404 for a venue that
+   * is unknown or not theirs, so 404 and 403 are both a 404 here; anything else is a 503.
+   */
+  async assertOwner(venueId: string, authorization: string): Promise<void> {
+    let response: Response;
+    try {
+      response = await this.fetchFn(`${this.baseUrl}/owner/venues/${venueId}`, {
+        headers: { accept: 'application/json', authorization },
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch {
+      throw unavailable();
+    }
+    await response.body?.cancel();
+    if (response.ok) return;
+    if (response.status === 404 || response.status === 403) throw new NotFoundException();
+    throw unavailable();
   }
 }
 

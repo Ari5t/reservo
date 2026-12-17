@@ -43,6 +43,7 @@ export const bookings = pgTable(
     ),
     unique('bookings_user_key_unique').on(t.userId, t.idempotencyKey),
     index('bookings_user_list_idx').on(t.userId, sql`${t.createdAt} DESC`, sql`${t.id} DESC`),
+    index('bookings_venue_start_idx').on(t.venueId, sql`lower(${t.period})`, t.id),
     index('bookings_hold_expiry_idx')
       .on(t.holdExpiresAt)
       .where(sql`${t.status} = 'held'`),

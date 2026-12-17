@@ -111,3 +111,14 @@ test('a date outside today through 14 days falls back to today', async ({ page }
     ).toHaveAttribute('aria-label', new RegExp(todayLabel));
   }
 });
+
+test.describe('browser in another language', () => {
+  test.use({ locale: 'uk-UA' });
+
+  test('the calendar follows the page language, not the browser', async ({ page }) => {
+    await page.goto(venueUrl);
+    await expect(page.getByRole('application')).toHaveAccessibleName(
+      /January|February|March|April|May|June|July|August|September|October|November|December/,
+    );
+  });
+});

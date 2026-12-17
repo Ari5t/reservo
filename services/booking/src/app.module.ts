@@ -6,6 +6,7 @@ import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
 import { CatalogClient } from './catalog/catalog-client.js';
 import { BookingsController } from './bookings/bookings.controller.js';
+import { OwnerBookingsController } from './bookings/owner-bookings.controller.js';
 import { ExpiryWorker } from './bookings/expiry-worker.js';
 import { BookingsService } from './bookings/bookings.service.js';
 import { PaymentEventsService } from './bookings/payment-events.service.js';
@@ -70,7 +71,7 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [BookingsController],
+      controllers: [BookingsController, OwnerBookingsController],
       providers: [
         BearerAuthGuard,
         BookingsService,

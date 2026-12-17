@@ -3,6 +3,7 @@ import {
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   refreshTokens,
+  roleFromToken,
   sessionCookies,
 } from './session';
 
@@ -59,5 +60,24 @@ describe('refreshTokens', () => {
       throw new TypeError('fetch failed');
     });
     await expect(refreshTokens('http://gw', 'old', undefined, down)).resolves.toBeUndefined();
+  });
+});
+
+describe('roleFromToken', () => {
+  const jwt = (payload: unknown) =>
+    `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s`;
+
+  it('reads the role claim', () => {
+    expect(roleFromToken(jwt({ role: 'owner' }))).toBe('owner');
+    expect(roleFromToken(jwt({ role: 'client' }))).toBe('client');
+  });
+
+  it('gives no role for a missing, malformed or unknown one', () => {
+    expect(roleFromToken(undefined)).toBeUndefined();
+    expect(roleFromToken('at-1')).toBeUndefined();
+    expect(roleFromToken('a.!!!.c')).toBeUndefined();
+    expect(roleFromToken(jwt({}))).toBeUndefined();
+    expect(roleFromToken(jwt({ role: 'admin' }))).toBeUndefined();
+    expect(roleFromToken(jwt(null))).toBeUndefined();
   });
 });

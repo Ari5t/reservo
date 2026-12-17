@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { currentRole } from '../server/role';
 import { signOutAction } from '../server/auth-actions';
 import { ACCESS_COOKIE } from '../server/session';
 import { Button } from './solune';
@@ -8,6 +9,7 @@ import { Button } from './solune';
 export async function SiteHeader() {
   const t = await getTranslations('header');
   const signedIn = (await cookies()).has(ACCESS_COOKIE);
+  const isOwner = (await currentRole()) === 'owner';
   return (
     <header className="border-b border-border">
       <nav
@@ -23,6 +25,11 @@ export async function SiteHeader() {
               <li>
                 <Link href="/bookings">{t('myBookings')}</Link>
               </li>
+              {isOwner && (
+                <li>
+                  <Link href="/dashboard">{t('dashboard')}</Link>
+                </li>
+              )}
               <li>
                 <form action={signOutAction}>
                   <Button type="submit" variant="secondary">

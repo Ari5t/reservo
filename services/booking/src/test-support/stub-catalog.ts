@@ -15,9 +15,11 @@ export class StubCatalog {
   /** Every request path and query seen, newest last. */
   readonly requests: string[] = [];
   private answer: (req: IncomingMessage) => StubAnswer = () => ({ status: 200, body: slots([]) });
+  private readonly owners = new Map<string, string>();
+  private ownerOverride: StubAnswer | undefined;
   private readonly server: Server = createServer((req, res) => {
     this.requests.push(req.url ?? '');
-    const answer = this.answer(req);
+    const answer = req.url?.startsWith('/owner/venues/') ? this.ownerAnswer(req) : this.answer(req);
     if (answer.hang) return;
     res.writeHead(answer.status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(answer.body ?? {}));
@@ -33,6 +35,39 @@ export class StubCatalog {
   /** Answer every availability call with these slots (and the given currency). */
   offer(offered: StubSlot[], currency = 'EUR'): void {
     this.answer = () => ({ status: 200, body: slots(offered, currency) });
+  }
+
+  /** Venue `venueId` belongs to the user `ownerId`; any other caller gets 404, as Catalog does. */
+  own(venueId: string, ownerId: string): void {
+    this.owners.set(venueId, ownerId);
+  }
+
+  /** Answer every owner-venue call with this, whoever asks. Pass nothing to go back to `own`. */
+  respondOwner(answer?: StubAnswer): void {
+    this.ownerOverride = answer;
+  }
+
+  /** Forget owners and overrides. */
+  resetOwners(): void {
+    this.owners.clear();
+    this.ownerOverride = undefined;
+  }
+
+  private ownerAnswer(req: IncomingMessage): StubAnswer {
+    if (this.ownerOverride) return this.ownerOverride;
+    const venueId = req.url?.split('/')[3];
+    const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
+    // The stub trusts the token: it only reads `sub`, the way Catalog's guard would after verifying.
+    const sub = (() => {
+      try {
+        return JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()).sub;
+      } catch {
+        return undefined;
+      }
+    })();
+    return venueId && sub && this.owners.get(venueId) === sub
+      ? { status: 200, body: { id: venueId } }
+      : { status: 404 };
   }
 
   respond(answer: StubAnswer): void {

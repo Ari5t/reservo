@@ -12,6 +12,8 @@ export type Venue = Json<'/venues/{venueId}', 'get', 200>;
 export type VenueList = Json<'/venues', 'get', 200>;
 export type VenueSummary = VenueList['items'][number];
 export type Availability = Json<'/venues/{venueId}/availability', 'get', 200>;
+export type OwnerVenue = Json<'/owner/venues/{venueId}', 'get', 200>;
+export type OwnerVenueList = Json<'/owner/venues', 'get', 200>;
 export type Booking = Json<'/bookings/{id}', 'get', 200>;
 export type BookingList = Json<'/bookings', 'get', 200>;
 export type Payment = Json<'/payments', 'get', 200>;
@@ -35,6 +37,20 @@ export const listVenues = (query: { category?: string | undefined; cursor?: stri
           ...(query.cursor && { cursor: query.cursor }),
         },
       },
+    }),
+  );
+
+export const listOwnerVenues = () => callGateway((api) => api.GET('/owner/venues'));
+
+export const getOwnerVenue = cache((venueId: string) =>
+  callGateway((api) => api.GET('/owner/venues/{venueId}', { params: { path: { venueId } } })),
+);
+
+/** A venue's bookings that start at or after `from`, 20 a page. */
+export const listVenueBookings = (venueId: string, from: string, cursor: string | undefined) =>
+  callGateway((api) =>
+    api.GET('/owner/venues/{venueId}/bookings', {
+      params: { path: { venueId }, query: { from, ...(cursor && { cursor }) } },
     }),
   );
 

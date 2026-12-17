@@ -4,6 +4,7 @@ import type {
   BookingJson,
   BookingListJson,
   BookingListQuery,
+  OwnerBookingListQuery,
 } from '@reservo/contracts';
 import { newEvent, recordEvent } from '@reservo/messaging';
 import { and, desc, eq, lte, sql } from 'drizzle-orm';
@@ -14,7 +15,7 @@ import { DB, type Database } from '../db/database.module.js';
 import { type BookingRow, bookings } from '../db/schema.js';
 import { CLOCK, type Clock } from '../tokens.js';
 import { toBookingJson } from './booking-json.js';
-import { decodeCursor, encodeCursor } from './cursor.js';
+import { decodeCursor, decodeStartCursor, encodeCursor, encodeStartCursor } from './cursor.js';
 import { requestHash } from './request-hash.js';
 import { recordTransition, transition } from './transitions.js';
 
@@ -160,6 +161,44 @@ export class BookingsService {
     return {
       items: page.map(toBookingJson),
       nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
+    };
+  }
+
+  /**
+   * A venue's bookings for its owner, every status, from `query.from` (default: now) by start
+   * time. Catalog must first confirm the caller owns the venue (404 if not, 503 if it cannot say).
+   */
+  async listForVenue(
+    venueId: string,
+    authorization: string,
+    query: OwnerBookingListQuery,
+  ): Promise<BookingListJson> {
+    await this.catalog.assertOwner(venueId, authorization);
+    const limit = query.limit ?? 20;
+    const from = query.from ? new Date(query.from) : this.clock();
+    const after = query.cursor ? decodeStartCursor(query.cursor) : undefined;
+    const start = sql`lower(${bookings.period})`;
+    const rows = await this.db
+      .select()
+      .from(bookings)
+      .where(
+        and(
+          eq(bookings.venueId, venueId),
+          sql`${start} >= ${from.toISOString()}::timestamptz`,
+          after &&
+            sql`(${start}, ${bookings.id}) > (${after.startsAt.toISOString()}::timestamptz, ${after.id}::uuid)`,
+        ),
+      )
+      .orderBy(start, bookings.id)
+      .limit(limit + 1);
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    return {
+      items: page.map(toBookingJson),
+      nextCursor:
+        rows.length > limit && last
+          ? encodeStartCursor({ startsAt: last.period.start, id: last.id })
+          : null,
     };
   }
 

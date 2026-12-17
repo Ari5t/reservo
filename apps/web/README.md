@@ -1,6 +1,6 @@
 # Reservo web
 
-The Next.js 16 app (App Router) for clients: find a venue, hold a slot, pay with Stripe test mode, follow and cancel bookings. It is the only client of the API gateway; the browser talks to Next.js only. Decisions are in [ADR 0011](../../docs/adr/0011-web-app-data-and-session.md). UI components come from [`solune-ui`](../../packages/ui/README.md); styling is Tailwind 4 on the Solune tokens; all text is in `messages/en.json`.
+The Next.js 16 app (App Router): clients find a venue, hold a slot, pay with Stripe test mode, follow and cancel bookings; venue owners see their venues and a read-only list of each venue's bookings. It is the only client of the API gateway; the browser talks to Next.js only. Decisions are in [ADR 0011](../../docs/adr/0011-web-app-data-and-session.md). UI components come from [`solune-ui`](../../packages/ui/README.md); styling is Tailwind 4 on the Solune tokens; all text is in `messages/en.json`.
 
 ## Run
 
@@ -13,7 +13,18 @@ pnpm --filter @reservo/web dev          # http://localhost:3100
 
 `GATEWAY_TRUST_PROXY=1` makes the gateway trust the `X-Forwarded-For` the web server sends, so its per-IP rate limit counts visitors. Keep the gateway off the public network then. The web server forwards the last `X-Forwarded-For` hop. `next start` keeps whatever header a client sends, so in production put the web app behind a proxy that sets the header itself (Caddy does by default); exposed directly, a visitor can claim any IP.
 
-The seed client is `client@reservo.local` with `SEED_CLIENT_PASSWORD` from `.env`.
+The seed client is `client@reservo.local` with `SEED_CLIENT_PASSWORD` from `.env`. The seed owner is `owner@reservo.local` with `SEED_OWNER_PASSWORD`.
+
+## Owner dashboard
+
+Owners get a "Dashboard" link in the header.
+
+| Page                          | Shows                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `/dashboard`                  | The owner's venues, archived ones marked, each linking to its bookings                                             |
+| `/dashboard/venues/[venueId]` | The venue's bookings from a date (`?date=YYYY-MM-DD`, today by default) in the venue's time zone, with "Load more" |
+
+The pages are read-only. A signed-out visitor is sent to sign in; a client gets a `403` page. The role is read from the access token for navigation only (the token is not verified in the web app); the gateway enforces access on every call. `experimental.authInterrupts` in `next.config.ts` enables `forbidden()` for the `403` page.
 
 ## Environment
 
