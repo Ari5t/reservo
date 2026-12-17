@@ -5,14 +5,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(0 0 0 / 50%);
+  background: rgb(10 15 13 / 45%);
 }
 
 .modal {
   max-width: min(90vw, 28rem);
   border: 1px solid var(--sol-color-border);
   border-radius: var(--sol-radius-lg);
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-text);
   box-shadow: var(--sol-shadow-md);
 }
@@ -27,5 +27,5 @@
 
 .title {
   margin: 0;
-  font-size: var(--sol-font-size-lg);
+  font: 600 1.5rem/1.75rem var(--sol-font-family-display);
 }

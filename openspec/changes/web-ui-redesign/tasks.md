@@ -16,11 +16,11 @@ The target look is in `reference/` (tokens, `kit.css`, brand rules, one preview 
 
 Each task updates the CSS Module from `reference/kit.css` and the component's guideline, updates or adds stories with `play` steps for the spec scenarios, and keeps the a11y check passing in both themes. Verify with `pnpm --filter solune-ui test`.
 
-- [ ] 3.1 `Button`: 40px height, `lg` 48px, new `ghost` variant, hover with `--sol-color-accent-hover`, disabled on `surface-sunken`. Stories for every variant and `lg`; play step for the Ghost variant scenario.
-- [ ] 3.2 `TextField` and `Select`: 40px fields with `--sol-color-border-strong`, popover per `kit.css` (focused option on `surface-sunken`, selected option accent with a check). Existing play steps still pass.
-- [ ] 3.3 `Calendar`: numerals in the display family, selected day on `--sol-color-highlight` with `--sol-color-highlight-text`, today with an accent ring, unavailable and out-of-range days muted with no strike. Existing scenarios still pass; add a story with past days.
-- [ ] 3.4 `TimeSlotGrid`: 48px slots, time in the display family, price under it; `isPeak` (border and price in peak colours, surface fill); unavailable struck through; selected on highlight. Add optional `groups` rendered as `ListBoxSection` with a `Header` and optional `Badge`. Stories: flat, grouped with a peak group, empty. Play steps: the Pick a slot, No slots and Groups scenarios (arrow keys cross groups; the peak slot is not styled like the selected one).
-- [ ] 3.5 `Card` with an optional `cover` node rendered `aria-hidden` above the content; `Badge` with the `peak` tone; `Dialog` with a `--sol-color-border` hairline; `Skeleton` on `surface-sunken`. Stories for each; play steps for Skeleton is silent and Cover is silent.
+- [x] 3.1 `Button`: 40px height, `lg` 48px, new `ghost` variant, hover with `--sol-color-accent-hover`, disabled on `surface-sunken`. Stories for every variant and `lg`; play step for the Ghost variant scenario.
+- [x] 3.2 `TextField` and `Select`: 40px fields with `--sol-color-border-strong`, popover per `kit.css` (focused option on `surface-sunken`, selected option accent with a check). Existing play steps still pass.
+- [x] 3.3 `Calendar`: numerals in the display family, selected day on `--sol-color-highlight` with `--sol-color-highlight-text`, today with an accent ring, unavailable and out-of-range days muted with no strike. Existing scenarios still pass; add a story with past days.
+- [x] 3.4 `TimeSlotGrid`: 48px slots, time in the display family, price under it; `isPeak` (border and price in peak colours, surface fill); unavailable struck through; selected on highlight. Add optional `groups` rendered as `ListBoxSection` with a `Header` and optional `Badge`. Stories: flat, grouped with a peak group, empty. Play steps: the Pick a slot, No slots and Groups scenarios (arrow keys cross groups; the peak slot is not styled like the selected one).
+- [x] 3.5 `Card` with an optional `cover` node rendered `aria-hidden` above the content; `Badge` with the `peak` tone; `Dialog` with a `--sol-color-border` hairline; `Skeleton` on `surface-sunken`. Stories for each; play steps for Skeleton is silent and Cover is silent.
 
 ## 4. New components
 

@@ -1,26 +1,36 @@
 .badge {
-  display: inline-block;
-  padding: 0 var(--sol-space-2);
-  border: 1px solid currentcolor;
-  border-radius: var(--sol-radius-full);
-  background: var(--sol-color-bg);
-  font-size: var(--sol-font-size-sm);
-  font-weight: var(--sol-font-weight-bold);
-  line-height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sol-space-1);
+  padding: 2px var(--sol-space-2);
+  border-radius: var(--sol-radius-sm);
+  background: var(--sol-color-surface-sunken);
+  color: var(--sol-color-text);
+  font: 500 0.75rem/1rem var(--sol-font-family);
 }
 
 .neutral {
+  background: var(--sol-color-surface-sunken);
   color: var(--sol-color-text);
 }
 
 .success {
+  background: var(--sol-color-success-bg);
   color: var(--sol-color-success);
 }
 
 .warning {
+  background: var(--sol-color-warning-bg);
   color: var(--sol-color-warning);
 }
 
 .danger {
+  background: var(--sol-color-danger-bg);
   color: var(--sol-color-danger);
+}
+
+.peak {
+  background: var(--sol-color-peak-bg);
+  color: var(--sol-color-peak-text);
+  box-shadow: inset 0 0 0 1px var(--sol-color-peak-border);
 }

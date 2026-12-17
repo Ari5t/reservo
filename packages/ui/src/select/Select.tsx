@@ -44,7 +44,12 @@ export function Select({ label, options, placeholder, ...props }: SelectProps) {
         <ListBox className={styles['list']}>
           {options.map((o) => (
             <ListBoxItem key={o.key} id={o.key} textValue={o.label} className={styles['item']}>
-              {o.label}
+              {({ isSelected }) => (
+                <>
+                  {o.label}
+                  {isSelected && <span aria-hidden="true">✓</span>}
+                </>
+              )}
             </ListBoxItem>
           ))}
         </ListBox>

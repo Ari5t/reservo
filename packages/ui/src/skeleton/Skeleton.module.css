@@ -1,8 +1,8 @@
 .skeleton {
   width: 100%;
   height: 1rem;
-  border-radius: var(--sol-radius-sm);
-  background: var(--sol-color-surface);
+  border-radius: var(--sol-radius-md);
+  background: var(--sol-color-surface-sunken);
   animation: pulse 1.5s ease-in-out infinite;
 }
 

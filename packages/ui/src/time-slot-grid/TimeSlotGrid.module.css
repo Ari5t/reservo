@@ -1,26 +1,46 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
   gap: var(--sol-space-2);
   min-width: 20rem;
   outline: none;
 }
 
-.slot {
+.section {
+  display: contents;
+}
+
+.header {
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: var(--sol-space-2) var(--sol-space-3);
-  border: 1px solid var(--sol-color-border);
+  gap: var(--sol-space-2);
+  margin-top: var(--sol-space-3);
+  color: var(--sol-color-text-muted);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+}
+
+.slot {
+  box-sizing: border-box;
+  height: 3rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 1px solid var(--sol-color-border-strong);
   border-radius: var(--sol-radius-md);
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-text);
   cursor: pointer;
   outline: none;
 }
 
 .slot[data-hovered] {
-  background: var(--sol-color-surface);
+  background: var(--sol-color-surface-sunken);
+}
+
+.slot[data-peak] {
+  border-color: var(--sol-color-peak-border);
 }
 
 .slot[data-focus-visible] {
@@ -29,28 +49,40 @@
 }
 
 .slot[data-selected] {
-  border-color: var(--sol-color-accent);
-  background: var(--sol-color-accent);
-  color: var(--sol-color-accent-text);
+  border-color: var(--sol-color-highlight);
+  background: var(--sol-color-highlight);
+  color: var(--sol-color-highlight-text);
 }
 
 .slot[data-disabled] {
-  border-style: dashed;
-  background: var(--sol-color-surface);
+  border-color: var(--sol-color-border);
+  background: transparent;
   color: var(--sol-color-text-muted);
   cursor: not-allowed;
 }
 
 .slot[data-disabled] .label {
   text-decoration: line-through;
+  font-weight: 500;
 }
 
 .label {
-  font-weight: var(--sol-font-weight-bold);
+  font: 600 1.125rem/1.25rem var(--sol-font-family-display);
+  font-variant-numeric: tabular-nums;
 }
 
 .secondary {
-  font-size: var(--sol-font-size-sm);
+  color: var(--sol-color-text-muted);
+  font: 400 0.6875rem/0.875rem var(--sol-font-family);
+}
+
+.slot[data-peak] .secondary {
+  color: var(--sol-color-peak-text);
+  font-weight: 500;
+}
+
+.slot[data-selected] .secondary {
+  color: var(--sol-color-highlight-text);
 }
 
 .empty {

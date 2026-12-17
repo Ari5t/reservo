@@ -49,3 +49,15 @@ export const UnavailableDates: Story = {
     expect(args.onChange).not.toHaveBeenCalled();
   },
 };
+
+// Past days are muted, not struck through, and cannot be picked.
+export const WithPastDays: Story = {
+  args: { minValue: new CalendarDate(2027, 1, 12) },
+  play: async ({ canvasElement, args }) => {
+    const past = cell(canvasElement, 5);
+    expect(past).toHaveAttribute('aria-disabled', 'true');
+    expect(getComputedStyle(past).textDecorationLine).toBe('none');
+    await userEvent.click(past);
+    expect(args.onChange).not.toHaveBeenCalled();
+  },
+};

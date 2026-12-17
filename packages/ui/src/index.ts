@@ -2,7 +2,12 @@ export { Button, type ButtonProps } from './button/Button';
 export { TextField, type TextFieldProps } from './text-field/TextField';
 export { Select, type SelectOption, type SelectProps } from './select/Select';
 export { Calendar, type CalendarProps } from './calendar/Calendar';
-export { TimeSlotGrid, type TimeSlot, type TimeSlotGridProps } from './time-slot-grid/TimeSlotGrid';
+export {
+  TimeSlotGrid,
+  type TimeSlot,
+  type TimeSlotGridProps,
+  type TimeSlotGroup,
+} from './time-slot-grid/TimeSlotGrid';
 export { Dialog, type DialogProps } from './dialog/Dialog';
 export { Card, type CardProps } from './card/Card';
 export { Badge, type BadgeProps } from './badge/Badge';

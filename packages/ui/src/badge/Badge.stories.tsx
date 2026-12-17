@@ -18,3 +18,9 @@ export const Neutral: Story = {
 export const Success: Story = { args: { tone: 'success', children: 'Confirmed' } };
 export const Warning: Story = { args: { tone: 'warning', children: 'Expires soon' } };
 export const Danger: Story = { args: { tone: 'danger', children: 'Cancelled' } };
+export const Peak: Story = {
+  args: { tone: 'peak', children: 'Peak' },
+  play: async ({ canvasElement }) => {
+    expect(within(canvasElement).getByText('Peak')).toBeVisible();
+  },
+};
