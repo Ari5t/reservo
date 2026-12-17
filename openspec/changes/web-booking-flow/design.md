@@ -165,3 +165,18 @@ None: the app is new. To run it locally:
 
 1. start the stack as the README describes, with `GATEWAY_TRUST_PROXY=1`;
 2. run `pnpm --filter @reservo/web dev` on `WEB_PORT` (3100).
+
+## As built
+
+Where the build differs from the plan above:
+
+- **Formatting (D7):** dates and money use small pure helpers (`src/lib/format.ts`, `Intl` with the venue's zone and currency) instead of next-intl's formatter, so they are unit-tested without a React tree.
+- **Availability window (D3):** the catalog takes local dates, so the picker asks for `from = to = date`; the window is `today` through `today + 13 days` in the venue's zone.
+- **Picker state (D3):** the chosen slot is also in the URL (`slot`), so the sign-in hand-off returns to the same choice. "Load more" uses only the `cursors` trail, not a separate `cursor`.
+- **Hold without a session (D4):** the server action redirects to `/login?next=...` itself instead of returning `{ error: 'sign-in' }` for the client to follow. The outcome is the same and it works without JavaScript.
+- **Stripe key and start-up check (D5):** `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` is read at run time on the server and passed to the payment page as a prop, so it is not baked into the build. `instrumentation.ts` logs the configuration error and exits with code 1, because throwing there left a server that answered 500 to everything.
+- **Refresh (D2):** `proxy.ts` skips the refresh on link prefetches, so two racing refreshes with a rotating token cannot revoke the session.
+- **Loading skeletons (3.1):** `loading.tsx` sits on the search route group only. On a route with a Suspense fallback the status is sent before `notFound()` runs, which would turn the venue 404 into a 200.
+- **Versions:** Next 16.5.2 and next-intl 4.17.3. The newest releases were under a day old, which the repository's `minimumReleaseAge` refuses; no exclusion was added. No install script was enabled.
+- **Tests (D9):** the stub gateway runs on Node's type stripping (`node e2e/stub/server.ts`, no extra tool). Axe skips React Aria's `[data-live-announcer]` node: after a pending button it briefly holds an unlabeled `role="img"` element (a Solune `Button` issue, not page content). Two extra checks cover the start-up configuration errors.
+- **Not changed:** `solune-ui`, the services and the gateway.

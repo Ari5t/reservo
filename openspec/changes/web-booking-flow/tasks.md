@@ -64,12 +64,18 @@
 
   Add `apps/web/README.md` (run, env, end-to-end tests, the manual Stripe run) and link it from the root README. Verify `pnpm format:check` passes.
 
-- [ ] 6.2 Run `pnpm turbo run lint typecheck test build`, `pnpm --filter @reservo/web test:integration` and `pnpm format:check`, and verify all exit 0.
+- [x] 6.2 Run `pnpm turbo run lint typecheck test build`, `pnpm --filter @reservo/web test:integration` and `pnpm format:check`, and verify all exit 0.
 - [ ] 6.3 Manual full-stack run, as far as the environment allows:
   - start the services and the gateway with `GATEWAY_TRUST_PROXY=1`, then the web app;
   - sign in as the seed client, hold a slot and open the payment page.
 
   With the developer's Stripe test keys, also pay with `4242 4242 4242 4242` and see "Confirmed". Record in this task what was and was not run.
+
+  Run on 2026-12-17 (the Stripe payment was not done, so this task stays open):
+  - **Ran:** the Docker stack that was already up (Postgres, RabbitMQ, Redis) with the Auth service already running; Catalog, Booking, Payments and Notifications from their `dist` builds, the gateway with `GATEWAY_TRUST_PROXY=1` and the web app with `next start` on `:3100`. No `.env` change: missing variables came from `.env.example`.
+  - **Result against the real gateway:** signed in as `client@reservo.local`; opened Padel Club Lisboa; held a free slot (booking `8f5dcdc2-c1e1-4596-91f8-485db53614bb`, Thu 2026-12-17 12:30-14:00 Europe/Lisbon, 40.00 EUR); landed on `/bookings/<id>/pay` with the summary, the time left (09:54) and "Preparing your payment". My bookings listed the booking; Cancel and its confirmation dialog cancelled it (status `cancelled` in the Booking database).
+  - **Not run:** the payment. There are no Stripe keys here, so Payments could not create a Payment Intent (`Invalid API Key provided: sk_test_******e_me`, the placeholder from `.env.example`) and the Payment Element was never shown. No Stripe account or key was created.
+  - **Left behind:** that one cancelled booking, and two messages (`booking.held`, `booking.cancelled` of that booking) in the `payments.booking-events` queue, which Payments will process when it runs with a real key. Every process started for this run was stopped.
 
 ## Workflow follow-up
 
