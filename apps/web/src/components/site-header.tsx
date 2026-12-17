@@ -16,18 +16,22 @@ export async function SiteHeader() {
         aria-label={t('navigation')}
         className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-3"
       >
-        <Link href="/" className="text-lg font-bold text-text no-underline">
+        <Link href="/" className="font-display text-2xl font-semibold text-text">
           {t('brand')}
         </Link>
         <ul className="m-0 flex list-none items-center gap-4 p-0">
           {signedIn ? (
             <>
               <li>
-                <Link href="/bookings">{t('myBookings')}</Link>
+                <Link href="/bookings" className="text-muted hover:text-text">
+                  {t('myBookings')}
+                </Link>
               </li>
               {isOwner && (
                 <li>
-                  <Link href="/dashboard">{t('dashboard')}</Link>
+                  <Link href="/dashboard" className="text-muted hover:text-text">
+                    {t('dashboard')}
+                  </Link>
                 </li>
               )}
               <li>
@@ -41,10 +45,14 @@ export async function SiteHeader() {
           ) : (
             <>
               <li>
-                <Link href="/login">{t('signIn')}</Link>
+                <Link href="/login" className="text-muted hover:text-text">
+                  {t('signIn')}
+                </Link>
               </li>
               <li>
-                <Link href="/register">{t('signUp')}</Link>
+                <Link href="/register" className="text-muted hover:text-text">
+                  {t('signUp')}
+                </Link>
               </li>
             </>
           )}

@@ -4,13 +4,18 @@
 @theme inline {
   --color-bg: var(--sol-color-bg);
   --color-surface: var(--sol-color-surface);
+  --color-surface-sunken: var(--sol-color-surface-sunken);
+  --color-highlight: var(--sol-color-highlight);
   --color-text: var(--sol-color-text);
   --color-muted: var(--sol-color-text-muted);
   --color-border: var(--sol-color-border);
+  --color-border-strong: var(--sol-color-border-strong);
   --color-accent: var(--sol-color-accent);
+  --color-clay: var(--sol-color-clay);
   --color-danger: var(--sol-color-danger);
   --color-success: var(--sol-color-success);
   --font-sans: var(--sol-font-family);
+  --font-display: var(--sol-font-family-display);
 }
 
 /* In the base layer so Tailwind utilities (`no-underline`, `text-text`) can still override them. */
@@ -22,9 +27,15 @@
     line-height: var(--sol-line-height);
   }
 
+  /* Prose links are underlined; links in the header and in cards opt out. */
   a {
     color: var(--sol-color-accent);
     text-decoration: underline;
+  }
+
+  header a,
+  [data-card-link] {
+    text-decoration: none;
   }
 
   a:focus-visible {

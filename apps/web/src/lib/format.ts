@@ -6,7 +6,13 @@ const LOCALE = 'en';
  * revisit with the first zero- or three-decimal currency.
  */
 export function formatMoney(minor: number, currency: string): string {
-  return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(minor / 100);
+  // Whole amounts drop the fraction: €52, but €52.50.
+  const digits = minor % 100 === 0 ? 0 : 2;
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: digits,
+  }).format(minor / 100);
 }
 
 /** 24-hour wall time in the given zone, for example `18:00`. */

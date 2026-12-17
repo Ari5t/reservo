@@ -26,7 +26,7 @@ test('shows the venue details to a visitor without a session', async ({ page }) 
   await page.goto(venueUrl);
   await expect(page.getByRole('heading', { level: 1, name: 'Lisbon Padel Club' })).toBeVisible();
   await expect(page.getByText('padel', { exact: true })).toBeVisible();
-  await expect(page.getByText('Padel 60 min, 60 min, from €24.00')).toBeVisible();
+  await expect(page.getByText('Padel 60 min, 60 min, from €24')).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: /^Court 1$/ })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: /^Court 2$/ })).toBeVisible();
   await expectNoA11yViolations(page);
@@ -52,7 +52,7 @@ test('slots are shown in the venue time zone with their price', async ({ page })
   });
   await page.goto(venueUrl);
   await expect(page.getByText('Times are shown in Europe/Lisbon.')).toBeVisible();
-  await expect(slotOption(page, '18:00')).toContainText('€24.00');
+  await expect(slotOption(page, '18:00')).toContainText('€24');
   await expectNoA11yViolations(page);
 });
 

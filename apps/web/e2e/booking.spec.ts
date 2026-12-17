@@ -32,7 +32,7 @@ test.describe('payment page', () => {
     await expect(page.getByRole('heading', { name: 'Payment', exact: true })).toBeVisible();
     await expect(page.getByText('Lisbon Padel Club')).toBeVisible();
     await expect(page.getByText('Padel 60 min, Court 1')).toBeVisible();
-    await expect(page.getByText('€24.00')).toBeVisible();
+    await expect(page.getByText('€24')).toBeVisible();
     await expect(page.getByText('Time left to pay:')).toBeVisible();
     await expect(page.locator('time')).toHaveText(/^0[89]:\d\d$/);
     await expect(page.getByRole('region', { name: 'Payment details' })).toBeVisible();

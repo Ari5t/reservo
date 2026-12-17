@@ -33,7 +33,7 @@ test('lists bookings newest first with venue, time and a status badge', async ({
   await expect(rows.nth(0)).toContainText('Expired');
   await expect(rows.nth(0)).toContainText('Wed, Jan 20, 2027, 09:00–10:00');
   await expect(rows.nth(1)).toContainText('Confirmed');
-  await expect(rows.nth(1)).toContainText('€24.00');
+  await expect(rows.nth(1)).toContainText('€24');
   // Only bookings that can still be cancelled offer Cancel.
   await expect(rows.nth(0).getByRole('button', { name: 'Cancel' })).toHaveCount(0);
   await expect(rows.nth(1).getByRole('button', { name: 'Cancel' })).toBeVisible();
