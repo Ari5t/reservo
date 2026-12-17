@@ -171,6 +171,19 @@ Automated tests never call Stripe: they use an in-memory stub and `stripe/stripe
 
 After changing `services/payments/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/payments db:generate` and commit the SQL file.
 
+## Notifications service
+
+Tells clients by email when a booking is confirmed or cancelled. In phase 1 an email is "sent" by storing it in the `emails` table and writing it to the service log (`email sent`, with recipient, subject and body). It has no HTTP port: it consumes `user.registered`, `booking.held`, `booking.confirmed` and `booking.cancelled` on the `notifications.events` queue (invalid messages go to `notifications.events.dlq`) and reads the venue's name and time zone from Catalog.
+
+```bash
+pnpm --filter @reservo/notifications db:migrate
+pnpm --filter @reservo/notifications dev
+```
+
+It reads `NOTIFICATIONS_DATABASE_URL`, `RABBITMQ_URL` and `CATALOG_URL` from `.env`. **Start it before seeding Auth:** it learns a user's address from `user.registered`, so users registered earlier get no email (a warning names the booking). To see an email, hold and pay for a slot as above; the confirmation appears in this service's log.
+
+After changing `services/notifications/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/notifications db:generate` and commit the SQL file.
+
 ## API gateway
 
 The single public entry point (port 3000). It forwards the routes listed in `services/gateway/src/routes.ts` and answers everything else with `404`. Along the way it:
@@ -211,7 +224,7 @@ A gateway test fails if the committed `openapi.json` is stale.
 
 ```text
 apps/web               Next.js app (shell)
-services/*             NestJS services (auth, catalog, booking, payments and gateway implemented, others shells)
+services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
 packages/tsconfig      shared TypeScript presets
