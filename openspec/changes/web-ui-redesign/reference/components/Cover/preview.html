@@ -1,0 +1,67 @@
+<!-- @dsCard height=288 -->
+<div
+  style="
+    position: relative;
+    width: 960px;
+    height: 288px;
+    overflow: hidden;
+    background: var(--sol-color-bg);
+  "
+>
+  <style>
+    .cv-acc {
+      fill: var(--sol-color-accent);
+    }
+    .cv-clay {
+      fill: var(--sol-color-clay);
+    }
+    .cv-ink {
+      fill: var(--sol-color-text);
+    }
+    .cv-ball {
+      fill: var(--sol-color-highlight);
+    }
+    .cv-line {
+      fill: none;
+      stroke: var(--sol-color-bg);
+      stroke-width: 2;
+    }
+    .cv-r {
+      rx: var(--sol-radius-lg);
+    }
+  </style>
+  <svg
+    width="480"
+    height="288"
+    viewBox="0 0 480 288"
+    style="position: absolute; left: 480px; top: 0"
+    aria-hidden="true"
+  >
+    <!-- blocks: sol-color-accent 288x288 (9 x sol-space-6), sol-color-clay 176x128, sol-color-text 96x144, sol-color-highlight disc r=32 (radius-full)
+     arrangement: one tall court slab bleeding top and bottom, with clay and ink satellites and the ball beside them
+     pattern: literal motif, court lines in the ground colour cut across the green slab, because the system is named after courts and sun/moon play
+     scales: inset sol-space-6 (32px), gaps sol-space-4 (16px), corners sol-radius-lg, ball sol-radius-full -->
+    <rect class="cv-acc" x="0" y="0" width="288" height="288" />
+    <rect class="cv-line" x="32" y="48" width="224" height="192" />
+    <line class="cv-line" x1="144" y1="48" x2="144" y2="240" />
+    <line class="cv-line" x1="32" y1="96" x2="256" y2="96" />
+    <line class="cv-line" x1="32" y1="192" x2="256" y2="192" />
+    <rect class="cv-clay cv-r" x="304" y="0" width="176" height="128" />
+    <rect class="cv-ink cv-r" x="304" y="144" width="96" height="144" />
+    <circle class="cv-ball" cx="440" cy="216" r="32" />
+  </svg>
+  <div style="position: absolute; left: 32px; bottom: 32px; max-width: 440px">
+    <div style="font: 600 80px/0.95 var(--font-display); color: var(--sol-color-text)">
+      Solune UI
+    </div>
+    <div
+      style="
+        font: 400 14px/20px var(--font-sans);
+        color: var(--sol-color-text-muted);
+        margin-top: 8px;
+      "
+    >
+      Court lines by day, floodlights by night. The kit behind Reservo.
+    </div>
+  </div>
+</div>

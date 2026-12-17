@@ -1,0 +1,26 @@
+<!-- @dsCard group="Forms" height=220 subtitle="Closed and open" -->
+<div
+  style="
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  "
+>
+  <div>
+    <label class="sol-label">Venue category</label
+    ><button class="sol-input sol-select">All categories <span aria-hidden="true">▾</span></button>
+  </div>
+  <div>
+    <label class="sol-label">Sort by</label
+    ><button class="sol-input sol-select">
+      Price, low first <span aria-hidden="true">▴</span>
+    </button>
+    <div class="sol-popover" style="margin-top: 4px">
+      <div class="sol-option" data-selected>Price, low first <span>✓</span></div>
+      <div class="sol-option" data-focused>Next free slot</div>
+      <div class="sol-option">Name</div>
+    </div>
+  </div>
+</div>
