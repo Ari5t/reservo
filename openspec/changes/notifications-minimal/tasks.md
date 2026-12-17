@@ -14,7 +14,7 @@
 
 ## 3. Docs and verification
 
-- [ ] 3.1 Update `docs/architecture.md` (Notifications consumes `user.registered`, `booking.held`, `booking.confirmed` and `booking.cancelled` in phase 1). Add Notifications to `README.md`, including the note to start it before the Auth seed, and add `NOTIFICATIONS_DATABASE_URL` to `.env.example`. Verify that every new README command runs as written.
+- [x] 3.1 Update `docs/architecture.md` (Notifications consumes `user.registered`, `booking.held`, `booking.confirmed` and `booking.cancelled` in phase 1). Add Notifications to `README.md`, including the note to start it before the Auth seed, and add `NOTIFICATIONS_DATABASE_URL` to `.env.example`. Verify that every new README command runs as written.
 - [ ] 3.2 From a clean checkout, run `pnpm install --frozen-lockfile`, lint, typecheck, the format check, `pnpm test` and `pnpm test:integration`. Then run Auth, Catalog, Booking, Payments (stub Stripe), Notifications and the gateway locally, start Notifications before seeding, hold and pay for a slot, and see the confirmation email in the Notifications log.
 
 ## Workflow follow-up
