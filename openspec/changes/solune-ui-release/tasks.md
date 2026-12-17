@@ -10,7 +10,7 @@
 - [x] 2.1 Add `@changesets/cli` to the root, `.changeset/config.json` and `.changeset/README.md` (D1), and the root scripts `changeset`, `version-packages`, `release`. Add one `minor` changeset for `solune-ui`: "First public release". Verify:
   - `pnpm changeset status` lists `solune-ui` as the only package with a `minor` bump;
   - running `pnpm version-packages` on a scratch copy of the branch gives `solune-ui@0.1.0` with a `CHANGELOG.md`, no other workspace changes version, and `pnpm format:check` passes. Discard that scratch result; the change ships the changeset, not the bump.
-- [ ] 2.2 Add `.github/workflows/release.yml` (D2): push to `main`, non-cancelling concurrency, `contents`/`pull-requests`/`id-token` write, `changesets/action` with `version-packages` and `release`, no npm token. Verify:
+- [x] 2.2 Add `.github/workflows/release.yml` (D2): push to `main`, non-cancelling concurrency, `contents`/`pull-requests`/`id-token` write, `changesets/action` with `version-packages` and `release`, no npm token. Verify:
   - the workflow passes `actionlint` (through `docker run rhysd/actionlint` or the binary);
   - `pnpm --filter solune-ui publish --dry-run --no-git-checks` succeeds and shows the provenance and public-access settings. Nothing is published.
 
