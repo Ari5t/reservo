@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { bookingCreateDto, bookingListQuery } from './index.js';
+import { bookingCreateDto, bookingListQuery, ownerBookingListQuery } from './index.js';
 
 const body = () => ({
   venueId: randomUUID(),
@@ -38,4 +38,23 @@ describe('bookingListQuery', () => {
   test.each(['0', '51'])('limit %s fails', (limit) => {
     expect(bookingListQuery.safeParse({ limit }).success).toBe(false);
   });
+});
+
+describe('ownerBookingListQuery', () => {
+  test('from takes an offset timestamp; limit and cursor parse as for clients', () => {
+    const parsed = ownerBookingListQuery.parse({
+      from: '2027-01-15T00:00:00+00:00',
+      limit: '50',
+      cursor: 'abc',
+    });
+    expect(parsed).toEqual({ from: '2027-01-15T00:00:00+00:00', limit: 50, cursor: 'abc' });
+    expect(ownerBookingListQuery.parse({})).toEqual({});
+  });
+
+  test.each([{ from: '2027-01-15' }, { from: '2027-01-15T00:00:00' }, { limit: '51' }, { x: '1' }])(
+    'rejects %j',
+    (query) => {
+      expect(ownerBookingListQuery.safeParse(query).success).toBe(false);
+    },
+  );
 });

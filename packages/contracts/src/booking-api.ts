@@ -13,7 +13,7 @@ export const bookingCreateDto = z.strictObject({
   startsAt: offsetTimestamp,
 });
 
-export const bookingListQuery = z.strictObject({
+const pagingQuery = {
   limit: z
     .string()
     .regex(/^\d+$/)
@@ -21,10 +21,19 @@ export const bookingListQuery = z.strictObject({
     .pipe(z.number().int().min(1).max(50))
     .optional(),
   cursor: z.string().max(200).optional(),
+};
+
+export const bookingListQuery = z.strictObject(pagingQuery);
+
+/** A venue's bookings for its owner: those starting at or after `from` (default: now). */
+export const ownerBookingListQuery = z.strictObject({
+  ...pagingQuery,
+  from: offsetTimestamp.optional(),
 });
 
 export type BookingCreateDto = z.infer<typeof bookingCreateDto>;
 export type BookingListQuery = z.infer<typeof bookingListQuery>;
+export type OwnerBookingListQuery = z.infer<typeof ownerBookingListQuery>;
 
 // ---- Responses ----
 
