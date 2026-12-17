@@ -21,7 +21,7 @@
   - a second `docker.sh` run passes with no diff;
   - changing `--sol-color-accent` makes the run fail and name the affected stories and themes (revert afterwards);
   - the host's `node_modules` is unchanged after the run.
-- [ ] 3.3 Add the `visual` job to `ci.yml` (D5): Playwright container, a first step that fails when `playwright --version` does not match the image tag, `test:visual` with `--affected` on pull requests and all on push, the `test-results` artifact on failure. Verify with `actionlint`, and on the pull request that the job runs green.
+- [x] 3.3 Add the `visual` job to `ci.yml` (D5): Playwright container, a first step that fails when `playwright --version` does not match the image tag, `test:visual` with `--affected` on pull requests and all on push, the `test-results` artifact on failure. Verify with `actionlint`, and on the pull request that the job runs green.
 
 ## 4. Docs
 
