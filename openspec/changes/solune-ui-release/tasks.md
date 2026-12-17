@@ -25,7 +25,7 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Write `docs/adr/0013-solune-ui-release.md` (D1 to D5), update `packages/ui/README.md` (install from npm, release flow, the one-time owner steps, baseline commands) and `packages/ui/CLAUDE.md` (baselines for visible changes, a changeset for user-facing changes). Verify `pnpm format:check` passes and every command in the README runs as written.
+- [x] 4.1 Write `docs/adr/0013-solune-ui-release.md` (D1 to D5), update `packages/ui/README.md` (install from npm, release flow, the one-time owner steps, baseline commands) and `packages/ui/CLAUDE.md` (baselines for visible changes, a changeset for user-facing changes). Verify `pnpm format:check` passes and every command in the README runs as written.
 
 ## Workflow follow-up
 

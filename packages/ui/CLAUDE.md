@@ -7,3 +7,5 @@
 - Stories are the tests (light and dark, axe included). One story per state; put `play` steps for the spec scenarios in the story. Fix contrast with tokens, not by silencing the check.
 - Popups render outside the canvas: query them through `within(document.body)`.
 - Calendar and date stories rely on the `en-US` locale decorator.
+- A visible change (tokens, CSS, markup) needs updated visual baselines: run `visual/docker.sh update` and commit the images. Never generate baselines outside the Docker image.
+- A user-facing change needs a changeset (`pnpm changeset` at the root).
