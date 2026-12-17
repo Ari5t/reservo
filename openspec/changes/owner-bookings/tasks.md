@@ -26,8 +26,8 @@
 
 ## 4. Docs and checks
 
-- [ ] 4.1 Update `apps/web/README.md` (dashboard pages, the seed owner) and `docs/architecture.md` if the Booking row needs the new endpoint. Verify `pnpm format:check` passes.
-- [ ] 4.2 Run `pnpm turbo run lint typecheck test build`, `pnpm --filter @reservo/booking test:integration`, `pnpm --filter @reservo/gateway test:integration`, `pnpm --filter @reservo/web test:integration` and `pnpm format:check`, and verify all exit 0.
+- [x] 4.1 Update `apps/web/README.md` (dashboard pages, the seed owner) and `docs/architecture.md` if the Booking row needs the new endpoint. Verify `pnpm format:check` passes.
+- [x] 4.2 Run `pnpm turbo run lint typecheck test build`, `pnpm --filter @reservo/booking test:integration`, `pnpm --filter @reservo/gateway test:integration`, `pnpm --filter @reservo/web test:integration` and `pnpm format:check`, and verify all exit 0.
 - [ ] 4.3 Manual run on the real stack:
   - sign in as the seed owner, open the dashboard and a venue's bookings;
   - check that a booking held as the seed client appears with its status.
