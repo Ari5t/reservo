@@ -49,6 +49,46 @@ jobs:
         if: github.event_name == 'push'
         run: pnpm turbo run test:integration
 
+  visual:
+    name: Solune UI visual regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Same image as packages/ui/visual/docker.sh; baselines are only valid here.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Image tag matches the playwright version
+        run: |
+          installed=$(pnpm --filter solune-ui exec playwright --version)
+          echo "$installed"
+          case "$installed" in
+            *1.66.0) ;;
+            *) echo "Playwright version differs from the image tag v1.66.0-noble; update the image in ci.yml and regenerate the baselines." >&2; exit 1 ;;
+          esac
+      - name: Visual tests (affected workspaces)
+        if: github.event_name == 'pull_request'
+        run: pnpm turbo run test:visual --affected
+      - name: Visual tests (all workspaces)
+        if: github.event_name == 'push'
+        run: pnpm turbo run test:visual
+      - name: Keep diff images
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: packages/ui/visual/test-results/
+          if-no-files-found: ignore
+
   infra-smoke:
     name: Local stack smoke test
     runs-on: ubuntu-latest

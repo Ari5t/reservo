@@ -1,6 +1,12 @@
 # Solune UI
 
-Accessible React components for Reservo, built on React Aria Components. Package name: `solune-ui` (private until the first release).
+Accessible React components for Reservo, built on React Aria Components. Package name: `solune-ui`.
+
+## Install
+
+```sh
+npm install solune-ui react react-dom
+```
 
 ## Use
 
@@ -31,3 +37,23 @@ pnpm --filter solune-ui build             # dist/: index.js, index.d.ts, styles.
 pnpm --filter solune-ui test              # every story in Chromium, light and dark, plus the exports test
 pnpm --filter solune-ui build-storybook   # static Storybook in storybook-static/
 ```
+
+## Visual regression
+
+Every story is screenshotted in the light and dark theme and compared with the images in `visual/__screenshots__/`. Baselines are only valid in the pinned Playwright image (fonts and anti-aliasing differ per OS), so run the suite through Docker, never directly on macOS:
+
+```sh
+packages/ui/visual/docker.sh          # check against the baselines
+packages/ui/visual/docker.sh update   # after an intended visual change: rewrite baselines, commit the images
+```
+
+CI runs the same image in the `visual` job and keeps diff images as an artifact when it fails. A new story without a baseline fails the check until you run `update`.
+
+## Release
+
+Versions and the changelog come from changesets. For a user-facing change run `pnpm changeset` at the repository root, pick `solune-ui`, choose the bump and commit the file. After the pull request merges to `main`, the release workflow opens a "Version Packages" pull request; merging it publishes to npm with provenance (GitHub OIDC trusted publishing, no stored token).
+
+One-time steps for the repository owner:
+
+1. In repository settings, allow GitHub Actions to create pull requests.
+2. On npmjs.com, add a trusted publisher for `solune-ui`: repository `Ari5t/reservo`, workflow `release.yml`. If npm requires the package to exist first, publish `0.1.0` once by hand after the Version PR merges; the workflow then skips that version.

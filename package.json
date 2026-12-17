@@ -17,9 +17,13 @@
     "infra:up": "docker compose --env-file .env -f infra/docker-compose.yml up -d --wait",
     "infra:down": "docker compose --env-file .env -f infra/docker-compose.yml down",
     "load:test": "mkdir -p infra/k6/results && docker compose --env-file .env -f infra/docker-compose.yml --profile load run --rm k6",
+    "changeset": "changeset",
+    "version-packages": "changeset version && prettier --write \"**/package.json\" \"**/CHANGELOG.md\" --log-level warn",
+    "release": "turbo run build --filter=solune-ui && changeset publish",
     "infra:reset": "docker compose --env-file .env -f infra/docker-compose.yml down -v"
   },
   "devDependencies": {
+    "@changesets/cli": "catalog:",
     "prettier": "catalog:",
     "turbo": "catalog:"
   }

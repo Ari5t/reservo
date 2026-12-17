@@ -1,7 +1,25 @@
 {
   "name": "solune-ui",
   "version": "0.0.0",
-  "private": true,
+  "description": "Accessible React components on React Aria Components, with light and dark themes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ari5t/reservo.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/Ari5t/reservo/tree/main/packages/ui#readme",
+  "bugs": {
+    "url": "https://github.com/Ari5t/reservo/issues"
+  },
+  "keywords": [
+    "react",
+    "react-aria",
+    "ui",
+    "components",
+    "design-system",
+    "accessibility"
+  ],
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -22,13 +40,16 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:visual": "playwright test -c visual/playwright.config.ts",
+    "test:visual:update": "playwright test -c visual/playwright.config.ts --update-snapshots"
   },
   "dependencies": {
     "@internationalized/date": "catalog:",
     "react-aria-components": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
     "@storybook/addon-a11y": "catalog:",
@@ -50,5 +71,9 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

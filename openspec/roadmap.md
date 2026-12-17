@@ -17,7 +17,7 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 - [x] `web-booking-flow`: sign in and sign up, search, venue page, slot picker, payment, my bookings with cancel (English, `next-intl` wired)
 - [x] `owner-bookings`: read-only bookings list for venue owners (Booking endpoint, gateway route, dashboard page)
 - [x] `load-test`: k6, 500 concurrent attempts on one slot = exactly 1 booking; numbers in the README
-- [ ] `solune-ui-release`: Changesets, npm publishing as `solune-ui` 0.x, visual regression in CI
+- [x] `solune-ui-release`: Changesets, npm publishing as `solune-ui` 0.x, visual regression in CI
 
 ## Phase 2: MCP + RAG
 
