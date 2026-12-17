@@ -162,7 +162,7 @@ The service listens on `http://localhost:3004` and reads `PAYMENTS_PORT`, `PAYME
 **Manual run with Stripe test mode.** This needs your own Stripe account and the [Stripe CLI](https://stripe.com/docs/stripe-cli); no real key belongs in the repository.
 
 1. Put your test secret key in `.env` as `STRIPE_SECRET_KEY=sk_test_...`.
-2. Start Auth, Catalog, Booking, Payments and the gateway, then forward webhooks: `stripe listen --forward-to localhost:3000/payments/webhooks/stripe`.
+2. Start Auth, Catalog, Booking, Payments and the gateway, then forward webhooks: `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed --forward-to localhost:3000/payments/webhooks/stripe`. The Stripe CLI requires `--events`; these are the two types Payments handles (any other type is answered 200 and ignored).
 3. Put the `whsec_...` secret it prints in `.env` as `STRIPE_WEBHOOK_SECRET`, and restart Payments.
 4. Hold a slot (`POST /bookings` through the gateway), then read the payment: `GET /payments?bookingId=<id>` gives the Intent's `clientSecret` and, in the Stripe dashboard, its id.
 5. Pay it: `stripe payment_intents confirm <intent id> --payment-method pm_card_visa`. The booking becomes `confirmed`. With `pm_card_chargeCustomerFail` it is `cancelled` and the slot is free again.

@@ -4,8 +4,8 @@ The target look is in `reference/` (tokens, `kit.css`, brand rules, one preview 
 
 ## 1. Dev fixes
 
-- [ ] 1.1 Keep the `apps/web/next.config.ts` change already in the working tree (root `.env` loaded with `process.loadEnvFile`, existing variables win). Verify `pnpm --filter @reservo/web dev` starts with `GATEWAY_URL` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` only in the root `.env`, and `pnpm --filter @reservo/web test:integration` still passes with Playwright's own values.
-- [ ] 1.2 In the root README's Payments section, change step 2 to `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,charge.updated --forward-to localhost:3000/payments/webhooks/stripe` and say why the events are listed. Verify the event names match the ones `services/payments/src` handles (`grep`), and `pnpm format:check` passes.
+- [x] 1.1 Keep the `apps/web/next.config.ts` change already in the working tree (root `.env` loaded with `process.loadEnvFile`, existing variables win). Verify `pnpm --filter @reservo/web dev` starts with `GATEWAY_URL` and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` only in the root `.env`, and `pnpm --filter @reservo/web test:integration` still passes with Playwright's own values.
+- [x] 1.2 In the root README's Payments section, change step 2 to `stripe listen --events payment_intent.succeeded,payment_intent.payment_failed,charge.updated --forward-to localhost:3000/payments/webhooks/stripe` and say why the events are listed. Verify the event names match the ones `services/payments/src` handles (`grep`), and `pnpm format:check` passes.
 
 ## 2. Tokens and fonts
 
