@@ -1,0 +1,39 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
+import { TextField } from './TextField';
+
+const meta = {
+  title: 'Components/TextField',
+  component: TextField,
+  args: { label: 'Email', type: 'email' },
+} satisfies Meta<typeof TextField>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText('Email');
+    await userEvent.type(input, 'ann@example.com');
+    expect(input).toHaveValue('ann@example.com');
+  },
+};
+
+export const WithDescription: Story = {
+  args: { description: 'We send the receipt here' },
+  play: async ({ canvasElement }) => {
+    expect(within(canvasElement).getByLabelText('Email')).toHaveAccessibleDescription(
+      'We send the receipt here',
+    );
+  },
+};
+
+export const Invalid: Story = {
+  args: { isInvalid: true, errorMessage: 'Enter a valid email' },
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByLabelText('Email');
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription(/Enter a valid email/);
+  },
+};
+
+export const Disabled: Story = { args: { isDisabled: true, defaultValue: 'ann@example.com' } };

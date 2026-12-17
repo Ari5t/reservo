@@ -1,0 +1,12 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './TokenTable';
+
+<Meta title="Foundations/Tokens" />
+
+# Design tokens
+
+Every value is a CSS custom property with the `--sol-` prefix, defined in `solune-ui/styles.css`.
+Use the theme toolbar to switch between light and dark. Without `data-theme` on the root element the
+theme follows the system color scheme; `data-theme="light"` or `data-theme="dark"` forces one.
+
+<TokenTable />

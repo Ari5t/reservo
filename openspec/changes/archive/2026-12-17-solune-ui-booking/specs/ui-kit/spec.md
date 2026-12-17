@@ -1,0 +1,155 @@
+# Spec Delta
+
+## Purpose
+
+Solune UI is Reservo's in-house component library. It gives apps accessible, themed building blocks for the booking screens through one public entry, and stays free of any domain or app code so it can be published on its own.
+
+## ADDED Requirements
+
+### Requirement: Public entry
+
+Apps SHALL get every component from the `solune-ui` entry and every style from `solune-ui/styles.css`. The package SHALL ship ES modules, type declarations and one compiled stylesheet. Internal files SHALL NOT be importable by path.
+
+#### Scenario: App imports a component
+
+- **GIVEN** the package is built
+- **WHEN** a TypeScript app imports `Button` from `solune-ui` and loads `solune-ui/styles.css`
+- **THEN** the import type-checks and the button renders with its styles
+
+#### Scenario: Deep import is refused
+
+- **WHEN** an app imports `solune-ui/src/button/Button`
+- **THEN** module resolution fails, because the package exports map does not expose that path
+
+### Requirement: Component set
+
+The entry SHALL export `Button`, `TextField`, `Select`, `Calendar`, `TimeSlotGrid`, `Card`, `Badge`, `Dialog` and `Skeleton`. Components SHALL take data through props only and SHALL NOT fetch data or carry domain names.
+
+#### Scenario: Exported names
+
+- **WHEN** the built entry is imported
+- **THEN** each of the nine components is a named export
+
+### Requirement: Design tokens
+
+Colors, spacing, radii, type, shadows and the focus ring SHALL be CSS custom properties with the `--sol-` prefix. Components SHALL style themselves only through these tokens, so an app can read the same values.
+
+#### Scenario: App reads a token
+
+- **GIVEN** `solune-ui/styles.css` is loaded
+- **WHEN** an app reads `--sol-color-accent` on the root element
+- **THEN** it gets a color value
+
+### Requirement: Light and dark themes
+
+The kit SHALL provide a light and a dark theme. Without a `data-theme` attribute on the root element the theme SHALL follow the system color scheme. `data-theme="light"` or `data-theme="dark"` SHALL force that theme.
+
+#### Scenario: System dark mode
+
+- **GIVEN** the system prefers a dark color scheme and the root has no `data-theme`
+- **WHEN** a component renders
+- **THEN** it uses the dark theme colors
+
+#### Scenario: Forced light theme
+
+- **GIVEN** the system prefers a dark color scheme
+- **WHEN** the root has `data-theme="light"`
+- **THEN** components use the light theme colors
+
+### Requirement: Accessibility
+
+Every component SHALL pass an automated WCAG 2.1 AA check, color contrast included, in both themes. Every interactive component SHALL work by keyboard alone and SHALL show a visible focus ring on keyboard focus.
+
+#### Scenario: Contrast in dark theme
+
+- **WHEN** the accessibility check runs on any component story in the dark theme
+- **THEN** it reports no violations
+
+#### Scenario: Keyboard focus is visible
+
+- **WHEN** a user moves focus to a `Button` with the Tab key
+- **THEN** the button shows the focus ring
+
+### Requirement: Button
+
+`Button` SHALL run its action on click, Enter or Space. It SHALL offer `primary`, `secondary` and `danger` variants. A disabled or pending button SHALL NOT run its action; a pending button SHALL announce that it is busy.
+
+#### Scenario: Pending button
+
+- **GIVEN** a button with `isPending`
+- **WHEN** the user clicks it
+- **THEN** its action does not run and assistive technology reports it as busy
+
+### Requirement: TextField
+
+`TextField` SHALL render a labelled text input. When it has an error message and is invalid, the message SHALL be shown and linked to the input as its description.
+
+#### Scenario: Invalid email
+
+- **GIVEN** a `TextField` labelled "Email" with `isInvalid` and the error "Enter a valid email"
+- **WHEN** it renders
+- **THEN** the input is marked invalid and its accessible description includes "Enter a valid email"
+
+### Requirement: Select
+
+`Select` SHALL let the user pick one option from a list in a popup, by pointer or keyboard, and SHALL report the chosen option's key.
+
+#### Scenario: Choose by keyboard
+
+- **GIVEN** a `Select` labelled "Category" with options "Padel" and "Tennis"
+- **WHEN** the user focuses it, opens it with Enter, moves down and presses Enter on "Tennis"
+- **THEN** the selection-change handler receives the key of "Tennis" and the trigger shows "Tennis"
+
+### Requirement: Calendar
+
+`Calendar` SHALL let the user pick one date by pointer or arrow keys. Dates outside the given minimum and maximum, or marked unavailable, SHALL NOT be selectable. Month and weekday names SHALL follow the locale.
+
+#### Scenario: Date before minimum
+
+- **GIVEN** a `Calendar` with minimum date 2027-01-10
+- **WHEN** the user clicks 2027-01-09
+- **THEN** the selection does not change
+
+### Requirement: TimeSlotGrid
+
+`TimeSlotGrid` SHALL show a group of time slots and let the user select one, by pointer or arrow keys. Each slot SHALL show the label it is given and an optional secondary line. A slot marked unavailable SHALL be shown but SHALL NOT be selectable. With no slots it SHALL show the given empty message.
+
+#### Scenario: Pick a slot
+
+- **GIVEN** slots "18:00" and "19:00", with "19:00" unavailable
+- **WHEN** the user clicks "18:00", then clicks "19:00"
+- **THEN** "18:00" stays selected and the selection-change handler was called once, with the key of "18:00"
+
+#### Scenario: No slots
+
+- **GIVEN** an empty slot list and the empty message "No free slots this day"
+- **WHEN** the grid renders
+- **THEN** it shows "No free slots this day"
+
+### Requirement: Dialog
+
+`Dialog` SHALL open as a modal with a title, keep focus inside while open, close on Escape, and return focus to the element that opened it.
+
+#### Scenario: Close with Escape
+
+- **GIVEN** a dialog opened from a button
+- **WHEN** the user presses Escape
+- **THEN** the dialog closes and focus returns to that button
+
+### Requirement: Display components
+
+`Card` SHALL group content in a framed surface. `Badge` SHALL show a short label in a `neutral`, `success`, `warning` or `danger` tone, with text that carries the meaning on its own. `Skeleton` SHALL show a placeholder that is hidden from assistive technology.
+
+#### Scenario: Skeleton is silent
+
+- **WHEN** a `Skeleton` renders
+- **THEN** it is hidden from the accessibility tree
+
+### Requirement: Story and tests for every component
+
+Every exported component SHALL have Storybook stories for its states. Every story SHALL run as an automated test in a real browser, with its interaction steps and the accessibility check, as part of the package's unit tests.
+
+#### Scenario: A story fails its accessibility check
+
+- **WHEN** a story renders an element with a contrast violation
+- **THEN** the package's `test` task fails and names that story

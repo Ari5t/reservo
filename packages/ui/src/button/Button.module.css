@@ -1,0 +1,54 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sol-space-2);
+  min-height: 2.5rem;
+  padding: var(--sol-space-2) var(--sol-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--sol-radius-md);
+  font: inherit;
+  font-weight: var(--sol-font-weight-bold);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--sol-color-accent);
+  color: var(--sol-color-accent-text);
+}
+
+.secondary {
+  background: var(--sol-color-bg);
+  color: var(--sol-color-text);
+  border-color: var(--sol-color-border);
+}
+
+.danger {
+  background: var(--sol-color-bg);
+  color: var(--sol-color-danger);
+  border-color: var(--sol-color-danger);
+}
+
+.button[data-hovered] {
+  filter: brightness(0.92);
+}
+
+.button[data-pressed] {
+  filter: brightness(0.85);
+}
+
+.button[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+/* Disabled and pending keep readable text: dimming would fail contrast, so only the cursor and a dashed border change. */
+.button[data-disabled],
+.button[data-pending] {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--sol-color-border);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text-muted);
+  filter: none;
+}

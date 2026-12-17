@@ -4,6 +4,7 @@ node_modules/
 # Build and tool output
 dist/
 coverage/
+storybook-static/
 .turbo/
 .next/
 *.tsbuildinfo

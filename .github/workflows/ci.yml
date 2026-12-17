@@ -33,6 +33,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      # solune-ui runs its stories as tests in a real browser.
+      - run: pnpm --filter solune-ui exec playwright install --with-deps chromium
       - name: Lint, typecheck, test (affected workspaces)
         if: github.event_name == 'pull_request'
         run: pnpm turbo run lint typecheck test --affected
