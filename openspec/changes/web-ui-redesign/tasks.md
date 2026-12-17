@@ -34,7 +34,7 @@ Each task adds the component on React Aria Components, its CSS Module from `refe
 
 ## 5. Kit release and docs
 
-- [ ] 5.1 Regenerate every visual baseline in the pinned container (`pnpm --filter solune-ui test:visual:update` through `visual/docker.sh`) in one commit. Verify `pnpm --filter solune-ui test:visual` passes and the commit touches only `visual/__screenshots__/`.
+- [x] 5.1 Regenerate every visual baseline in the pinned container (`pnpm --filter solune-ui test:visual:update` through `visual/docker.sh`) in one commit. Verify `pnpm --filter solune-ui test:visual` passes and the commit touches only `visual/__screenshots__/`.
 - [ ] 5.2 Add a minor changeset for `solune-ui` describing the court style, the fonts and the new components. Update `packages/ui/README.md` (component list, fonts and their licence) and `packages/ui/CLAUDE.md` (selection rule: highlight for the picked time, accent for chips; peak never filled). Write `docs/adr/0014-solune-court-style.md` (palette and selection rule, vendored fonts over Google Fonts, Barlow's missing Cyrillic and the system fallback, court drawings kept in the app). Verify `pnpm format:check` and `pnpm --filter solune-ui lint` pass.
 
 ## 6. Web screens
