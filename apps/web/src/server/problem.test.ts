@@ -28,7 +28,7 @@ describe('toOutcome', () => {
     [404, 'not-found'],
     [409, 'conflict'],
     [401, 'unauthorized'],
-    [403, 'unauthorized'],
+    [403, 'forbidden'],
     [429, 'unavailable'],
     [500, 'unavailable'],
     [502, 'unavailable'],

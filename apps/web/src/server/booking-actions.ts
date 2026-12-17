@@ -9,7 +9,7 @@ import { callGateway } from './gateway';
 import { ACCESS_COOKIE } from './session';
 
 export interface HoldState {
-  error?: 'slot-taken' | 'invalid' | 'unavailable';
+  error?: 'slot-taken' | 'forbidden' | 'invalid' | 'unavailable';
 }
 
 const text = (data: FormData, name: string) => {
@@ -41,6 +41,8 @@ export async function holdSlotAction(_previous: HoldState, data: FormData): Prom
       return { error: 'slot-taken' };
     case 'unauthorized':
       return redirect(loginHref(next));
+    case 'forbidden':
+      return { error: 'forbidden' };
     case 'unavailable':
       return { error: 'unavailable' };
     default:

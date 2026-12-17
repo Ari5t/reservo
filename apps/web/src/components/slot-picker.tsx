@@ -68,11 +68,13 @@ export function SlotPicker(props: SlotPickerProps) {
   const message =
     state.error === 'slot-taken'
       ? t('slotTaken')
-      : state.error === 'unavailable'
-        ? t('unavailable')
-        : state.error === 'invalid'
-          ? t('invalid')
-          : undefined;
+      : state.error === 'forbidden'
+        ? t('ownerCannotBook')
+        : state.error === 'unavailable'
+          ? t('unavailable')
+          : state.error === 'invalid'
+            ? t('invalid')
+            : undefined;
 
   return (
     <section aria-label={t('title')} aria-busy={navigating} className="flex flex-col gap-4">

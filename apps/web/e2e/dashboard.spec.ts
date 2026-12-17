@@ -22,8 +22,12 @@ test.describe('access', () => {
     await signIn(page);
     const response = await page.goto('/dashboard');
     expect(response?.status()).toBe(403);
-    await expect(page.getByRole('heading', { name: 'Venue owners only' })).toBeVisible();
-    await expect(page.getByText('The dashboard is for venue owners.')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'This page is for venue owners' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Find a court' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Sign out' }).first()).toBeVisible();
+    await expect(page).toHaveURL('/dashboard');
     await expect(page.getByRole('link', { name: 'Dashboard' })).toHaveCount(0);
     await expectNoA11yViolations(page);
     expect((await page.goto(bookingsPath))?.status()).toBe(403);

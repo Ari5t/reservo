@@ -4,22 +4,22 @@ The approved layout is the mockup described in `design.md`: a two-column card wi
 
 ## 1. Kit
 
-- [ ] 1.1 Add `Tabs` in `packages/ui/src/tabs/` on RAC `Tabs`/`TabList`/`Tab`/`TabPanel`, styled as a segmented control (`surface-sunken` track, selected tab on `surface` with a hairline, 32px tabs). Export it from `src/index.ts`, add stories with a `play` step for the Switch by keyboard scenario, and keep the a11y check passing in both themes. Update the exports test to expect `Tabs`.
-- [ ] 1.2 Add `showPasswordLabel` and `hidePasswordLabel` to `TextField`. With both set and `type="password"`, render a ghost RAC `ToggleButton` inside the field that switches the input between `password` and `text`. Its label follows the state. Add a story with a `play` step for the Reveal a password scenario.
-- [ ] 1.3 Regenerate visual baselines in the pinned container (`visual/docker.sh`) for the new and changed stories, and add a minor changeset for `solune-ui`. Verify `pnpm --filter solune-ui test:visual` passes.
+- [x] 1.1 Add `Tabs` in `packages/ui/src/tabs/` on RAC `Tabs`/`TabList`/`Tab`/`TabPanel`, styled as a segmented control (`surface-sunken` track, selected tab on `surface` with a hairline, 32px tabs). Export it from `src/index.ts`, add stories with a `play` step for the Switch by keyboard scenario, and keep the a11y check passing in both themes. Update the exports test to expect `Tabs`.
+- [x] 1.2 Add `showPasswordLabel` and `hidePasswordLabel` to `TextField`. With both set and `type="password"`, render a ghost RAC `ToggleButton` inside the field that switches the input between `password` and `text`. Its label follows the state. Add a story with a `play` step for the Reveal a password scenario.
+- [x] 1.3 Regenerate visual baselines in the pinned container (`visual/docker.sh`) for the new and changed stories, and add a minor changeset for `solune-ui`. Verify `pnpm --filter solune-ui test:visual` passes.
 
 ## 2. Wrong role
 
-- [ ] 2.1 In `server/problem.ts`, map `403` to a new `forbidden` outcome. In `server/unwrap.ts`, call Next's `forbidden()` for it. Update `problem.test.ts` and add a unit test for `unwrap`.
-- [ ] 2.2 Add a `/bookings` layout that calls `forbidden()` for owners, as the dashboard layout does for non-owners.
-- [ ] 2.3 Make `app/forbidden.tsx` role-aware:
+- [x] 2.1 In `server/problem.ts`, map `403` to a new `forbidden` outcome. In `server/unwrap.ts`, call Next's `forbidden()` for it. Update `problem.test.ts` and add a unit test for `unwrap`.
+- [x] 2.2 Add a `/bookings` layout that calls `forbidden()` for owners, as the dashboard layout does for non-owners.
+- [x] 2.3 Make `app/forbidden.tsx` role-aware:
   - an owner sees "This page is for players", with "Go to dashboard" and "Sign out";
   - a client sees "This page is for venue owners", with "Find a court" and "Sign out";
   - signed out, it keeps the generic text.
 
   Add e2e tests for Owner opens My bookings and Client opens the dashboard, including that neither is redirected to `/login`.
 
-- [ ] 2.4 Make `holdSlotAction` return `error: 'forbidden'` on a `forbidden` outcome. The picker then shows "Owner accounts can't book. Sign in with a player account to book." Add an e2e test for Owner presses Book.
+- [x] 2.4 Make `holdSlotAction` return `error: 'forbidden'` on a `forbidden` outcome. The picker then shows "Owner accounts can't book. Sign in with a player account to book." Add an e2e test for Owner presses Book.
 
 ## 3. Sign-in page
 

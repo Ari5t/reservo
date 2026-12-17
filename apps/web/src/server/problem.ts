@@ -4,6 +4,8 @@ export type Outcome<T> =
   | { kind: 'conflict' }
   | { kind: 'invalid'; fields: Record<string, string> }
   | { kind: 'unauthorized' }
+  /** A signed-in person asked for something their role does not allow. */
+  | { kind: 'forbidden' }
   | { kind: 'unavailable' };
 
 /** What openapi-fetch resolves to. `error` is the parsed problem body, when there is one. */
@@ -31,8 +33,9 @@ export function toOutcome<T>(result: FetchResult<T>): Outcome<T> {
   if (response.ok) return { kind: 'ok', data: result.data as T, status: response.status };
   switch (response.status) {
     case 401:
-    case 403:
       return { kind: 'unauthorized' };
+    case 403:
+      return { kind: 'forbidden' };
     case 404:
       return { kind: 'not-found' };
     case 409:
