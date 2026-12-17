@@ -204,3 +204,37 @@ describe('route-specific request headers', () => {
     expect(stub.received[0]?.headers['stripe-signature']).toBeUndefined();
   });
 });
+
+describe('upstream concurrency cap', () => {
+  test('a burst waits in the gateway: at most UPSTREAM_MAX_CONCURRENCY calls are in flight', async () => {
+    const capped = await startGateway({
+      env: {
+        AUTH_URL: stub.url,
+        BOOKING_URL: stub.url,
+        PAYMENTS_URL: stub.url,
+        REDIS_URL: redis.url,
+        UPSTREAM_MAX_CONCURRENCY: 2,
+      },
+    });
+    try {
+      let inFlight = 0;
+      let peak = 0;
+      stub.handle((_req, res) => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        setTimeout(() => {
+          inFlight -= 1;
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end('{}');
+        }, 20);
+      });
+      const responses = await Promise.all(
+        Array.from({ length: 12 }, () => request(capped.url).post('/auth/login').send({})),
+      );
+      expect(responses.map((r) => r.status)).toEqual(Array(12).fill(200));
+      expect(peak).toBe(2);
+    } finally {
+      await capped.close();
+    }
+  });
+});

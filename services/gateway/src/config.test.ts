@@ -26,6 +26,7 @@ test('applies defaults and accepts a single-line PEM', () => {
     GATEWAY_PORT: 3000,
     GATEWAY_TRUST_PROXY: 0,
     UPSTREAM_TIMEOUT_MS: 10_000,
+    UPSTREAM_MAX_CONCURRENCY: 64,
     RATE_LIMIT_WINDOW_SECONDS: 60,
     RATE_LIMIT_IP_MAX: 300,
     RATE_LIMIT_USER_MAX: 120,

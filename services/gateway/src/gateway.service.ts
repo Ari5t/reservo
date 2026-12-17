@@ -4,6 +4,7 @@ import type { Redis } from 'ioredis';
 import type { Request, Response } from 'express';
 import { AccessControl } from './access.js';
 import type { GatewayConfig } from './config.js';
+import { Limiter } from './concurrency.js';
 import { forward } from './forward.js';
 import {
   type ClientResponse,
@@ -23,6 +24,7 @@ export class GatewayService {
   private readonly logger = new Logger(GatewayService.name);
   private readonly idempotency: Idempotency;
   private readonly upstreams: Record<Upstream, string>;
+  private readonly upstreamLimits: Record<Upstream, Limiter>;
 
   constructor(
     @Inject(CONFIG) private readonly config: GatewayConfig,
@@ -35,6 +37,8 @@ export class GatewayService {
       redisIdempotencyStore(redis),
       Math.ceil(config.UPSTREAM_TIMEOUT_MS / 1000) + 30,
     );
+    const limit = () => new Limiter(config.UPSTREAM_MAX_CONCURRENCY);
+    this.upstreamLimits = { auth: limit(), catalog: limit(), booking: limit(), payments: limit() };
     this.upstreams = {
       auth: config.AUTH_URL,
       catalog: config.CATALOG_URL,
@@ -56,13 +60,15 @@ export class GatewayService {
     if (claims) await this.limiter.hit('user', claims.sub);
 
     const send = (idempotencyKey?: string) =>
-      forward(
-        req,
-        this.upstreams[route.upstream],
-        correlation,
-        this.config.UPSTREAM_TIMEOUT_MS,
-        idempotencyKey,
-        route.forwardHeaders,
+      this.upstreamLimits[route.upstream].run(() =>
+        forward(
+          req,
+          this.upstreams[route.upstream],
+          correlation,
+          this.config.UPSTREAM_TIMEOUT_MS,
+          idempotencyKey,
+          route.forwardHeaders,
+        ),
       );
     const key = req.header('idempotency-key');
     if (!route.idempotent || req.method !== 'POST' || key === undefined) {
