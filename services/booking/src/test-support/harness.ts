@@ -147,6 +147,7 @@ export async function startApp(
 export async function resetDb(infra: Infra): Promise<void> {
   await infra.admin.query('TRUNCATE bookings, outbox, inbox CASCADE');
   infra.catalog.offer([]);
+  infra.catalog.delayMs = 0;
   infra.catalog.resetOwners();
 }
 

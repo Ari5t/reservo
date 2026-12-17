@@ -139,14 +139,35 @@ describe('hold a slot', () => {
 });
 
 describe('no overlapping active bookings', () => {
-  test('50 clients posting one slot at once: exactly one 201, the rest 409', async () => {
+  test('100 clients posting one slot at once: exactly one 201, the rest 409', async () => {
     infra.catalog.offer([SIX_PM]);
-    const results = await Promise.all(Array.from({ length: 50 }, () => post(randomUUID(), body())));
+    // Catalog answers all at once, so the inserts reach Postgres together.
+    infra.catalog.delayMs = 300;
+    const results = await Promise.all(
+      Array.from({ length: 100 }, () => post(randomUUID(), body())),
+    );
     const statuses = results.map((r) => r.status);
     expect(statuses.filter((s) => s === 201)).toHaveLength(1);
-    expect(statuses.filter((s) => s === 409)).toHaveLength(49);
+    expect(statuses.filter((s) => s === 409)).toHaveLength(99);
     expect(await rows("SELECT id FROM bookings WHERE status = 'held'")).toHaveLength(1);
     expect(await outboxTypes()).toEqual(['booking.held']);
+  });
+
+  test('attempts on one resource take turns: a held advisory lock makes the next one wait', async () => {
+    infra.catalog.offer([SIX_PM]);
+    const holder = await infra.admin.connect();
+    await holder.query('BEGIN');
+    await holder.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [courtA]);
+    let done = false;
+    const pending = post(randomUUID(), body()).then((res) => {
+      done = true;
+      return res;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(done).toBe(false);
+    await holder.query('COMMIT');
+    holder.release();
+    expect((await pending).status).toBe(201);
   });
 
   test('a booking that starts when another ends is fine', async () => {

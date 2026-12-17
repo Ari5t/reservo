@@ -58,6 +58,11 @@ export class BookingsService {
 
     try {
       return await this.db.transaction(async (tx) => {
+        // One attempt at a time per resource. Concurrent inserts into an exclusion constraint
+        // wait for each other and deadlock (40P01) under load; the constraint still decides.
+        await tx.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${body.resourceId}, 0))`,
+        );
         // Holds that ran out but are not swept yet must not block the slot.
         const overdue = await tx
           .update(bookings)

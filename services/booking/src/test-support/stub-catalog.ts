@@ -21,9 +21,16 @@ export class StubCatalog {
     this.requests.push(req.url ?? '');
     const answer = req.url?.startsWith('/owner/venues/') ? this.ownerAnswer(req) : this.answer(req);
     if (answer.hang) return;
-    res.writeHead(answer.status, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(answer.body ?? {}));
+    const reply = () => {
+      res.writeHead(answer.status, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(answer.body ?? {}));
+    };
+    // A delay makes concurrent callers resume together, as under real load.
+    if (this.delayMs > 0) setTimeout(reply, this.delayMs);
+    else reply();
   });
+  /** Wait this long before answering an availability call. */
+  delayMs = 0;
   url = '';
 
   async start(): Promise<this> {
