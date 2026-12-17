@@ -1,0 +1,31 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 50%);
+}
+
+.modal {
+  max-width: min(90vw, 28rem);
+  border: 1px solid var(--sol-color-border);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-bg);
+  color: var(--sol-color-text);
+  box-shadow: var(--sol-shadow-md);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sol-space-4);
+  padding: var(--sol-space-5);
+  outline: none;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sol-font-size-lg);
+}

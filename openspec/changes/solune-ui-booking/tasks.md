@@ -15,27 +15,27 @@
 
 Each task adds the component, its CSS Module, its stories with `play` steps for the spec scenarios, and its export from `src/index.ts`. Every story passes the a11y check in both themes. Verify each task with `pnpm --filter solune-ui test`.
 
-- [ ] 3.1 `Button`: primary, secondary, danger, disabled and pending stories. The play steps check:
+- [x] 3.1 `Button`: primary, secondary, danger, disabled and pending stories. The play steps check:
   - Enter and Space run the action;
   - a pending button does not run it and reports `aria-busy`;
   - the focus ring shows after Tab.
-- [ ] 3.2 `TextField`: default, with description and invalid stories. The play step checks that the input is invalid and its accessible description holds the error.
-- [ ] 3.3 `Select` (Popover inside, not exported): the keyboard scenario from the spec, plus a disabled-option story.
-- [ ] 3.4 `Calendar`: min and max dates and unavailable dates. The play steps check:
+- [x] 3.2 `TextField`: default, with description and invalid stories. The play step checks that the input is invalid and its accessible description holds the error.
+- [x] 3.3 `Select` (Popover inside, not exported): the keyboard scenario from the spec, plus a disabled-option story.
+- [x] 3.4 `Calendar`: min and max dates and unavailable dates. The play steps check:
   - arrow-key navigation;
   - that a date before the minimum cannot be selected.
-- [ ] 3.5 `TimeSlotGrid`: slots with a secondary line (price), unavailable slots and the empty state. The play steps check:
+- [x] 3.5 `TimeSlotGrid`: slots with a secondary line (price), unavailable slots and the empty state. The play steps check:
   - the pick-a-slot scenario;
   - arrow-key movement between slots.
-- [ ] 3.6 `Dialog`: a confirm dialog opened by a `Button`. The play steps check:
+- [x] 3.6 `Dialog`: a confirm dialog opened by a `Button`. The play steps check:
   - focus moves into the dialog;
   - Escape closes it;
   - focus returns to the button.
-- [ ] 3.7 `Card`, `Badge` (all four tones) and `Skeleton`. The play step checks that `Skeleton` is not in the accessibility tree.
+- [x] 3.7 `Card`, `Badge` (all four tones) and `Skeleton`. The play step checks that `Skeleton` is not in the accessibility tree.
 
 ## 4. Package checks and docs
 
-- [ ] 4.1 Add the `node` exports test: it imports the built `dist/index.js`, expects the nine named exports, and checks that `solune-ui/src/...` is not resolvable through the exports map. Verify `pnpm --filter solune-ui test` passes from a clean `dist`.
+- [x] 4.1 Add the `node` exports test: it imports the built `dist/index.js`, expects the nine named exports, and checks that `solune-ui/src/...` is not resolvable through the exports map. Verify `pnpm --filter solune-ui test` passes from a clean `dist`.
 - [ ] 4.2 Write `docs/adr/0010-solune-ui-tooling.md` (React Aria wrappers, Vite library mode, Vitest browser tests run in two themes, Jest kept for services). Add `packages/ui/README.md` with the run commands, the one-time Chromium install, how to import the entry and styles, and the theme attribute. Add `packages/ui/CLAUDE.md` with the component conventions (D1, story and test template). Verify `pnpm format:check` passes.
 - [ ] 4.3 Run the full checks: `pnpm turbo run lint typecheck test build` and `pnpm format:check`. Verify both exit 0 and that the lint boundary still rejects an `@reservo/*` import from `packages/ui/src`.
 

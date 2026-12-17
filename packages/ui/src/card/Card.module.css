@@ -1,0 +1,8 @@
+.card {
+  padding: var(--sol-space-4);
+  border: 1px solid var(--sol-color-border);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text);
+  box-shadow: var(--sol-shadow-sm);
+}

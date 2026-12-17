@@ -1,0 +1,26 @@
+.badge {
+  display: inline-block;
+  padding: 0 var(--sol-space-2);
+  border: 1px solid currentcolor;
+  border-radius: var(--sol-radius-full);
+  background: var(--sol-color-bg);
+  font-size: var(--sol-font-size-sm);
+  font-weight: var(--sol-font-weight-bold);
+  line-height: 1.5rem;
+}
+
+.neutral {
+  color: var(--sol-color-text);
+}
+
+.success {
+  color: var(--sol-color-success);
+}
+
+.warning {
+  color: var(--sol-color-warning);
+}
+
+.danger {
+  color: var(--sol-color-danger);
+}

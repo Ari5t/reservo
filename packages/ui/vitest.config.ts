@@ -19,7 +19,6 @@ const storyProject = (theme: 'light' | 'dark') => ({
 
 export default defineConfig({
   test: {
-    passWithNoTests: true,
     projects: [
       storyProject('light'),
       storyProject('dark'),
