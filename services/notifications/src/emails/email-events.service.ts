@@ -47,6 +47,8 @@ export class EmailEventsService implements OnApplicationBootstrap, OnApplication
   /** Inbox handler. */
   async apply(executor: PgExecutor, event: KnownEvent): Promise<void> {
     const tx = executor as unknown as Tx;
+    // A rolled-back earlier attempt may have left rows here; only this attempt's inserts count.
+    this.inserted.delete(event.eventId);
     switch (event.type) {
       case 'user.registered':
         await tx
