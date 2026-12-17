@@ -173,6 +173,12 @@ catalogs:
     '@eslint/js':
       specifier: ^10.0.1
       version: 10.0.1
+    '@fontsource/barlow':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@fontsource/barlow-condensed':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@internationalized/date':
       specifier: ^3.12.4
       version: 3.12.4
@@ -749,6 +755,12 @@ importers:
         specifier: 'catalog:'
         version: 1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@fontsource/barlow':
+        specifier: 'catalog:'
+        version: 5.3.1
+      '@fontsource/barlow-condensed':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.0
@@ -2376,6 +2388,12 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fontsource/barlow-condensed@5.3.1':
+    resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
+
+  '@fontsource/barlow@5.3.1':
+    resolution: {integrity: sha512-DCT5hgbBgsoRyDKOyUfEppybRNfS8VNpyUSt6VhHmkqR1ZcFu4Iq+XJmXY+tnBnnRSDuACs0makE/TT04WMoaA==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -8595,6 +8613,10 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fontsource/barlow-condensed@5.3.1': {}
+
+  '@fontsource/barlow@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

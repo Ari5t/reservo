@@ -24,6 +24,18 @@ export const Primary: Story = {
 
 export const Secondary: Story = { args: { variant: 'secondary', children: 'Back' } };
 
+export const Ghost: Story = {
+  args: { variant: 'ghost', children: 'More dates' },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.tab();
+    expect(within(canvasElement).getByRole('button')).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(args.onPress).toHaveBeenCalledTimes(1);
+  },
+};
+
+export const Large: Story = { args: { size: 'lg', children: 'Book' } };
+
 export const Danger: Story = { args: { variant: 'danger', children: 'Cancel booking' } };
 
 export const Disabled: Story = {

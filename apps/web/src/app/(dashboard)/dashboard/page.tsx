@@ -14,8 +14,8 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
-      <h2 className="mb-3 mt-0 text-lg">{t('venues')}</h2>
+      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
+      <h2 className="mb-3 mt-0 text-[1.0625rem] font-medium">{t('venues')}</h2>
       {venues.length === 0 ? (
         <p>{t('noVenues')}</p>
       ) : (
@@ -23,8 +23,10 @@ export default async function DashboardPage() {
           {venues.map((venue) => (
             <li key={venue.id}>
               <Card>
-                <h3 className="m-0 text-lg">
-                  <Link href={`/dashboard/venues/${venue.id}`}>{venue.name}</Link>
+                <h3 className="m-0 text-lg font-medium">
+                  <Link href={`/dashboard/venues/${venue.id}`} data-card-link className="text-text">
+                    {venue.name}
+                  </Link>
                 </h3>
                 <p className="mb-0 mt-1 flex items-center gap-3 text-muted">
                   {venue.category}

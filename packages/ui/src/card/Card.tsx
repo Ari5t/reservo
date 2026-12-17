@@ -3,8 +3,19 @@ import styles from './Card.module.css';
 
 export interface CardProps {
   children: ReactNode;
+  /** Decorative picture above the content, for example a drawing. Hidden from assistive technology. */
+  cover?: ReactNode;
 }
 
-export function Card({ children }: CardProps) {
-  return <div className={styles['card']}>{children}</div>;
+export function Card({ children, cover }: CardProps) {
+  return (
+    <div className={styles['card']}>
+      {cover && (
+        <div aria-hidden="true" className={styles['cover']}>
+          {cover}
+        </div>
+      )}
+      <div className={styles['body']}>{children}</div>
+    </div>
+  );
 }

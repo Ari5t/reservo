@@ -35,6 +35,7 @@ function venue(
   category: string,
   service: { id: string; name: string },
   courts: { id: string; name: string }[],
+  city?: string,
 ): Venue {
   return {
     id,
@@ -42,7 +43,7 @@ function venue(
     category,
     timeZone: LISBON,
     currency: 'EUR',
-    attributes: {},
+    attributes: city ? { city } : {},
     revision: 1,
     archivedAt: null,
     resources: courts.map((c) => ({ ...c, attributes: {}, archivedAt: null })),
@@ -73,6 +74,7 @@ export const defaultVenues = (): Venue[] => [
       { id: ids.court1, name: 'Court 1' },
       { id: ids.court2, name: 'Court 2' },
     ],
+    'Lisbon',
   ),
   venue(
     ids.portoTennis,

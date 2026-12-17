@@ -32,7 +32,8 @@ export function HoldCountdown({ expiresAt }: { expiresAt: string }) {
         t('holdEnded')
       ) : (
         <>
-          {t('timeLeft')} <time>{`${pad(Math.floor(left / 60))}:${pad(left % 60)}`}</time>
+          {t('timeLeft')}{' '}
+          <time className="font-display text-xl font-semibold">{`${pad(Math.floor(left / 60))}:${pad(left % 60)}`}</time>
         </>
       )}
     </p>

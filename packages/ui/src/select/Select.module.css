@@ -6,7 +6,8 @@
 }
 
 .label {
-  font-weight: var(--sol-font-weight-bold);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+  color: var(--sol-color-text-muted);
 }
 
 .trigger {
@@ -14,13 +15,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sol-space-2);
-  min-height: 2.5rem;
-  padding: var(--sol-space-2) var(--sol-space-3);
-  border: 1px solid var(--sol-color-border);
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 var(--sol-space-3);
+  border: 1px solid var(--sol-color-border-strong);
   border-radius: var(--sol-radius-md);
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-text);
-  font: inherit;
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
   cursor: pointer;
 }
 
@@ -30,7 +32,7 @@
 }
 
 .trigger[data-disabled] {
-  background: var(--sol-color-surface);
+  background: var(--sol-color-surface-sunken);
   color: var(--sol-color-text-muted);
   cursor: not-allowed;
 }
@@ -43,8 +45,8 @@
 .popover {
   min-width: var(--trigger-width);
   border: 1px solid var(--sol-color-border);
-  border-radius: var(--sol-radius-md);
-  background: var(--sol-color-bg);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-surface);
   box-shadow: var(--sol-shadow-md);
 }
 
@@ -54,16 +56,20 @@
 }
 
 .item {
-  padding: var(--sol-space-2) var(--sol-space-3);
-  border-radius: var(--sol-radius-sm);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sol-space-2);
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--sol-radius-md);
   color: var(--sol-color-text);
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
   cursor: pointer;
   outline: none;
 }
 
 .item[data-focused],
 .item[data-hovered] {
-  background: var(--sol-color-surface);
+  background: var(--sol-color-surface-sunken);
 }
 
 .item[data-focus-visible] {
@@ -72,11 +78,11 @@
 }
 
 .item[data-selected] {
-  font-weight: var(--sol-font-weight-bold);
+  color: var(--sol-color-accent);
+  font-weight: 500;
 }
 
 .item[data-disabled] {
   color: var(--sol-color-text-muted);
-  text-decoration: line-through;
   cursor: not-allowed;
 }

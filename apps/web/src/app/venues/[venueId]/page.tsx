@@ -1,11 +1,11 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { SlotPicker } from '../../../components/slot-picker';
-import { Card } from '../../../components/solune';
+import { CourtCover } from '../../../components/court-cover';
 import { withParams } from '../../../lib/cursors';
 import { dateWindow, resolveDate } from '../../../lib/dates';
-import { formatMoney, formatTime } from '../../../lib/format';
-import { resolveChoice } from '../../../lib/picker';
+import { formatDate, formatMoney, formatTime } from '../../../lib/format';
+import { groupByPartOfDay, isPeak, resolveChoice } from '../../../lib/picker';
 import { getAvailability, getVenue } from '../../../server/data';
 import { unwrap } from '../../../server/unwrap';
 
@@ -43,27 +43,52 @@ export default async function VenuePage({
     const window = dateWindow(venue.timeZone);
     const date = resolveDate(query.date, window);
     const availability = unwrap(await getAvailability(venueId, { ...choice, date }), path);
-    const slots = availability.slots.map((s) => ({
-      key: s.start,
-      label: formatTime(s.start, venue.timeZone),
-      secondary: formatMoney(s.price, availability.currency),
-    }));
-    const selectedSlot = slots.find((s) => s.key === query.slot)?.key;
-    const courtsOfService = courts.filter((c) =>
-      services.find((s) => s.id === choice.serviceId)?.resourceIds.includes(c.id),
-    );
+    const service = services.find((s) => s.id === choice.serviceId);
+    const tp = await getTranslations('picker');
+    const groups = groupByPartOfDay(availability.slots, venue.timeZone).map(({ part, slots }) => {
+      const items = slots.map((s) => ({
+        key: s.start,
+        label: formatTime(s.start, venue.timeZone),
+        secondary: formatMoney(s.price, availability.currency),
+        isPeak: service ? isPeak(s.price, service.basePrice) : false,
+      }));
+      return {
+        key: part,
+        label: tp(part),
+        ...(items.some((i) => i.isPeak) && { badge: tp('peak') }),
+        slots: items,
+      };
+    });
+    const chosen = availability.slots.find((s) => s.start === query.slot);
+    const selectedSlot = chosen?.start;
+    const courtsOfService = courts.filter((c) => service?.resourceIds.includes(c.id));
     picker = (
       <SlotPicker
         venueId={venueId}
-        services={services.map((s) => ({ key: s.id, label: s.name }))}
+        services={services.map((s) => ({
+          key: s.id,
+          label: t('serviceChip', {
+            name: s.name,
+            minutes: s.durationMinutes,
+            price: formatMoney(s.basePrice, venue.currency),
+          }),
+        }))}
         courts={courtsOfService.map((c) => ({ key: c.id, label: c.name }))}
         serviceId={choice.serviceId}
         resourceId={choice.resourceId}
         date={date}
         minDate={window.min}
         maxDate={window.max}
-        slots={slots}
-        {...(selectedSlot && { selectedSlot })}
+        groups={groups}
+        {...(chosen && {
+          selectedSlot: chosen.start,
+          summary: {
+            court: courtsOfService.find((c) => c.id === choice.resourceId)?.name ?? '',
+            date: formatDate(chosen.start, venue.timeZone),
+            time: `${formatTime(chosen.start, venue.timeZone)}–${formatTime(chosen.end, venue.timeZone)}`,
+            total: formatMoney(chosen.price, availability.currency),
+          },
+        })}
         idempotencyKey={crypto.randomUUID()}
         timeZone={venue.timeZone}
         returnTo={withParams(path, {
@@ -76,34 +101,14 @@ export default async function VenuePage({
     );
   }
 
+  const city = typeof venue.attributes['city'] === 'string' ? venue.attributes['city'] : undefined;
   return (
     <>
-      <h1 className="mb-1 mt-0 text-2xl font-bold">{venue.name}</h1>
-      <p className="mb-6 mt-0 text-muted">{venue.category}</p>
-      <div className="mb-8 grid gap-4 sm:grid-cols-2">
-        <Card>
-          <h2 className="mb-2 mt-0 text-lg">{t('services')}</h2>
-          <ul className="m-0 list-none p-0">
-            {services.map((s) => (
-              <li key={s.id}>
-                {t('serviceLine', {
-                  name: s.name,
-                  minutes: s.durationMinutes,
-                  price: formatMoney(s.basePrice, venue.currency),
-                })}
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card>
-          <h2 className="mb-2 mt-0 text-lg">{t('courts')}</h2>
-          <ul className="m-0 list-none p-0">
-            {courts.map((c) => (
-              <li key={c.id}>{c.name}</li>
-            ))}
-          </ul>
-        </Card>
+      <div className="mb-6 overflow-hidden rounded-lg border border-border">
+        <CourtCover category={venue.category} />
       </div>
+      <h1 className="mb-1 mt-0 font-display text-4xl font-semibold">{venue.name}</h1>
+      <p className="mb-8 mt-0 text-muted">{[venue.category, city].filter(Boolean).join(' · ')}</p>
       {picker ?? <p>{t('nothingToBook')}</p>}
     </>
   );

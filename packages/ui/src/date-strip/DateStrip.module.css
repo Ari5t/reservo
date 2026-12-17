@@ -1,0 +1,66 @@
+.strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sol-space-1);
+}
+
+.label {
+  color: var(--sol-color-text-muted);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+}
+
+.days {
+  display: grid;
+  gap: var(--sol-space-2);
+}
+
+.day {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--sol-color-border-strong);
+  border-radius: var(--sol-radius-md);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.weekday {
+  color: var(--sol-color-text-muted);
+  font: 400 0.6875rem/0.875rem var(--sol-font-family);
+}
+
+.number {
+  font: 600 1.25rem/1.375rem var(--sol-font-family-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.day[data-hovered] {
+  background: var(--sol-color-surface-sunken);
+}
+
+.day[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.day[data-selected] {
+  border-color: var(--sol-color-highlight);
+  background: var(--sol-color-highlight);
+  color: var(--sol-color-highlight-text);
+}
+
+.day[data-selected] .weekday {
+  color: var(--sol-color-highlight-text);
+}
+
+/* Disabled days stay visible, muted, never struck through. */
+.day[data-disabled] {
+  border-color: var(--sol-color-border);
+  background: transparent;
+  color: var(--sol-color-text-muted);
+  cursor: not-allowed;
+}

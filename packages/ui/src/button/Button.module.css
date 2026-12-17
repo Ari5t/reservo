@@ -1,15 +1,21 @@
 .button {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sol-space-2);
-  min-height: 2.5rem;
-  padding: var(--sol-space-2) var(--sol-space-4);
+  height: 2.5rem;
+  padding: 0 var(--sol-space-4);
   border: 1px solid transparent;
   border-radius: var(--sol-radius-md);
-  font: inherit;
-  font-weight: var(--sol-font-weight-bold);
+  font: 500 0.9375rem/1.25rem var(--sol-font-family);
   cursor: pointer;
+}
+
+.lg {
+  height: 3rem;
+  padding: 0 1.25rem;
+  font-size: 1rem;
 }
 
 .primary {
@@ -18,23 +24,34 @@
 }
 
 .secondary {
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-text);
-  border-color: var(--sol-color-border);
+  border-color: var(--sol-color-border-strong);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--sol-color-accent);
 }
 
 .danger {
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-danger);
   border-color: var(--sol-color-danger);
 }
 
-.button[data-hovered] {
-  filter: brightness(0.92);
+.primary[data-hovered],
+.primary[data-pressed] {
+  background: var(--sol-color-accent-hover);
 }
 
-.button[data-pressed] {
-  filter: brightness(0.85);
+.secondary[data-hovered],
+.secondary[data-pressed],
+.ghost[data-hovered],
+.ghost[data-pressed],
+.danger[data-hovered],
+.danger[data-pressed] {
+  background: var(--sol-color-surface-sunken);
 }
 
 .button[data-focus-visible] {
@@ -42,13 +59,11 @@
   outline-offset: var(--sol-focus-ring-offset);
 }
 
-/* Disabled and pending keep readable text: dimming would fail contrast, so only the cursor and a dashed border change. */
+/* Disabled and pending keep readable muted text on the sunken surface. */
 .button[data-disabled],
 .button[data-pending] {
   cursor: not-allowed;
-  border-style: dashed;
-  border-color: var(--sol-color-border);
-  background: var(--sol-color-surface);
+  border-color: transparent;
+  background: var(--sol-color-surface-sunken);
   color: var(--sol-color-text-muted);
-  filter: none;
 }

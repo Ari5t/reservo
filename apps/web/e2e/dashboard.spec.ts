@@ -69,7 +69,7 @@ test.describe('venue bookings', () => {
     const row = page.getByRole('row').filter({ hasText: 'Padel 60 min' });
     await expect(row).toContainText('18:00–19:00');
     await expect(row).toContainText('Court 1');
-    await expect(row).toContainText('€24.00');
+    await expect(row).toContainText('€24');
     await expect(row).toContainText('Confirmed');
     const [request] = await requestsTo('GET', listPath);
     expect(request?.query['from']).toBe('2027-01-15T00:00:00.000Z');

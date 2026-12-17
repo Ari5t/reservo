@@ -33,7 +33,7 @@ test('lists bookings newest first with venue, time and a status badge', async ({
   await expect(rows.nth(0)).toContainText('Expired');
   await expect(rows.nth(0)).toContainText('Wed, Jan 20, 2027, 09:00–10:00');
   await expect(rows.nth(1)).toContainText('Confirmed');
-  await expect(rows.nth(1)).toContainText('€24.00');
+  await expect(rows.nth(1)).toContainText('€24');
   // Only bookings that can still be cancelled offer Cancel.
   await expect(rows.nth(0).getByRole('button', { name: 'Cancel' })).toHaveCount(0);
   await expect(rows.nth(1).getByRole('button', { name: 'Cancel' })).toBeVisible();
@@ -66,7 +66,8 @@ test.describe('cancel', () => {
     await expectNoA11yViolations(page);
     await dialog.getByRole('button', { name: 'Cancel booking' }).click();
 
-    await expect(page.getByText('Cancelled')).toBeVisible();
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    await expect(page.getByText('Booking cancelled')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await requestsTo('POST', `/bookings/${OLD}/cancel`)).toHaveLength(1);
   });

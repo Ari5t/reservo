@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { withParams } from '../lib/cursors';
-import { Select } from './solune';
+import { ChipGroup } from './solune';
 
 const ALL = '__all__';
 
@@ -17,15 +17,15 @@ export function CategoryFilter({
   const t = useTranslations('search');
   const router = useRouter();
   return (
-    <Select
+    <ChipGroup
       label={t('category')}
       selectedKey={selected ?? ALL}
-      options={[
+      chips={[
         { key: ALL, label: t('allCategories') },
         ...categories.map((c) => ({ key: c, label: c })),
       ]}
       onSelectionChange={(key) =>
-        router.push(withParams('/', { category: key === ALL ? undefined : String(key) }))
+        router.push(withParams('/', { category: key === ALL ? undefined : key }))
       }
     />
   );

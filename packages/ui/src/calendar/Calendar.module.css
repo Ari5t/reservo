@@ -3,8 +3,9 @@
   padding: var(--sol-space-3);
   border: 1px solid var(--sol-color-border);
   border-radius: var(--sol-radius-lg);
-  background: var(--sol-color-bg);
+  background: var(--sol-color-surface);
   color: var(--sol-color-text);
+  font-family: var(--sol-font-family);
 }
 
 .header {
@@ -16,8 +17,7 @@
 
 .heading {
   margin: 0;
-  font-size: var(--sol-font-size-md);
-  font-weight: var(--sol-font-weight-bold);
+  font: 500 1.0625rem/1.5rem var(--sol-font-family);
 }
 
 .nav {
@@ -32,7 +32,7 @@
 }
 
 .nav[data-hovered] {
-  background: var(--sol-color-surface);
+  background: var(--sol-color-surface-sunken);
 }
 
 .nav[data-disabled] {
@@ -53,8 +53,7 @@
 .weekday {
   padding-bottom: var(--sol-space-1);
   color: var(--sol-color-text-muted);
-  font-size: var(--sol-font-size-sm);
-  font-weight: var(--sol-font-weight-normal);
+  font: 500 0.6875rem/1.25rem var(--sol-font-family);
 }
 
 .cell {
@@ -62,19 +61,23 @@
   height: 2.5rem;
   border-radius: var(--sol-radius-md);
   text-align: center;
-  line-height: 2.5rem;
+  font: 600 1rem/2.5rem var(--sol-font-family-display);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
   outline: none;
 }
 
 .cell[data-hovered] {
-  background: var(--sol-color-surface);
+  background: var(--sol-color-surface-sunken);
+}
+
+.cell[data-today] {
+  box-shadow: inset 0 0 0 1px var(--sol-color-accent);
 }
 
 .cell[data-selected] {
-  background: var(--sol-color-accent);
-  color: var(--sol-color-accent-text);
-  font-weight: var(--sol-font-weight-bold);
+  background: var(--sol-color-highlight);
+  color: var(--sol-color-highlight-text);
 }
 
 .cell[data-outside-month] {
@@ -84,7 +87,7 @@
 .cell[data-disabled],
 .cell[data-unavailable] {
   color: var(--sol-color-text-muted);
-  text-decoration: line-through;
+  font-weight: 500;
   cursor: not-allowed;
 }
 

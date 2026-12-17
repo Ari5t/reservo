@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { CategoryFilter } from '../../components/category-filter';
+import { CourtCover } from '../../components/court-cover';
 import { Card } from '../../components/solune';
 import { parseCursors, withParams } from '../../lib/cursors';
 import { listVenues, type VenueSummary } from '../../server/data';
@@ -34,7 +35,7 @@ export default async function SearchPage({
 
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
+      <h1 className="mb-4 mt-0 font-display text-5xl font-semibold">{t('title')}</h1>
       <div className="mb-6">
         <CategoryFilter categories={categories} {...(category && { selected: category })} />
       </div>
@@ -44,11 +45,20 @@ export default async function SearchPage({
         <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {venues.map((venue) => (
             <li key={venue.id}>
-              <Card>
-                <h2 className="m-0 text-lg">
-                  <Link href={`/venues/${venue.id}`}>{venue.name}</Link>
+              <Card cover={<CourtCover category={venue.category} />}>
+                <h2 className="m-0 text-lg font-medium">
+                  <Link href={`/venues/${venue.id}`} data-card-link className="text-text">
+                    {venue.name}
+                  </Link>
                 </h2>
-                <p className="mb-0 mt-1 text-muted">{venue.category}</p>
+                <p className="mb-0 mt-1 text-sm text-muted">
+                  {[
+                    typeof venue.attributes['city'] === 'string' && venue.attributes['city'],
+                    venue.category,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
               </Card>
             </li>
           ))}
@@ -59,7 +69,7 @@ export default async function SearchPage({
           <Link
             href={withParams('/', { category, cursors: [...cursors, nextCursor] })}
             scroll={false}
-            className="inline-block rounded-md border border-border px-4 py-2 font-bold text-text no-underline"
+            className="inline-block rounded-md border border-border-strong bg-surface px-4 py-2 font-medium text-text no-underline"
           >
             {t('loadMore')}
           </Link>

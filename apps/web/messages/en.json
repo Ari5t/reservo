@@ -34,9 +34,7 @@
     "loading": "Loading venues"
   },
   "venue": {
-    "services": "Services",
-    "courts": "Courts",
-    "serviceLine": "{name}, {minutes} min, from {price}",
+    "serviceChip": "{name} · {minutes} min · {price}",
     "nothingToBook": "This venue has nothing to book right now."
   },
   "picker": {
@@ -47,6 +45,16 @@
     "date": "Date",
     "slots": "Free slots",
     "noSlots": "No free slots on this day.",
+    "moreDates": "More dates",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "peak": "Peak",
+    "summary": "Your choice",
+    "time": "Time",
+    "total": "Total",
+    "chooseSlot": "Choose a slot to see the price.",
+    "holdNote": "The slot is held for 10 minutes while you pay.",
     "book": "Book",
     "slotTaken": "That slot was just taken. Choose another one.",
     "unavailable": "We could not hold the slot right now. Try again.",
@@ -92,10 +100,15 @@
     "cancel": "Cancel",
     "title": "Cancel this booking?",
     "question": "The slot is released and cannot be restored.",
+    "done": "Booking cancelled",
     "keep": "Keep booking",
     "confirm": "Cancel booking",
     "cannotCancel": "This booking can no longer be cancelled.",
     "unavailable": "We could not cancel right now. Try again."
+  },
+  "toast": {
+    "region": "Notifications",
+    "close": "Close"
   },
   "error": {
     "title": "Something went wrong",

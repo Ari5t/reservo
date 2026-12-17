@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { Card } from '../../../components/solune';
 import { BookingSummary } from '../../../components/booking-summary';
 import { Poller } from '../../../components/poller';
 import { getBooking } from '../../../server/data';
@@ -22,8 +23,10 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
 
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
-      <BookingSummary booking={booking} venue={venue} />
+      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
+      <Card>
+        <BookingSummary booking={booking} venue={venue} />
+      </Card>
       {waiting && (
         <div className="mt-6" role="status">
           <p className="mt-0">{t('waiting')}</p>

@@ -2,8 +2,13 @@ import { formatDate, formatMoney, formatPeriod, formatTime } from './format';
 
 describe('formatMoney', () => {
   it('formats minor units', () => {
-    expect(formatMoney(2400, 'EUR')).toBe('€24.00');
+    expect(formatMoney(2400, 'EUR')).toBe('€24');
     expect(formatMoney(5, 'USD')).toBe('$0.05');
+  });
+
+  it('drops the fraction for whole amounts only', () => {
+    expect(formatMoney(5200, 'EUR')).toBe('€52');
+    expect(formatMoney(5250, 'EUR')).toBe('€52.50');
   });
 });
 

@@ -1,4 +1,4 @@
-import { resolveChoice } from './picker';
+import { groupByPartOfDay, isPeak, partOfDay, resolveChoice } from './picker';
 
 const services = [
   { id: 's1', resourceIds: ['c1', 'c2'] },
@@ -32,5 +32,47 @@ describe('resolveChoice', () => {
   it('returns undefined when nothing is bookable', () => {
     expect(resolveChoice([], active, {})).toBeUndefined();
     expect(resolveChoice([{ id: 's', resourceIds: ['x'] }], active, {})).toBeUndefined();
+  });
+});
+
+describe('partOfDay', () => {
+  it('splits the day at 12:00 and 18:00 in the venue zone', () => {
+    const at = (h: string) => partOfDay(`2027-01-15T${h}:00Z`, 'Europe/Lisbon');
+    expect([at('11:59'), at('12:00'), at('17:59'), at('18:00'), at('00:00')]).toEqual([
+      'morning',
+      'afternoon',
+      'afternoon',
+      'evening',
+      'morning',
+    ]);
+  });
+
+  it('uses the venue wall clock, not UTC', () => {
+    expect(partOfDay('2027-01-15T10:00:00Z', 'Asia/Tokyo')).toBe('evening');
+  });
+});
+
+describe('groupByPartOfDay', () => {
+  it('keeps order and omits empty parts', () => {
+    const slots = [
+      { start: '2027-01-15T09:00:00Z' },
+      { start: '2027-01-15T18:00:00Z' },
+      { start: '2027-01-15T19:00:00Z' },
+    ];
+    const groups = groupByPartOfDay(slots, 'Europe/Lisbon');
+    expect(groups.map((g) => [g.part, g.slots.length])).toEqual([
+      ['morning', 1],
+      ['evening', 2],
+    ]);
+  });
+});
+
+describe('isPeak', () => {
+  it('is true only above the base price', () => {
+    expect([isPeak(4000, 4000), isPeak(5200, 4000), isPeak(3000, 4000)]).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 });

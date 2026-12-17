@@ -49,7 +49,7 @@ export default async function VenueBookingsPage({
       <p className="mb-2 mt-0">
         <Link href="/dashboard">{t('back')}</Link>
       </p>
-      <h1 className="mb-1 mt-0 text-2xl font-bold">{venue.name}</h1>
+      <h1 className="mb-1 mt-0 font-display text-4xl font-semibold">{venue.name}</h1>
       <p className="mb-6 mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
       <div className="mb-6">
         <DateControl path={path} date={date} label={t('from')} />
@@ -59,11 +59,11 @@ export default async function VenueBookingsPage({
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
-            <caption className="mb-2 text-left font-bold">
+            <caption className="mb-2 text-left font-medium">
               {t('caption', { venue: venue.name, date: dateText })}
             </caption>
             <thead>
-              <tr className="border-b border-border">
+              <tr className="border-b border-border text-sm text-muted">
                 {(['date', 'time', 'service', 'court', 'price', 'status'] as const).map((key) => (
                   <th key={key} scope="col" className="px-3 py-2">
                     {t(key)}
@@ -96,7 +96,7 @@ export default async function VenueBookingsPage({
           <Link
             href={withParams(path, { date, cursors: [...cursors, nextCursor] })}
             scroll={false}
-            className="inline-block rounded-md border border-border px-4 py-2 font-bold text-text no-underline"
+            className="inline-block rounded-md border border-border-strong bg-surface px-4 py-2 font-medium text-text no-underline"
           >
             {t('loadMore')}
           </Link>

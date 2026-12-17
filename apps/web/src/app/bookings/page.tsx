@@ -34,7 +34,7 @@ export default async function BookingsPage({
 
   return (
     <>
-      <h1 className="mb-4 mt-0 text-2xl font-bold">{t('title')}</h1>
+      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
       {bookings.length === 0 ? (
         <p>
           {t('empty')} <Link href="/">{t('findCourt')}</Link>
@@ -49,8 +49,8 @@ export default async function BookingsPage({
                 <Card>
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                      <h2 className="m-0 text-lg">
-                        <Link href={`/bookings/${booking.id}`}>
+                      <h2 className="m-0 text-lg font-medium">
+                        <Link href={`/bookings/${booking.id}`} data-card-link className="text-text">
                           {venue?.name ?? t('venueUnavailable')}
                         </Link>
                       </h2>
@@ -58,7 +58,9 @@ export default async function BookingsPage({
                       <p className="m-0 text-muted">
                         {formatPeriod(booking.startsAt, booking.endsAt, venue?.timeZone ?? 'UTC')}
                         {' · '}
-                        {formatMoney(booking.price, booking.currency)}
+                        <span className="font-display text-lg font-semibold">
+                          {formatMoney(booking.price, booking.currency)}
+                        </span>
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -79,7 +81,7 @@ export default async function BookingsPage({
           <Link
             href={withParams('/bookings', { cursors: [...cursors, nextCursor] })}
             scroll={false}
-            className="inline-block rounded-md border border-border px-4 py-2 font-bold text-text no-underline"
+            className="inline-block rounded-md border border-border-strong bg-surface px-4 py-2 font-medium text-text no-underline"
           >
             {t('loadMore')}
           </Link>
