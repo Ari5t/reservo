@@ -10,7 +10,8 @@
       "outputs": ["storybook-static/**"]
     },
     "test:visual": {
-      "dependsOn": ["^build", "build-storybook"]
+      "dependsOn": ["^build", "build-storybook"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH"]
     }
   }
 }
