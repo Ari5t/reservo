@@ -2,12 +2,12 @@
 
 ## 1. Publishable package
 
-- [ ] 1.1 Update `packages/ui/package.json` metadata (D3): remove `private`, add `description`, `license`, `repository` with `directory`, `homepage`, `bugs`, `keywords`, `publishConfig` with public access and provenance. Add `packages/ui/LICENSE` (MIT). Verify `pnpm --filter solune-ui build` passes and `apps/web` still builds against it.
-- [ ] 1.2 Add `test/pack.test.ts` in the `node` Vitest project (D3). Verify it passes and covers both `ui-release` "Package contents" scenarios: the file list (no `src/`) and no `workspace:`/`catalog:` ranges. Break it once locally (for example add `src` to `files`) to see it fail.
+- [x] 1.1 Update `packages/ui/package.json` metadata (D3): remove `private`, add `description`, `license`, `repository` with `directory`, `homepage`, `bugs`, `keywords`, `publishConfig` with public access and provenance. Add `packages/ui/LICENSE` (MIT). Verify `pnpm --filter solune-ui build` passes and `apps/web` still builds against it.
+- [x] 1.2 Add `test/pack.test.ts` in the `node` Vitest project (D3). Verify it passes and covers both `ui-release` "Package contents" scenarios: the file list (no `src/`) and no `workspace:`/`catalog:` ranges. Break it once locally (for example add `src` to `files`) to see it fail.
 
 ## 2. Changesets and release workflow
 
-- [ ] 2.1 Add `@changesets/cli` to the root, `.changeset/config.json` and `.changeset/README.md` (D1), and the root scripts `changeset`, `version-packages`, `release`. Add one `minor` changeset for `solune-ui`: "First public release". Verify:
+- [x] 2.1 Add `@changesets/cli` to the root, `.changeset/config.json` and `.changeset/README.md` (D1), and the root scripts `changeset`, `version-packages`, `release`. Add one `minor` changeset for `solune-ui`: "First public release". Verify:
   - `pnpm changeset status` lists `solune-ui` as the only package with a `minor` bump;
   - running `pnpm version-packages` on a scratch copy of the branch gives `solune-ui@0.1.0` with a `CHANGELOG.md`, no other workspace changes version, and `pnpm format:check` passes. Discard that scratch result; the change ships the changeset, not the bump.
 - [ ] 2.2 Add `.github/workflows/release.yml` (D2): push to `main`, non-cancelling concurrency, `contents`/`pull-requests`/`id-token` write, `changesets/action` with `version-packages` and `release`, no npm token. Verify:
