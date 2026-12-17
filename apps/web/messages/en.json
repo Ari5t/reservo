@@ -7,6 +7,7 @@
     "navigation": "Main",
     "brand": "Reservo",
     "myBookings": "My bookings",
+    "dashboard": "Dashboard",
     "signIn": "Sign in",
     "signUp": "Sign up",
     "signOut": "Sign out"
@@ -100,6 +101,33 @@
     "title": "Something went wrong",
     "body": "Venues and bookings cannot be loaded right now. Try again in a moment.",
     "retry": "Try again"
+  },
+  "forbidden": {
+    "title": "Venue owners only",
+    "body": "The dashboard is for venue owners. Your account is a client account."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "venues": "Your venues",
+    "noVenues": "You have no venues yet.",
+    "archived": "Archived",
+    "bookings": "Bookings"
+  },
+  "venueBookings": {
+    "title": "Bookings",
+    "back": "All venues",
+    "timeZone": "Dates and times are shown in {zone}.",
+    "from": "Bookings from this date",
+    "caption": "Bookings of {venue} from {date}",
+    "date": "Date",
+    "time": "Time",
+    "service": "Service",
+    "court": "Court",
+    "price": "Price",
+    "status": "Status",
+    "unknown": "Not available",
+    "empty": "No bookings from {date}.",
+    "loadMore": "Load more"
   },
   "notFound": {
     "title": "Page not found",

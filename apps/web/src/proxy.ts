@@ -5,7 +5,7 @@ import { forwardedIp } from './server/forwarded';
 import { ACCESS_COOKIE, REFRESH_COOKIE, refreshTokens, sessionCookies } from './server/session';
 
 const needsSession = (pathname: string) =>
-  pathname === '/bookings' || pathname.startsWith('/bookings/');
+  ['/bookings', '/dashboard'].some((base) => pathname === base || pathname.startsWith(`${base}/`));
 
 /**
  * Runs before every page and server action. A missing access token with a refresh token present is

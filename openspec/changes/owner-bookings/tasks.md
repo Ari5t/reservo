@@ -18,11 +18,11 @@
 
 ## 3. Web dashboard
 
-- [ ] 3.1 Add `currentRole()`, the `/dashboard` redirect in `proxy.ts`, the owner "Dashboard" header link, `authInterrupts` and `forbidden.tsx` (D4). Verify:
+- [x] 3.1 Add `currentRole()`, the `/dashboard` redirect in `proxy.ts`, the owner "Dashboard" header link, `authInterrupts` and `forbidden.tsx` (D4). Verify:
   - unit tests for the role decode;
   - end-to-end tests for "Client opens the dashboard" (`403`) and "Signed-out visitor".
-- [ ] 3.2 Build `/dashboard` with the owner's venues (D5). Verify an end-to-end test for "Two venues", with axe.
-- [ ] 3.3 Build `/dashboard/venues/[venueId]` with the date control, the bookings table, "Load more" and not-found (D5). Verify end-to-end tests for "Bookings in venue time", "No bookings", "Someone else's venue", "Load more" and "Axe on the bookings page".
+- [x] 3.2 Build `/dashboard` with the owner's venues (D5). Verify an end-to-end test for "Two venues", with axe.
+- [x] 3.3 Build `/dashboard/venues/[venueId]` with the date control, the bookings table, "Load more" and not-found (D5). Verify end-to-end tests for "Bookings in venue time", "No bookings", "Someone else's venue", "Load more" and "Axe on the bookings page".
 
 ## 4. Docs and checks
 
