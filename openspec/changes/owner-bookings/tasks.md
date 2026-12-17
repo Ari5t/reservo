@@ -11,7 +11,7 @@
 
 ## 2. Gateway and client
 
-- [ ] 2.1 Add the gateway route (D3) and regenerate `openapi.json` and the API client. Verify:
+- [x] 2.1 Add the gateway route (D3) and regenerate `openapi.json` and the API client. Verify:
   - the route table test covers the new route and its `owner` access;
   - an integration test shows a client token gets `403` without reaching Booking;
   - the OpenAPI and client sync tests pass.

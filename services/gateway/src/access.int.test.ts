@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { type Route, routes } from './routes.js';
 import { signToken } from './test-support/keys.js';
@@ -78,6 +79,28 @@ test('a client token on POST /venues → 403, Catalog untouched', async () => {
     .send({ name: 'X', category: 'padel', timeZone: 'Europe/Lisbon', currency: 'EUR' })
     .expect(403);
   expect(stub.received).toHaveLength(0);
+});
+
+test("a client token on an owner's venue bookings → 403, Booking untouched", async () => {
+  const token = await signToken(gateway.privateKey, { role: 'client' });
+  await request(gateway.url)
+    .get(`/owner/venues/${randomUUID()}/bookings`)
+    .set('authorization', `Bearer ${token}`)
+    .expect(403);
+  expect(stub.received).toHaveLength(0);
+});
+
+test('an owner token on it is forwarded to Booking with the query string', async () => {
+  const token = await signToken(gateway.privateKey, { role: 'owner' });
+  const venueId = randomUUID();
+  await request(gateway.url)
+    .get(`/owner/venues/${venueId}/bookings?limit=5`)
+    .set('authorization', `Bearer ${token}`)
+    .expect(200);
+  expect(stub.received.at(-1)).toMatchObject({
+    url: `/owner/venues/${venueId}/bookings?limit=5`,
+    headers: { authorization: `Bearer ${token}` },
+  });
 });
 
 test('public catalog reads are forwarded with the query string', async () => {
