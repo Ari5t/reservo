@@ -1,0 +1,82 @@
+name: Load test
+
+# The phase 1 gate: 500 concurrent attempts on one slot = exactly 1 booking.
+# On demand only: run it by hand, or label a pull request `load-test`.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  LOGS: ${{ runner.temp }}/logs
+
+jobs:
+  load-test:
+    name: 500 clients, one slot
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'load-test')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Configure .env with a fresh JWT key pair
+        run: |
+          cp .env.example .env
+          sed -i '/^AUTH_JWT_/d' .env
+          pnpm --filter @reservo/auth keys:generate | grep '^AUTH_JWT_' >> .env
+      - name: Start infrastructure
+        run: pnpm infra:up
+      - run: pnpm build
+      - name: Migrate
+        run: |
+          pnpm --filter @reservo/auth db:migrate
+          pnpm --filter @reservo/catalog db:migrate
+          pnpm --filter @reservo/booking db:migrate
+      - name: Start services and seed
+        run: |
+          mkdir -p "$LOGS"
+          wait_for() { timeout 60 bash -c "until (echo > /dev/tcp/127.0.0.1/$1) 2>/dev/null; do sleep 1; done"; }
+          start() { (cd "services/$1" && nohup node --env-file=../../.env dist/main.js > "$LOGS/$1.log" 2>&1 &); }
+          start auth
+          wait_for 3001
+          pnpm --filter @reservo/auth db:seed
+          start catalog
+          wait_for 3002
+          pnpm --filter @reservo/catalog db:seed
+          start booking
+          wait_for 3003
+          # Limits are raised for this process only: one k6 container is one IP.
+          RATE_LIMIT_IP_MAX=1000000 RATE_LIMIT_USER_MAX=1000000 start gateway
+          wait_for 3000
+      - name: Run the load test
+        run: |
+          mkdir -p infra/k6/results
+          chmod 777 infra/k6/results
+          pnpm load:test
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-summary
+          path: infra/k6/results/summary.json
+          if-no-files-found: ignore
+      - name: Show service logs on failure
+        if: failure()
+        run: |
+          for f in "$LOGS"/*.log; do echo "::group::$f"; tail -n 200 "$f"; echo "::endgroup::"; done
+      - name: Tear down
+        if: always()
+        run: pnpm infra:reset
