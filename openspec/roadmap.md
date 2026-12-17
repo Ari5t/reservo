@@ -18,7 +18,7 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 - [x] `owner-bookings`: read-only bookings list for venue owners (Booking endpoint, gateway route, dashboard page)
 - [x] `load-test`: k6, 500 concurrent attempts on one slot = exactly 1 booking; numbers in the README
 - [x] `solune-ui-release`: Changesets, npm publishing as `solune-ui` 0.x, visual regression in CI
-- [ ] `web-ui-redesign`: Solune court style (tokens, bundled fonts, four new components) and the web screens rebuilt on it
+- [x] `web-ui-redesign`: Solune court style (tokens, bundled fonts, four new components) and the web screens rebuilt on it
 
 ## Phase 2: MCP + RAG
 
