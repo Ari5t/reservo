@@ -1,0 +1,80 @@
+/* Light is the default. Dark follows the system unless data-theme on the root says otherwise. */
+:root {
+  color-scheme: light;
+  --sol-color-bg: #ffffff;
+  --sol-color-surface: #f4f5f7;
+  --sol-color-text: #14161a;
+  --sol-color-text-muted: #4b5563;
+  --sol-color-border: #7b8494;
+  --sol-color-accent: #1d4ed8;
+  --sol-color-accent-text: #ffffff;
+  --sol-color-danger: #b42318;
+  --sol-color-success: #166534;
+  --sol-color-warning: #8a4b08;
+  --sol-color-focus: #1d4ed8;
+
+  --sol-space-1: 0.25rem;
+  --sol-space-2: 0.5rem;
+  --sol-space-3: 0.75rem;
+  --sol-space-4: 1rem;
+  --sol-space-5: 1.5rem;
+  --sol-space-6: 2rem;
+  --sol-space-7: 3rem;
+  --sol-space-8: 4rem;
+
+  --sol-radius-sm: 0.25rem;
+  --sol-radius-md: 0.5rem;
+  --sol-radius-lg: 0.75rem;
+  --sol-radius-full: 9999px;
+
+  --sol-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sol-font-size-sm: 0.875rem;
+  --sol-font-size-md: 1rem;
+  --sol-font-size-lg: 1.25rem;
+  --sol-font-size-xl: 1.5rem;
+  --sol-font-weight-normal: 400;
+  --sol-font-weight-bold: 600;
+  --sol-line-height: 1.5;
+
+  --sol-shadow-sm: 0 1px 2px rgb(16 24 40 / 12%);
+  --sol-shadow-md: 0 8px 24px rgb(16 24 40 / 18%);
+
+  --sol-focus-ring-width: 2px;
+  --sol-focus-ring-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --sol-color-bg: #0f1115;
+    --sol-color-surface: #1a1d23;
+    --sol-color-text: #f3f4f6;
+    --sol-color-text-muted: #a8b0bc;
+    --sol-color-border: #6b7686;
+    --sol-color-accent: #6aa5fa;
+    --sol-color-accent-text: #0b1220;
+    --sol-color-danger: #f98b8b;
+    --sol-color-success: #5fdc8c;
+    --sol-color-warning: #f5bd3b;
+    --sol-color-focus: #a5c8fd;
+    --sol-shadow-sm: 0 1px 2px rgb(0 0 0 / 50%);
+    --sol-shadow-md: 0 8px 24px rgb(0 0 0 / 60%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --sol-color-bg: #0f1115;
+  --sol-color-surface: #1a1d23;
+  --sol-color-text: #f3f4f6;
+  --sol-color-text-muted: #a8b0bc;
+  --sol-color-border: #6b7686;
+  --sol-color-accent: #6aa5fa;
+  --sol-color-accent-text: #0b1220;
+  --sol-color-danger: #f98b8b;
+  --sol-color-success: #5fdc8c;
+  --sol-color-warning: #f5bd3b;
+  --sol-color-focus: #a5c8fd;
+  --sol-shadow-sm: 0 1px 2px rgb(0 0 0 / 50%);
+  --sol-shadow-md: 0 8px 24px rgb(0 0 0 / 60%);
+}

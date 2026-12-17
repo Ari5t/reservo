@@ -1,0 +1,6 @@
+body {
+  background: var(--sol-color-bg);
+  color: var(--sol-color-text);
+  font-family: var(--sol-font-family);
+  line-height: var(--sol-line-height);
+}

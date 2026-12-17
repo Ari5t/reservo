@@ -1,4 +1,5 @@
 {
   "extends": "@reservo/tsconfig/react-library.json",
-  "include": ["src"]
+  "compilerOptions": { "types": ["vite/client"] },
+  "include": ["src", ".storybook", "vite.config.ts", "vitest.config.ts"]
 }

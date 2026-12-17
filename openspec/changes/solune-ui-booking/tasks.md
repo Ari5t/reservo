@@ -2,14 +2,14 @@
 
 ## 1. Package setup
 
-- [ ] 1.1 In `packages/ui`, swap Jest for Vitest and add the build and Storybook dependencies (D3–D5). Add `react-aria-components` and `@internationalized/date` as dependencies. Remove the placeholder `name` export and its test. Verify `pnpm install --frozen-lockfile` passes after the lockfile update and `pnpm --filter solune-ui typecheck` passes.
-- [ ] 1.2 Set up the Vite library build: `tsconfig.build.json`, `css-modules.d.ts`, the `exports` map, `sideEffects` and `files` (D3). Add `packages/ui/turbo.json` so `test` depends on `build`. Verify `pnpm --filter solune-ui build` writes `dist/index.js`, `dist/index.d.ts` and `dist/styles.css`.
-- [ ] 1.3 Configure Storybook (D4) and Vitest with the `light`, `dark` and `node` projects (D5). Include the theme toolbar, the `data-theme` decorator, the `I18nProvider locale="en-US"` decorator and the a11y addon with `test: 'error'`. Verify with a temporary story with a contrast violation: `pnpm --filter solune-ui test` fails and names that story in both projects. Remove the temporary story afterwards.
-- [ ] 1.4 Add the Chromium install step to `.github/workflows/ci.yml` (D6) and gitignore `storybook-static/`. Verify the workflow file is valid (`actionlint` if available, otherwise a careful read) and `pnpm format:check` passes.
+- [x] 1.1 In `packages/ui`, swap Jest for Vitest and add the build and Storybook dependencies (D3–D5). Add `react-aria-components` and `@internationalized/date` as dependencies. Remove the placeholder `name` export and its test. Verify `pnpm install --frozen-lockfile` passes after the lockfile update and `pnpm --filter solune-ui typecheck` passes.
+- [x] 1.2 Set up the Vite library build: `tsconfig.build.json`, `css-modules.d.ts`, the `exports` map, `sideEffects` and `files` (D3). Add `packages/ui/turbo.json` so `test` depends on `build`. Verify `pnpm --filter solune-ui build` writes `dist/index.js`, `dist/index.d.ts` and `dist/styles.css`.
+- [x] 1.3 Configure Storybook (D4) and Vitest with the `light`, `dark` and `node` projects (D5). Include the theme toolbar, the `data-theme` decorator, the `I18nProvider locale="en-US"` decorator and the a11y addon with `test: 'error'`. Verify with a temporary story with a contrast violation: `pnpm --filter solune-ui test` fails and names that story in both projects. Remove the temporary story afterwards.
+- [x] 1.4 Add the Chromium install step to `.github/workflows/ci.yml` (D6) and gitignore `storybook-static/`. Verify the workflow file is valid (`actionlint` if available, otherwise a careful read) and `pnpm format:check` passes.
 
 ## 2. Tokens
 
-- [ ] 2.1 Write `tokens.css` with the light and dark values and both theme selectors (D2). Add a Tokens MDX page in Storybook that shows the colors, spacing, radii and type scale. Add a story that checks, in each project, that `--sol-color-bg` differs between the themes and that `data-theme="light"` overrides a dark system scheme. Verify `pnpm --filter solune-ui test` passes.
+- [x] 2.1 Write `tokens.css` with the light and dark values and both theme selectors (D2). Add a Tokens MDX page in Storybook that shows the colors, spacing, radii and type scale. Add a story that checks, in each project, that `--sol-color-bg` differs between the themes and that `data-theme="light"` overrides a dark system scheme. Verify `pnpm --filter solune-ui test` passes.
 
 ## 3. Components
 
