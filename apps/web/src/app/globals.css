@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+/* Solune tokens as Tailwind theme values; the kit's own CSS is imported in layout.tsx. */
+@theme inline {
+  --color-bg: var(--sol-color-bg);
+  --color-surface: var(--sol-color-surface);
+  --color-text: var(--sol-color-text);
+  --color-muted: var(--sol-color-text-muted);
+  --color-border: var(--sol-color-border);
+  --color-accent: var(--sol-color-accent);
+  --color-danger: var(--sol-color-danger);
+  --color-success: var(--sol-color-success);
+  --font-sans: var(--sol-font-family);
+}
+
+/* In the base layer so Tailwind utilities (`no-underline`, `text-text`) can still override them. */
+@layer base {
+  body {
+    background: var(--sol-color-bg);
+    color: var(--sol-color-text);
+    font-family: var(--sol-font-family);
+    line-height: var(--sol-line-height);
+  }
+
+  a {
+    color: var(--sol-color-accent);
+    text-decoration: underline;
+  }
+
+  a:focus-visible {
+    outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+    outline-offset: var(--sol-focus-ring-offset);
+  }
+}

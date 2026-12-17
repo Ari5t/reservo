@@ -4,17 +4,42 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev --port ${WEB_PORT:-3100}",
+    "build": "next build",
+    "start": "next start --port ${WEB_PORT:-3100}",
     "lint": "eslint .",
-    "typecheck": "tsc",
-    "test": "jest"
+    "typecheck": "next typegen && tsc && tsc -p e2e",
+    "test": "jest",
+    "test:integration": "next build && playwright test"
+  },
+  "dependencies": {
+    "@internationalized/date": "catalog:",
+    "@reservo/api-client": "workspace:*",
+    "@reservo/contracts": "workspace:*",
+    "@stripe/react-stripe-js": "catalog:",
+    "@stripe/stripe-js": "catalog:",
+    "next": "catalog:",
+    "next-intl": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "solune-ui": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/jest-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
     "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
     "eslint": "catalog:",
+    "globals": "catalog:",
     "jest": "catalog:",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }
 }

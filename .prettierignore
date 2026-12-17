@@ -11,3 +11,6 @@ openspec/changes/archive/
 packages/api-client/openapi.json
 packages/api-client/src/schema.gen.ts
 storybook-static/
+next-env.d.ts
+playwright-report/
+test-results/

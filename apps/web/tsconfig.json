@@ -1,4 +1,10 @@
 {
   "extends": "@reservo/tsconfig/nextjs.json",
-  "include": ["src"]
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["jest", "node"],
+    "plugins": [{ "name": "next" }],
+    "incremental": true
+  },
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "src", "next.config.ts"]
 }
