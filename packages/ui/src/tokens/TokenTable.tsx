@@ -2,14 +2,26 @@
 const colors = [
   'bg',
   'surface',
+  'surface-sunken',
   'text',
   'text-muted',
   'border',
+  'border-strong',
   'accent',
+  'accent-hover',
   'accent-text',
+  'highlight',
+  'highlight-text',
+  'clay',
+  'peak-bg',
+  'peak-border',
+  'peak-text',
   'danger',
+  'danger-bg',
   'success',
+  'success-bg',
   'warning',
+  'warning-bg',
   'focus',
 ];
 const spaces = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -75,6 +87,9 @@ export function TokenTable() {
             The quick brown fox <code>--sol-font-size-{name}</code>
           </div>
         ))}
+        <div style={{ fontFamily: 'var(--sol-font-family-display)', fontSize: 28 }}>
+          18:30 · €52 <code>--sol-font-family-display</code>
+        </div>
       </section>
     </div>
   );

@@ -49,6 +49,8 @@
     "react-aria-components": "catalog:"
   },
   "devDependencies": {
+    "@fontsource/barlow": "catalog:",
+    "@fontsource/barlow-condensed": "catalog:",
     "@playwright/test": "catalog:",
     "@reservo/eslint-config": "workspace:*",
     "@reservo/tsconfig": "workspace:*",
