@@ -120,21 +120,31 @@ test('the whole choice can be made and booked by keyboard', async ({ page }) => 
   await signIn(page);
   await page.goto(venueUrl);
 
-  // Court: open the list, move down, choose.
+  // Court: arrow to the second chip and pick it.
   await tabUntil(page, () => /^Court 1/.test(document.activeElement?.textContent ?? ''));
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Space');
   await expect(page).toHaveURL(new RegExp(`court=${ids.court2}`));
   await expect(page.getByRole('region', { name: 'Choose a slot' })).toHaveAttribute(
     'aria-busy',
     'false',
   );
 
-  // Date: focus enters the day grid on the selected day; one day on, choose it.
-  await tabUntil(page, () => document.activeElement?.closest('[role="grid"]') !== null);
+  // Date: focus enters the date strip on the selected day; one day on, choose it.
+  await tabUntil(
+    page,
+    () =>
+      document.activeElement?.closest('[role="radiogroup"]')?.getAttribute('aria-labelledby') !==
+        null &&
+      /Date/.test(
+        document.getElementById(
+          document.activeElement?.closest('[role="radiogroup"]')?.getAttribute('aria-labelledby') ??
+            '',
+        )?.textContent ?? '',
+      ),
+  );
   await page.keyboard.press('ArrowRight');
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
   await expect(page).toHaveURL(/date=/);
   const date = new URL(page.url()).searchParams.get('date');
   await expect(page.getByRole('region', { name: 'Choose a slot' })).toHaveAttribute(
