@@ -88,6 +88,16 @@ test.describe('sign in', () => {
     await expect(page).toHaveURL('/bookings');
   });
 
+  test('a rejected access cookie shows the form instead of a redirect loop', async ({
+    page,
+    context,
+  }) => {
+    await context.addCookies([{ name: 'rs_at', value: 'revoked', url: 'http://localhost:3191' }]);
+    await page.goto('/login?next=/bookings');
+    await expect(page).toHaveURL('/login?next=/bookings');
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  });
+
   test('an owner lands on the dashboard without next', async ({ page }) => {
     await signIn(page, undefined, 'owner@reservo.local');
     await expect(page).toHaveURL('/dashboard');

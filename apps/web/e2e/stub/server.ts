@@ -218,6 +218,15 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     return send(res, 200, issueTokens());
   }
   if (method === 'POST' && path === '/auth/logout') return send(res, 204);
+  if (method === 'GET' && path === '/auth/me') {
+    if (!authorized(req)) return problem(res, 401, 'Unauthorized');
+    return send(res, 200, {
+      id: randomUUID(),
+      email: 'client@reservo.local',
+      role: 'client',
+      createdAt: new Date().toISOString(),
+    });
+  }
 
   // ---- catalog ----
   if (method === 'GET' && path === '/venues') {
