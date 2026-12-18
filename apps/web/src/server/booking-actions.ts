@@ -1,15 +1,15 @@
 'use server';
 
-import { bookingCreateDto } from '@reservo/contracts';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { loginHref, safeNext } from '../lib/next-path';
 import { callGateway } from './gateway';
+import { holdSlot } from './hold';
 import { ACCESS_COOKIE } from './session';
 
 export interface HoldState {
-  error?: 'slot-taken' | 'invalid' | 'unavailable';
+  error?: 'slot-taken' | 'forbidden' | 'invalid' | 'unavailable';
 }
 
 const text = (data: FormData, name: string) => {
@@ -22,17 +22,14 @@ export async function holdSlotAction(_previous: HoldState, data: FormData): Prom
   const next = safeNext(text(data, 'next'));
   if (!(await cookies()).has(ACCESS_COOKIE)) redirect(loginHref(next));
 
-  const body = bookingCreateDto.safeParse({
-    venueId: text(data, 'venueId'),
-    serviceId: text(data, 'serviceId'),
-    resourceId: text(data, 'resourceId'),
-    startsAt: text(data, 'startsAt'),
-  });
-  const key = text(data, 'idempotencyKey');
-  if (!body.success || key.length < 1 || key.length > 255) return { error: 'invalid' };
-
-  const outcome = await callGateway((api) =>
-    api.POST('/bookings', { body: body.data, params: { header: { 'Idempotency-Key': key } } }),
+  const outcome = await holdSlot(
+    {
+      venueId: text(data, 'venueId'),
+      serviceId: text(data, 'serviceId'),
+      resourceId: text(data, 'resourceId'),
+      startsAt: text(data, 'startsAt'),
+    },
+    text(data, 'idempotencyKey'),
   );
   switch (outcome.kind) {
     case 'ok':
@@ -41,6 +38,8 @@ export async function holdSlotAction(_previous: HoldState, data: FormData): Prom
       return { error: 'slot-taken' };
     case 'unauthorized':
       return redirect(loginHref(next));
+    case 'forbidden':
+      return { error: 'forbidden' };
     case 'unavailable':
       return { error: 'unavailable' };
     default:

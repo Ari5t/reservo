@@ -190,7 +190,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     const { email, password } = body as { email: string; password: string };
     // The real gateway answers 401 here although its OpenAPI document does not list it.
     if (accounts.get(email) !== password) return problem(res, 401, 'Invalid credentials');
-    return send(res, 200, issueTokens(email.startsWith('owner@') ? 'owner' : undefined));
+    return send(res, 200, issueTokens(email.startsWith('owner@') ? 'owner' : 'client'));
   }
   if (method === 'POST' && path === '/auth/register') {
     const { email, password } = body as { email: string; password: string };
@@ -218,6 +218,15 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     return send(res, 200, issueTokens());
   }
   if (method === 'POST' && path === '/auth/logout') return send(res, 204);
+  if (method === 'GET' && path === '/auth/me') {
+    if (!authorized(req)) return problem(res, 401, 'Unauthorized');
+    return send(res, 200, {
+      id: randomUUID(),
+      email: 'client@reservo.local',
+      role: 'client',
+      createdAt: new Date().toISOString(),
+    });
+  }
 
   // ---- catalog ----
   if (method === 'GET' && path === '/venues') {
@@ -253,12 +262,13 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
   if (path.startsWith('/bookings') || path.startsWith('/payments') || path.startsWith('/owner/')) {
     if (!authorized(req)) return problem(res, 401, 'Unauthorized');
   }
-  // Like the gateway, owner routes answer clients 403.
-  if (path.startsWith('/owner/') || path === '/owner') {
-    const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
-    const role = JSON.parse(Buffer.from(token.split('.')[1] ?? 'e30', 'base64url').toString()).role;
-    if (role !== 'owner') return problem(res, 403, 'Forbidden');
+  // Like the gateway, owner routes answer clients 403, and booking routes answer owners 403.
+  const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
+  const role = JSON.parse(Buffer.from(token.split('.')[1] ?? 'e30', 'base64url').toString()).role;
+  if ((path.startsWith('/owner/') || path === '/owner') && role !== 'owner') {
+    return problem(res, 403, 'Forbidden');
   }
+  if (path.startsWith('/bookings') && role === 'owner') return problem(res, 403, 'Forbidden');
   if (method === 'GET' && path === '/owner/venues') {
     return send(res, 200, { items: state.venues });
   }

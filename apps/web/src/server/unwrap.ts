@@ -1,10 +1,10 @@
-import { notFound, redirect } from 'next/navigation';
+import { forbidden, notFound, redirect } from 'next/navigation';
 import { loginHref } from '../lib/next-path';
 import type { Outcome } from './problem';
 
 /**
  * The data of a page-level gateway call. Not found and rejected input show the not-found page; a
- * lost session goes to sign-in; an unreachable gateway reaches the route's error boundary.
+ * lost session goes to sign-in; a wrong role shows the forbidden page; an unreachable gateway reaches the route's error boundary.
  */
 export function unwrap<T>(outcome: Outcome<T>, next: string): T {
   switch (outcome.kind) {
@@ -12,6 +12,8 @@ export function unwrap<T>(outcome: Outcome<T>, next: string): T {
       return outcome.data;
     case 'unauthorized':
       return redirect(loginHref(next));
+    case 'forbidden':
+      return forbidden();
     case 'unavailable':
       throw new Error('The gateway is unavailable');
     default:

@@ -10,7 +10,13 @@ import { getAvailability, getVenue } from '../../../server/data';
 import { unwrap } from '../../../server/unwrap';
 
 type Params = { venueId: string };
-type Query = { service?: string; court?: string; date?: string; slot?: string };
+type Query = {
+  service?: string;
+  court?: string;
+  date?: string;
+  slot?: string;
+  notice?: string;
+};
 
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const outcome = await getVenue((await params).venueId);
@@ -90,6 +96,9 @@ export default async function VenuePage({
           },
         })}
         idempotencyKey={crypto.randomUUID()}
+        {...((query.notice === 'slot-taken' || query.notice === 'owner-cannot-book') && {
+          notice: query.notice,
+        })}
         timeZone={venue.timeZone}
         returnTo={withParams(path, {
           service: choice.serviceId,

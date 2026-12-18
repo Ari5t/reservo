@@ -45,3 +45,38 @@
   color: var(--sol-color-danger);
   font: 400 0.75rem/1rem var(--sol-font-family);
 }
+
+.control {
+  position: relative;
+  display: flex;
+}
+
+.control .input {
+  flex: 1;
+  padding-right: 3.5rem;
+}
+
+.reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--sol-space-1);
+  transform: translateY(-50%);
+  height: 2rem;
+  padding: 0 var(--sol-space-2);
+  border: 0;
+  border-radius: var(--sol-radius-sm);
+  background: transparent;
+  color: var(--sol-color-text-muted);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+  cursor: pointer;
+}
+
+.reveal[data-hovered] {
+  background: var(--sol-color-surface-sunken);
+  color: var(--sol-color-text);
+}
+
+.reveal[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}

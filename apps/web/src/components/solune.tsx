@@ -12,6 +12,7 @@ export {
   Dialog,
   Select,
   Skeleton,
+  Tabs,
   TextField,
   TimeSlotGrid,
   ToastRegion,

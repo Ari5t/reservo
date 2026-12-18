@@ -2,9 +2,10 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { safeNext } from '../lib/next-path';
+import { homeFor, parseBookingNext, safeNext } from '../lib/next-path';
 import { callGateway } from './gateway';
-import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookies } from './session';
+import { holdSlot } from './hold';
+import { ACCESS_COOKIE, REFRESH_COOKIE, roleFromToken, sessionCookies } from './session';
 
 export interface AuthFormState {
   error?: 'credentials' | 'email-taken' | 'unavailable' | 'signed-up-sign-in-failed';
@@ -29,6 +30,31 @@ async function signIn(email: string, password: string) {
   return outcome;
 }
 
+/**
+ * Where a person lands after signing in. A booking choice in `next` is held at once; otherwise
+ * `next`, or the role's home when there is none.
+ */
+async function landAfterSignIn(next: string, key: string, accessToken: string): Promise<never> {
+  const choice = parseBookingNext(next);
+  if (choice) {
+    const hold = await holdSlot(
+      {
+        venueId: choice.venueId,
+        serviceId: choice.service,
+        resourceId: choice.court,
+        startsAt: choice.slot,
+      },
+      key,
+    );
+    if (hold.kind === 'ok') redirect(`/bookings/${hold.data.id}/pay`);
+    // The venue page shows why, with the same choice.
+    if (hold.kind === 'conflict') redirect(`${next}&notice=slot-taken`);
+    if (hold.kind === 'forbidden') redirect(`${next}&notice=owner-cannot-book`);
+    redirect(next);
+  }
+  redirect(next === '/' ? homeFor(roleFromToken(accessToken)) : next);
+}
+
 export async function loginAction(
   _previous: AuthFormState,
   data: FormData,
@@ -39,7 +65,8 @@ export async function loginAction(
   if (!email || !password) return { error: 'credentials', email };
 
   const outcome = await signIn(email, password);
-  if (outcome.kind === 'ok') redirect(next);
+  if (outcome.kind === 'ok')
+    return landAfterSignIn(next, text(data, 'idempotencyKey'), outcome.data.accessToken);
   // One message for every refusal, so it never says which field was wrong.
   if (outcome.kind === 'unavailable') return { error: 'unavailable', email };
   return { error: 'credentials', email };
@@ -51,6 +78,7 @@ export async function registerAction(
 ): Promise<AuthFormState> {
   const email = text(data, 'email').trim();
   const password = text(data, 'password');
+  const next = safeNext(text(data, 'next'));
 
   const created = await callGateway((api) =>
     api.POST('/auth/register', { body: { email, password } }),
@@ -67,7 +95,8 @@ export async function registerAction(
   }
 
   const outcome = await signIn(email, password);
-  if (outcome.kind === 'ok') redirect('/');
+  if (outcome.kind === 'ok')
+    return landAfterSignIn(next, text(data, 'idempotencyKey'), outcome.data.accessToken);
   return { error: 'signed-up-sign-in-failed', email };
 }
 

@@ -22,18 +22,18 @@ export async function SiteHeader() {
         <ul className="m-0 flex list-none items-center gap-4 p-0">
           {signedIn ? (
             <>
+              {/* Owners have no bookings of their own; their page is the dashboard. */}
               <li>
-                <Link href="/bookings" className="text-muted hover:text-text">
-                  {t('myBookings')}
-                </Link>
-              </li>
-              {isOwner && (
-                <li>
+                {isOwner ? (
                   <Link href="/dashboard" className="text-muted hover:text-text">
                     {t('dashboard')}
                   </Link>
-                </li>
-              )}
+                ) : (
+                  <Link href="/bookings" className="text-muted hover:text-text">
+                    {t('myBookings')}
+                  </Link>
+                )}
+              </li>
               <li>
                 <form action={signOutAction}>
                   <Button type="submit" variant="secondary">

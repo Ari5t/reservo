@@ -14,16 +14,17 @@ const components = [
   'Card',
   'Badge',
   'Dialog',
+  'Tabs',
   'Toast',
   'Skeleton',
 ];
 // `Toast` is exported as the region component and the queue that feeds it.
 const names = [...components.filter((n) => n !== 'Toast'), 'ToastRegion', 'toastQueue'];
 
-test('built entry exports the thirteen components', async () => {
+test('built entry exports the fourteen components', async () => {
   const entry = await import('solune-ui');
   expect(Object.keys(entry).sort()).toEqual([...names].sort());
-  expect(components).toHaveLength(13);
+  expect(components).toHaveLength(14);
   expect(JSON.stringify(Object.keys(entry))).not.toContain('UNSTABLE_');
 });
 

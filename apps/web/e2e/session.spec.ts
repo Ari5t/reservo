@@ -15,44 +15,100 @@ const cookieNamed = async (context: import('@playwright/test').BrowserContext, n
 
 test.describe('sign up', () => {
   test('new account is signed in and lands on /', async ({ page, context }) => {
-    await page.goto('/register');
+    await page.goto('/login?mode=register');
     await expectNoA11yViolations(page);
     await page.getByLabel('Email').fill(`new-${Date.now()}@reservo.local`);
-    await page.getByLabel('Password').fill('a-long-enough-password');
-    await page.getByRole('button', { name: 'Sign up' }).click();
+    await page.getByLabel('Password', { exact: true }).fill('a-long-enough-password');
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page).toHaveURL('/');
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(await cookieNamed(context, 'rs_at')).toBeDefined();
   });
 
-  test('email already used stays on /register', async ({ page }) => {
+  test('email already used stays on the Create account tab', async ({ page }) => {
     await setStub({ registerStatus: 409 });
-    await page.goto('/register');
+    await page.goto('/login?mode=register');
     await page.getByLabel('Email').fill('client@reservo.local');
-    await page.getByLabel('Password').fill('a-long-enough-password');
-    await page.getByRole('button', { name: 'Sign up' }).click();
-    await expect(page).toHaveURL('/register');
+    await page.getByLabel('Password', { exact: true }).fill('a-long-enough-password');
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
+    await expect(page).toHaveURL('/login?mode=register');
+    await expect(page.getByRole('tab', { name: 'Create account' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     await expect(page.getByText('This email is already registered')).toBeVisible();
     await expectNoA11yViolations(page);
   });
 
   test('field errors show next to the field', async ({ page }) => {
-    await page.goto('/register');
+    await page.goto('/login?mode=register');
     await page.getByLabel('Email').fill('short@reservo.local');
-    await page.getByLabel('Password').fill('short');
-    await page.getByRole('button', { name: 'Sign up' }).click();
+    await page.getByLabel('Password', { exact: true }).fill('short');
+    await page.getByRole('button', { name: 'Create account', exact: true }).click();
     await expect(page.getByText('Password must be at least 10 characters')).toBeVisible();
     await expect(page.getByLabel('Email')).toHaveValue('short@reservo.local');
+  });
+
+  test('the old address redirects to the tab and keeps next', async ({ page }) => {
+    await page.goto('/register?next=/bookings');
+    await expect(page).toHaveURL('/login?mode=register&next=%2Fbookings');
+    await expect(page.getByRole('tab', { name: 'Create account' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+  });
+});
+
+test.describe('tabs', () => {
+  test('the typed email is kept across tabs', async ({ page }) => {
+    await page.goto('/login');
+    await page.getByLabel('Email').fill('ana@example.com');
+    await page.getByRole('tab', { name: 'Create account' }).click();
+    await expect(page).toHaveURL('/login?mode=register');
+    await expect(page.getByLabel('Email')).toHaveValue('ana@example.com');
+    await page.getByRole('tab', { name: 'Sign in' }).click();
+    await expect(page.getByLabel('Email')).toHaveValue('ana@example.com');
+  });
+
+  test('a password can be revealed', async ({ page }) => {
+    await page.goto('/login');
+    const password = page.getByLabel('Password', { exact: true });
+    await password.fill('secret-value-1');
+    await expect(password).toHaveAttribute('type', 'password');
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(page.getByRole('button', { name: 'Hide password' })).toBeVisible();
   });
 });
 
 test.describe('sign in', () => {
+  test('a signed-in visitor opening the sign-in page goes to next', async ({ page }) => {
+    await signIn(page);
+    await page.goto('/login?next=/bookings');
+    await expect(page).toHaveURL('/bookings');
+  });
+
+  test('a rejected access cookie shows the form instead of a redirect loop', async ({
+    page,
+    context,
+  }) => {
+    await context.addCookies([{ name: 'rs_at', value: 'revoked', url: 'http://localhost:3191' }]);
+    await page.goto('/login?next=/bookings');
+    await expect(page).toHaveURL('/login?next=/bookings');
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  });
+
+  test('an owner lands on the dashboard without next', async ({ page }) => {
+    await signIn(page, undefined, 'owner@reservo.local');
+    await expect(page).toHaveURL('/dashboard');
+  });
+
   test('goes back to the page that needed sign-in', async ({ page }) => {
     await page.goto('/bookings');
     await expect(page).toHaveURL('/login?next=%2Fbookings');
     await expectNoA11yViolations(page);
     await page.getByLabel('Email').fill('client@reservo.local');
-    await page.getByLabel('Password').fill('correct-password-1');
+    await page.getByLabel('Password', { exact: true }).fill('correct-password-1');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL('/bookings');
   });
@@ -60,6 +116,7 @@ test.describe('sign in', () => {
   test('a foreign next is ignored', async ({ page }) => {
     await signIn(page, 'https://evil.example');
     await expect(page).toHaveURL('/');
+    await page.context().clearCookies();
     await signIn(page, '//evil.example');
     await expect(page).toHaveURL('/');
   });
@@ -67,7 +124,7 @@ test.describe('sign in', () => {
   test('wrong password shows one generic message', async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Email').fill('client@reservo.local');
-    await page.getByLabel('Password').fill('wrong-password');
+    await page.getByLabel('Password', { exact: true }).fill('wrong-password');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByText('Email or password is incorrect')).toBeVisible();
     await expect(page).toHaveURL('/login');
