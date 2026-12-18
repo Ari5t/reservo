@@ -43,8 +43,9 @@ test.describe('access', () => {
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   });
 
-  test('the header shows the Dashboard link to owners', async ({ page }) => {
+  test('the header shows owners Dashboard and not My bookings', async ({ page }) => {
     await signIn(page, undefined, OWNER);
+    await expect(page.getByRole('link', { name: 'My bookings' })).toHaveCount(0);
     await page.getByRole('link', { name: 'Dashboard' }).click();
     await expect(page).toHaveURL('/dashboard');
   });
