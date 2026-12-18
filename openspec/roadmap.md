@@ -21,7 +21,22 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 - [x] `web-ui-redesign`: Solune court style (tokens, bundled fonts, four new components) and the web screens rebuilt on it
 - [x] `web-auth-ux`: one sign-in page with tabs and booking context, hold right after sign-in, wrong-role pages instead of a sign-in loop
 
-## Phase 2: MCP + RAG
+## Phase 2: platform admin, business app, embeddable widgets
+
+Decisions: ADR 0015 (separate apps), ADR 0016 (widgets), ADR 0017 (staff roles).
+
+- [ ] `admin-roles`: roles `superadmin`, `admin`, `moderator`; seeded superadmin; staff creation and deactivation with a temporary password changed on first sign-in; `accountType` (`client` or `owner`) on register; user blocking with `user.blocked` and `user.unblocked`
+- [ ] `venue-moderation`: venue status `pending`, `active`, `rejected`, `suspended` with reasons and events; search shows only `active`; existing venues migrate to `active`; blocked owner suspends their venues
+- [ ] `web-session-package`: move the gateway client, token refresh proxy, cookies and `safeNext` into `packages/web-session`, no change in `apps/web` behavior
+- [ ] `admin-app`: `apps/admin` for staff: sign-in, moderation queue, venues, users, staff management
+- [ ] `business-app`: `apps/business` for owners: move `/dashboard` out of `apps/web`, manage venues, courts, services, pricing, hours and exceptions, resubmit after rejection
+- [ ] `owner-cancel`: owner and admin cancel a booking with a reason; full refund; email to the client; admin bulk cancel of a venue's future bookings
+- [ ] `platform-stats`: `GET /admin/stats` in Auth, Catalog, Booking and Payments, aggregated by the gateway; dashboards in the admin and business apps (owner sees only their venues)
+- [ ] `embed-widgets`: `/embed` in `apps/web`, `embed.js` loader, `booking`, `availability` and `button` blocks, booking in a popup on Reservo, domain allowlist with `frame-ancestors`, theme settings and snippet builder in the business app
+
+Gate: a Playwright run of the whole path. An owner signs up and creates a venue, a moderator approves it, the owner embeds the widget on a page from another origin, a client books and pays through the popup, and the booking shows in the admin and owner stats.
+
+## Phase 3: MCP + RAG
 
 - [ ] `rag-search`: AI service indexes venue policies, hybrid retrieval behind the gateway, hit rate@5 evals
 - [ ] `mcp-server`: booking tools and `search_docs`, stdio + HTTP, published to npm
@@ -31,6 +46,9 @@ On "next": propose the first unchecked item with `/openspec-propose`, using its 
 Not scheduled. Add an item above only when the user asks.
 
 - Support agent and chat widget, handoff, operator queue
+- Two-factor sign-in (TOTP) for staff
+- Staff accounts for a business, walk-in bookings by the owner, CSV export
+- Analytics service with an event-driven read model
 - Natural-language search
 - Reviews service and review analytics
 - Ukrainian locale

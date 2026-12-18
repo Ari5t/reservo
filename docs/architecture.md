@@ -1,14 +1,15 @@
 # Reservo: Pet Project Architecture
 
-Dec 3, 2026 · Yaroslav Burianov · updated with closed decisions · scope reduced Dec 11, 2026
+Dec 3, 2026 · Yaroslav Burianov · updated with closed decisions · scope reduced Dec 11, 2026 · phase 2 replanned Dec 18, 2026
 
 ## Current scope
 
-Reduced on 11 Dec 2026 ([ADR 0007](adr/0007-reduce-scope.md)). This section wins where the rest of the document describes more.
+Reduced on 11 Dec 2026 ([ADR 0007](adr/0007-reduce-scope.md)); phase 2 replanned on 18 Dec 2026 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md), [ADR 0016](adr/0016-embeddable-widgets.md), [ADR 0017](adr/0017-staff-roles.md)). This section wins where the rest of the document describes more.
 
-- **Phase 1, booking core:** Auth, gateway, Catalog (done); Booking with the saga, Payments, minimal Notifications (logged email), Solune UI with only the components the booking screens need, `apps/web` with the booking flow and a read-only owner bookings list, English only. Gate: k6, 500 concurrent attempts on one slot = exactly 1 booking.
-- **Phase 2, MCP + RAG:** the MCP server exposes the booking tools and `search_docs`; retrieval runs in the AI service. No in-house agent and no chat model in the runtime.
-- **Later, no dates:** the support agent and chat widget, handoff and the support operator role, natural-language search, Reviews and review analytics, the Ukrainian locale, restaurants and barbershops.
+- **Phase 1, booking core (done):** Auth, gateway, Catalog; Booking with the saga, Payments, minimal Notifications (logged email), Solune UI with only the components the booking screens need, `apps/web` with the booking flow and a read-only owner bookings list, English only. Gate: k6, 500 concurrent attempts on one slot = exactly 1 booking.
+- **Phase 2, platform admin, business app, widgets:** staff roles (`superadmin`, `admin`, `moderator`) and venue moderation; owner self-sign-up; `apps/admin` for staff and `apps/business` for owners, split out of `apps/web`; owner and admin cancellation with full refund; platform and owner statistics aggregated by the gateway; embeddable widgets (anonymous iframe from `/embed`, booking in a popup on Reservo). Gate: a Playwright run from owner sign-up through moderation and an embedded booking to the stats.
+- **Phase 3, MCP + RAG:** the MCP server exposes the booking tools and `search_docs`; retrieval runs in the AI service. No in-house agent and no chat model in the runtime.
+- **Later, no dates:** two-factor sign-in for staff, staff accounts for a business, walk-in bookings, an analytics service with its own read model, the support agent and chat widget, handoff and the support operator role, natural-language search, Reviews and review analytics, the Ukrainian locale, restaurants and barbershops.
 
 Sections below marked _(later)_ describe deferred work and stay as the target design.
 
@@ -31,12 +32,13 @@ The domain model is generic from day one, but niches ship one at a time: **sport
 
 **Resource selection is a separate step.** Creating a booking always takes a concrete `resourceId`. For courts the client picks the court. When restaurants arrive, an allocator picks the smallest free table that fits the party from a resource pool and passes its `resourceId` into the same booking path; party size defines the duration. Table combining is out of scope.
 
-Three roles: a client books a slot, a venue owner manages services and schedules, and a support operator takes over conversations the AI agent hands off to a human.
+Roles: a client books a slot, a venue owner manages venues, services and schedules, platform staff (superadmin, admin, moderator) moderate venues and users, and a support operator takes over conversations the AI agent hands off to a human.
 
 | Role                       | Key scenarios                                                                                                                          |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | Client                     | Find a venue and a free slot (including a plain-language query), book, pay, reschedule or cancel, leave a review, message support chat |
 | Venue owner                | Create a venue, resources and services, set schedule and peak pricing, see bookings and AI review analytics                            |
+| Platform staff             | Approve, reject or suspend venues, block users, create staff, see platform statistics ([ADR 0017](adr/0017-staff-roles.md))            |
 | Support operator _(later)_ | Receive a conversation from the agent together with a summary, reply to the client, change a booking manually                          |
 
 The core domain rule: one resource can never have two bookings that overlap in time. An unpaid slot is held for 10 minutes and then released.
@@ -194,7 +196,7 @@ The budget for a public demo is decided before the first deployment.
 
 ## Frontend
 
-One Next.js app (App Router), `apps/web`, built on the Solune UI kit (see the next section). Tailwind CSS handles page layout, and its theme reads Solune's design tokens. Domain components (`BookingCard`, `VenueCard`, `ReviewSummary`) live in the app and are composed from Solune primitives.
+Three Next.js apps (App Router) since phase 2 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md)): `apps/web` for clients and the embeddable widgets, `apps/business` for owners, `apps/admin` for platform staff. Each has its own sign-in and cookies; shared session code lives in `packages/web-session`. The text below describes `apps/web`; the `(dashboard)` group it mentions moved to `apps/business`. All are built on the Solune UI kit (see the next section). Tailwind CSS handles page layout, and its theme reads Solune's design tokens. Domain components (`BookingCard`, `VenueCard`, `ReviewSummary`) live in the app and are composed from Solune primitives.
 
 - **`(public)` route group** — client side: search, venue page (SSR for SEO), slot picker, payment, "My bookings", agent chat widget.
 - **`(dashboard)` route group** — for owners and operators: schedule, bookings, the queue of conversations after handoff, AI review analytics. Access is checked by role in middleware. One auth, one build, one deploy.
@@ -249,7 +251,9 @@ One repository on pnpm workspaces + Turborepo: shared types and event contracts 
 ```text
 reservo/
 ├─ apps/
-│  └─ web/                 Next.js: (public) + (dashboard) route groups
+│  ├─ web/                 Next.js: clients + /embed widgets
+│  ├─ business/            Next.js: owners
+│  └─ admin/               Next.js: platform staff
 ├─ services/
 │  ├─ gateway/             NestJS, BFF + OpenAPI
 │  ├─ auth/
@@ -306,11 +310,12 @@ CI fails when quality drops below a threshold; thresholds are fixed after the fi
 
 Two phases, each ending with a working demo, so the project can be shown after the first one. Deferred work is listed as Later.
 
-| Phase           | Scope                                                                                                  | Gate to the next phase                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| 1. Booking core | Auth, Catalog, Booking, Payments, minimal Notifications; UI kit for the booking screens, Storybook, CI | k6: 500 concurrent requests on one slot = exactly 1 booking |
-| 2. MCP + RAG    | MCP server (stdio + HTTP, npm), `search_docs` over venue policies, retrieval evals (hit rate@5)        | Package on npm, works in Claude                             |
-| Later           | Support agent and handoff, natural-language search, Reviews and analytics, Ukrainian locale            | —                                                           |
+| Phase               | Scope                                                                                                      | Gate to the next phase                                            |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1. Booking core     | Auth, Catalog, Booking, Payments, minimal Notifications; UI kit for the booking screens, Storybook, CI     | k6: 500 concurrent requests on one slot = exactly 1 booking       |
+| 2. Admin + business | Staff roles, venue moderation, `apps/admin`, `apps/business`, owner cancel, statistics, embeddable widgets | Playwright: owner sign-up → moderation → embedded booking → stats |
+| 3. MCP + RAG        | MCP server (stdio + HTTP, npm), `search_docs` over venue policies, retrieval evals (hit rate@5)            | Package on npm, works in Claude                                   |
+| Later               | Support agent and handoff, natural-language search, Reviews and analytics, Ukrainian locale                | —                                                                 |
 
 A phase is done when it is deployed, the README has numbers (latency, test or eval results) and a line is added to the Projects section of the CV. The UI kit is built during phase 1 alongside the core and gets its first public 0.x release when phase 1 ends. Notifications and the dashboard stay minimal in phase 1; Changesets, npm publishing of the UI kit and visual regression come at its end.
 
@@ -318,19 +323,20 @@ A phase is done when it is deployed, the README has numbers (latency, test or ev
 
 All open questions were closed on 3 Dec 2026.
 
-| Topic        | Decision                                                                           | Why                                                                                                              |
-| ------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Niche        | Sports courts first, then restaurants, then barbershops                            | Clear resource and slot, peak pricing; the generic model is proven when the next niche arrives as data           |
-| Restaurants  | Later, with an allocator that picks the smallest fitting table; no table combining | Keeps one resource per booking; the core stays unchanged                                                         |
-| Project name | Reservo                                                                            | SlotBook is taken; the name fits every niche                                                                     |
-| UI kit       | Solune UI, npm package `solune-ui`                                                 | "Sun and moon"; the original S&M abbreviation is not valid in npm and reads badly in English                     |
-| ORM          | Drizzle in every service                                                           | `tstzrange`, pgvector and `SKIP LOCKED` stay typed instead of hidden in raw queries; Prisma is already in the CV |
-| UI base      | React Aria Components                                                              | Ready, accessible date and time components with i18n — the core of a booking UI                                  |
-| Styling      | CSS Modules + CSS variables in Solune; Tailwind for app layout                     | The library imposes no tooling on consumers; Tailwind still appears in the apps                                  |
-| AI runtime   | OpenRouter `:free` only, chat and embeddings; local version first                  | Zero cost; batching, caching and record/replay keep usage within the free cap                                    |
-| Dashboard    | A route group inside `apps/web`                                                    | One auth, one build, one deploy for a solo developer                                                             |
-| Languages    | Code and docs in English; `next-intl` from day one, English first, Ukrainian later | International portfolio; i18n is cheaper to build in than to add later                                           |
-| Scope        | Booking core first, then MCP + RAG; the in-house agent later (ADR 0007)            | The project outgrew what one developer can track; an MCP client already acts as the agent                        |
+| Topic        | Decision                                                                                         | Why                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Niche        | Sports courts first, then restaurants, then barbershops                                          | Clear resource and slot, peak pricing; the generic model is proven when the next niche arrives as data           |
+| Restaurants  | Later, with an allocator that picks the smallest fitting table; no table combining               | Keeps one resource per booking; the core stays unchanged                                                         |
+| Project name | Reservo                                                                                          | SlotBook is taken; the name fits every niche                                                                     |
+| UI kit       | Solune UI, npm package `solune-ui`                                                               | "Sun and moon"; the original S&M abbreviation is not valid in npm and reads badly in English                     |
+| ORM          | Drizzle in every service                                                                         | `tstzrange`, pgvector and `SKIP LOCKED` stay typed instead of hidden in raw queries; Prisma is already in the CV |
+| UI base      | React Aria Components                                                                            | Ready, accessible date and time components with i18n — the core of a booking UI                                  |
+| Styling      | CSS Modules + CSS variables in Solune; Tailwind for app layout                                   | The library imposes no tooling on consumers; Tailwind still appears in the apps                                  |
+| AI runtime   | OpenRouter `:free` only, chat and embeddings; local version first                                | Zero cost; batching, caching and record/replay keep usage within the free cap                                    |
+| Dashboard    | Separate `apps/business` and `apps/admin` (ADR 0015; was a route group in `apps/web`)            | Staff screens and sessions stay out of the public site; each app releases on its own                             |
+| Widgets      | Anonymous iframe from `/embed`, booking in a popup on Reservo (ADR 0016)                         | No third-party cookies, no CORS on the gateway                                                                   |
+| Languages    | Code and docs in English; `next-intl` from day one, English first, Ukrainian later               | International portfolio; i18n is cheaper to build in than to add later                                           |
+| Scope        | Booking core, then admin + business apps and widgets, then MCP + RAG; the agent later (ADR 0007) | The project outgrew what one developer can track; an MCP client already acts as the agent                        |
 
 **Still open (not blocking phase 1):**
 
