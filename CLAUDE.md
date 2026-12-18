@@ -23,7 +23,8 @@ AI: OpenRouter :free models only (50 requests/day) — never add paid providers.
   the tests, fix small issues or send the agent back, and only then archive
   and open the PR.
 - /openspec-verify-change only for large changes; small ones rely on tests and CI.
-- Current scope: booking core, then MCP + RAG; the AI agent is deferred
+- Current scope: phase 2 is platform admin, business app and embeddable
+  widgets (ADRs 0015–0017), then MCP + RAG; the AI agent is deferred
   (docs/adr/0007-reduce-scope.md). Do not build "Later" items unasked.
 - Do not start coding without an approved proposal and tasks.md.
 - Every task includes tests. UI: story + interaction test + a11y check.
