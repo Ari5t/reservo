@@ -1,8 +1,85 @@
 # Reservo
 
-A microservice platform for booking time-slot services, starting with sports courts. The architecture and every decision behind it are in [docs/architecture.md](docs/architecture.md); short decision records live in [docs/adr](docs/adr).
+Reservo is a booking platform for time-slot services, starting with sports courts (padel, tennis). A client finds a venue, picks a court and a free slot, holds it for 10 minutes and pays; a venue owner manages courts, services, prices and opening hours and sees the bookings. The domain model is generic (`Venue → Resource → Service → Schedule + PricingRule`), so restaurants and barbershops can arrive later as data, not as a rewrite.
 
-Business logic arrives one OpenSpec change at a time. Implemented so far: the API gateway (`services/gateway`) with its typed client (`packages/api-client`), the Auth service (`services/auth`), the event and API contracts (`packages/contracts`), request correlation (`packages/observability`) and the transactional outbox with its RabbitMQ relay (`packages/messaging`). Other workspaces are still shells.
+It is a portfolio project built to production standards: microservices that own their data, a payment saga with compensations, double-booking protection in the database, an in-house accessible UI kit, and a load test that proves the core rule. The full design is in [docs/architecture.md](docs/architecture.md); every non-obvious decision has a short record in [docs/adr](docs/adr).
+
+## What it shows
+
+- **One court, one booking.** A PostgreSQL exclusion constraint on `tstzrange` rejects overlapping active bookings, so a race in the code still cannot double-book. Measured: 500 concurrent attempts on one slot give exactly 1 booking ([Load test](#load-test)).
+- **Saga with compensations.** Hold → Stripe Payment Intent → webhook → confirm; a failed payment cancels, an expired hold releases the slot and cancels the Intent, money that arrives late is refunded.
+- **Reliable events.** A transactional outbox in every publishing service, a relay with `FOR UPDATE SKIP LOCKED`, and inbox tables so redelivery changes nothing.
+- **Idempotent API.** `POST` requests with the same `Idempotency-Key` get the same response for 24 hours.
+- **Solune UI.** An in-house React Aria kit with design tokens, light and dark themes, Storybook, interaction and a11y tests and visual regression, published to npm as [`solune-ui`](packages/ui).
+
+## Architecture
+
+```mermaid
+flowchart TB
+  WEB["apps/web<br/>Next.js, clients"]
+  GW["API gateway<br/>JWT, roles, rate limit,<br/>idempotency, OpenAPI"]
+  subgraph Services["NestJS services, one PostgreSQL database each"]
+    AUTH[Auth]
+    CAT[Catalog]
+    BOOK[Booking]
+    PAY[Payments]
+    NOTIF[Notifications]
+  end
+  BUS["RabbitMQ<br/>outbox → exchange → inbox"]
+  STRIPE["Stripe<br/>test mode"]
+  REDIS["Redis<br/>cache, rate limit, idempotency"]
+  WEB --> GW
+  GW --> AUTH & CAT & BOOK & PAY
+  AUTH & CAT & BOOK & PAY <--> BUS
+  BUS --> NOTIF
+  PAY <--> STRIPE
+  GW --- REDIS
+```
+
+- **The gateway is the only entry point.** It checks the access token and the route's roles, rate-limits per IP and per user, replays idempotent responses and publishes one OpenAPI document; the typed client in `packages/api-client` is generated from it.
+- **Services never read each other's databases.** Each has its own database and login role. Synchronous calls go over HTTP; state changes spread as events (`user.registered`, `venue.updated`, `booking.*`, `payment.*`) whose Zod schemas live in `packages/contracts`.
+- **The web app's server is the only gateway client** ([ADR 0011](docs/adr/0011-web-app-data-and-session.md)). Tokens live in `HttpOnly` cookies; the browser never sees a token or the gateway.
+
+| Service       | Owns                                                                        | Port |
+| ------------- | --------------------------------------------------------------------------- | ---- |
+| Gateway       | Routing, auth checks, rate limits, idempotency, OpenAPI                     | 3000 |
+| Auth          | Users, roles, JWT (EdDSA) and rotating refresh tokens                       | 3001 |
+| Catalog       | Venues, courts, services, hours, pricing, free slots, busy-time projection  | 3002 |
+| Booking       | Holds, booking lifecycle, the exclusion constraint, hold expiry, saga steps | 3003 |
+| Payments      | Stripe Payment Intents, webhooks, cancellations and refunds                 | 3004 |
+| Notifications | Emails on booking events (logged in this phase)                             | —    |
+
+## Tech stack
+
+| Area         | Tools                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| Monorepo     | pnpm workspaces, Turborepo, TypeScript, ESLint, Prettier                                  |
+| Backend      | NestJS, Zod, pino                                                                         |
+| Data         | PostgreSQL 16 (pgvector image), Drizzle ORM and migrations, Redis                         |
+| Messaging    | RabbitMQ, transactional outbox and inbox (`packages/messaging`)                           |
+| Payments     | Stripe test mode, `stripe-mock` in tests                                                  |
+| Frontend     | Next.js (App Router), Tailwind CSS for layout, `next-intl`                                |
+| UI kit       | Solune UI: React Aria Components, CSS Modules, design tokens, tsup, Storybook, Changesets |
+| Testing      | Jest (SWC), Testcontainers, Playwright, Storybook interaction and a11y tests, k6          |
+| CI           | GitHub Actions: affected-only lint, typecheck and tests, visual regression, npm release   |
+| AI (phase 3) | MCP TypeScript SDK, pgvector, OpenRouter `:free` embeddings only                          |
+| Process      | OpenSpec (proposal → tasks → implementation → archive), ADRs                              |
+
+## Status and plans
+
+The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
+
+- **Phase 1, booking core: done.** Auth, gateway, Catalog, Booking, Payments, Notifications, Solune UI on npm, the web booking flow, a read-only owner bookings list, and the k6 gate.
+- **Phase 2, platform admin, business app, widgets: next.**
+  - Staff roles (`superadmin`, `admin`, `moderator`) and venue moderation: owners sign up themselves, new venues wait for approval, staff can suspend venues and block users ([ADR 0017](docs/adr/0017-staff-roles.md)).
+  - Separate apps: `apps/business` for owners (venues, courts, pricing, schedules, bookings, cancellation with full refund) and `apps/admin` for staff ([ADR 0015](docs/adr/0015-separate-business-and-admin-apps.md)).
+  - Statistics for the platform and for each owner: bookings, revenue, refunds, moderation queue, top venues.
+  - Embeddable widgets: a business pastes one script tag and gets booking on its own site; the widget is an anonymous iframe and payment happens in a popup on Reservo ([ADR 0016](docs/adr/0016-embeddable-widgets.md)).
+  - Gate: one Playwright run from owner sign-up through moderation and an embedded booking to the stats.
+- **Phase 3, MCP + RAG.** An MCP server published to npm with the booking tools and `search_docs`, and hybrid retrieval (pgvector + full-text) over venue policies with hit rate@5 evals.
+- **Later.** A support agent with handoff, natural-language search, reviews and their analytics, two-factor sign-in for staff, the Ukrainian locale, restaurants and barbershops.
+
+## Running locally
 
 ## Prerequisites
 
@@ -250,6 +327,7 @@ Measured on an Apple M1 (8 cores, 8 GB), all services as host processes and Post
 
 ```text
 apps/web               Next.js client app: search, slot picker, payment, My bookings (see apps/web/README.md)
+apps/business, apps/admin  owner and staff apps (phase 2)
 services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
@@ -262,4 +340,4 @@ openspec/              specs and changes
 
 ## Workflow
 
-All work goes through OpenSpec: propose a change, apply it, verify it, archive it. One change per branch. CI runs format, lint, typecheck and tests on every pull request (affected workspaces only) and on `main`, plus a smoke test of the local stack.
+All work goes through OpenSpec: propose a change, apply it, archive it. One change per branch; the archive commit lands in the same pull request. CI runs format, lint, typecheck and tests on every pull request (affected workspaces only) and on `main`, plus a smoke test of the local stack.
