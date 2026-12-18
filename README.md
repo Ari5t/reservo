@@ -81,13 +81,15 @@ The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 ## Running locally
 
-## Prerequisites
+Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web app has its own guide in [apps/web/README.md](apps/web/README.md).
+
+### Prerequisites
 
 - Node.js 24 (see `.nvmrc`)
 - pnpm through Corepack: `corepack enable` (the version is pinned in `package.json`)
 - Docker with Compose v2
 
-## Setup
+### Setup
 
 ```bash
 corepack enable
@@ -98,7 +100,7 @@ pnpm infra:up
 
 `.env` is gitignored. The values in `.env.example` are for a local stack only.
 
-## Commands
+### Commands
 
 Run from the repository root.
 
@@ -117,7 +119,7 @@ Run from the repository root.
 
 To run a task in one workspace: `pnpm --filter @reservo/booking test`.
 
-## Local infrastructure
+### Local infrastructure
 
 `pnpm infra:up` starts:
 
@@ -127,7 +129,7 @@ To run a task in one workspace: `pnpm --filter @reservo/booking test`.
 
 The database init script runs only on an empty volume. After changing `infra/postgres/init/`, run `pnpm infra:reset && pnpm infra:up`. To check isolation by hand: `sh infra/scripts/check-db-isolation.sh`.
 
-## Auth service
+### Auth service
 
 Sign-up, login, rotating refresh tokens with reuse detection, logout and `GET /auth/me`. Design notes are in [ADR 0002](docs/adr/0002-auth-tokens.md) and [ADR 0003](docs/adr/0003-outbox-relay.md).
 
@@ -160,7 +162,7 @@ Each registration publishes `user.registered` to the `reservo.events` exchange i
 
 After changing `services/auth/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/auth db:generate` and commit the SQL file.
 
-## Catalog service
+### Catalog service
 
 Venues, courts, services, opening hours, exceptions and peak pricing, plus free slots with a price each. Design notes are in [ADR 0005](docs/adr/0005-slot-calculation.md) and [ADR 0006](docs/adr/0006-busy-time-projection.md).
 
@@ -195,7 +197,7 @@ curl -s "localhost:3002/venues/$VENUE/availability?serviceId=$SERVICE&from=$(dat
 
 After changing `services/catalog/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/catalog db:generate` and commit the SQL file.
 
-## Booking service
+### Booking service
 
 Holds a slot for 10 minutes, keeps one court from ever having two overlapping bookings, and publishes `booking.held`, `booking.cancelled` and `booking.expired` through the outbox. It confirms a booking when `payment.succeeded` arrives and cancels it on `payment.failed` (queue `booking.payment-events`). Design notes are in [ADR 0008](docs/adr/0008-booking-slot-validation.md).
 
@@ -219,7 +221,7 @@ A taken slot is `409` with problem type `slot-unavailable`; unknown venue or ser
 
 After changing `services/booking/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/booking db:generate` and commit the SQL file.
 
-## Payments service
+### Payments service
 
 Takes the money for held bookings through Stripe **test mode**: it creates a Payment Intent when a booking is held, learns the result from Stripe's webhook, and publishes `payment.succeeded`, `payment.failed` or `payment.refunded`. It also cancels the Intent when a hold expires unpaid and refunds in full when money arrives for a booking that is gone. Design notes are in [ADR 0009](docs/adr/0009-payments-saga.md).
 
@@ -248,7 +250,7 @@ Automated tests never call Stripe: they use an in-memory stub and `stripe/stripe
 
 After changing `services/payments/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/payments db:generate` and commit the SQL file.
 
-## Notifications service
+### Notifications service
 
 Tells clients by email when a booking is confirmed or cancelled. In phase 1 an email is "sent" by storing it in the `emails` table and writing it to the service log (`email sent`, with recipient, subject and body). It has no HTTP port: it consumes `user.registered`, `booking.held`, `booking.confirmed` and `booking.cancelled` on the `notifications.events` queue (invalid messages go to `notifications.events.dlq`) and reads the venue's name and time zone from Catalog.
 
@@ -261,7 +263,7 @@ It reads `NOTIFICATIONS_DATABASE_URL`, `RABBITMQ_URL` and `CATALOG_URL` from `.e
 
 After changing `services/notifications/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/notifications db:generate` and commit the SQL file.
 
-## API gateway
+### API gateway
 
 The single public entry point (port 3000). It forwards the routes listed in `services/gateway/src/routes.ts` and answers everything else with `404`. Along the way it:
 
@@ -297,7 +299,7 @@ A gateway test fails if the committed `openapi.json` is stale.
 
 **Client:** `createApiClient({ baseUrl, getAccessToken })` from `@reservo/api-client` returns a client typed by that document: `api.GET('/auth/me')` gives `{ data, error }`, and `error` is the problem body.
 
-## Load test
+### Load test
 
 The phase 1 gate: 500 clients try to hold one free slot at the same moment through the gateway, each with their own account and `Idempotency-Key`. The run passes only if exactly one gets `201` and the other 499 get `409 slot-unavailable`. A second scenario measures the p95 latency of slot search (`GET /venues/:venueId/availability`, 50 requests a second for 30 seconds). Design notes are in [ADR 0012](docs/adr/0012-load-test.md).
 
