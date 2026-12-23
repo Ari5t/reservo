@@ -1,0 +1,11 @@
+import { createSessionProxy } from '@reservo/web-session/proxy';
+import { getConfig } from './config';
+import { cookieNames } from './server/session';
+
+export const proxy = createSessionProxy({
+  cookies: cookieNames,
+  gatewayUrl: () => getConfig().gatewayUrl,
+  needsSession: (pathname) => pathname !== '/login' && pathname !== '/register',
+});
+
+export const config = { matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'] };

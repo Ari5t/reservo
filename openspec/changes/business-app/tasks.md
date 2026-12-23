@@ -7,9 +7,9 @@
 
 ## 2. App shell and sign-in
 
-- [ ] 2.1 Create the `apps/business` workspace: scripts, configs, layout, i18n, `not-found`, `error`, configuration with `GATEWAY_URL` and `WEB_URL`, no framing, `noindex`, `BUSINESS_PORT` in `.env.example`. Verify `pnpm install --frozen-lockfile` passes, the lockfile still has one `next@<version>(...)` snapshot without a manual edit, a unit test covers the configuration, and the build succeeds.
-- [ ] 2.2 Add the stub gateway and the Playwright setup (D9). Verify end-to-end tests that a missing `WEB_URL` stops the app at start and that a response forbids framing.
-- [ ] 2.3 Add the session wiring (`rb` prefix, proxy), `/login`, `/register`, sign-out, the console layout, the header and the forbidden page (D1). Verify end-to-end tests for every scenario of "Owner sign-up", "Owner sign-in", "Owners only" and "Separate session", an account created whose sign-in then fails, and an axe check of the three pages.
+- [x] 2.1 Create the `apps/business` workspace: scripts, configs, layout, i18n, `not-found`, `error`, configuration with `GATEWAY_URL` and `WEB_URL`, no framing, `noindex`, `BUSINESS_PORT` in `.env.example`. Verify `pnpm install --frozen-lockfile` passes, the lockfile still has one `next@<version>(...)` snapshot without a manual edit, a unit test covers the configuration, and the build succeeds.
+- [x] 2.2 Add the stub gateway and the Playwright setup (D9). Verify end-to-end tests that a missing `WEB_URL` stops the app at start and that a response forbids framing.
+- [x] 2.3 Add the session wiring (`rb` prefix, proxy), `/login`, `/register`, sign-out, the console layout, the header and the forbidden page (D1). Verify end-to-end tests for every scenario of "Owner sign-up", "Owner sign-in", "Owners only" and "Separate session", an account created whose sign-in then fails, and an axe check of the three pages.
 
 ## 3. Venues
 
