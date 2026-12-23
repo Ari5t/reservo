@@ -54,13 +54,13 @@ export default async function VenuePage(props: Props) {
         </span>
       </p>
       {venue.statusReason && (
-        <p>
+        <p className="mt-3">
           {t('reason')}{' '}
           {venue.statusReason === OWNER_BLOCKED ? t('ownerBlocked') : venue.statusReason}
         </p>
       )}
       {manageableRoles(role).length > 0 && (
-        <p>
+        <p className="my-3">
           <Link href={`/users?id=${venue.ownerId}`}>{t('owner')}</Link>
         </p>
       )}

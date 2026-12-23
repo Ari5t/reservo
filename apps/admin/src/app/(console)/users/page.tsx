@@ -50,7 +50,7 @@ export default async function UsersPage({
           defaultValue={email ?? ''}
         />
         <label className="flex flex-col gap-1">
-          {t('role')}
+          <span className="text-xs font-medium text-muted">{t('role')}</span>
           <select
             key={role ?? ''}
             name="role"
