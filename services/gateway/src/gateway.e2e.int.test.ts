@@ -300,22 +300,14 @@ test('a held slot disappears from Catalog availability, and cancelling brings it
   await waitFor(isOffered);
 });
 
-test('hold, pay by signed webhook through the gateway, and the booking is confirmed', async () => {
-  const { venue, court, service, slot, client } = await openSlot();
-  const auth = { authorization: `Bearer ${client.accessToken}` };
-  const held = await request(gateway.url)
-    .post('/bookings')
-    .set(auth)
-    .set('idempotency-key', randomUUID())
-    .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt: slot.start })
-    .expect(201);
-
+/** Pays a held booking with a signed webhook and waits until it is confirmed. */
+async function payAndConfirm(bookingId: string, auth: { authorization: string }) {
   // Payments consumes booking.held and creates the Intent; the client polls until it exists.
   let payment: { status: string; clientSecret?: string; amount: number } | undefined;
   await waitFor(async () => {
     const res = await request(gateway.url)
       .get('/payments')
-      .query({ bookingId: held.body.id })
+      .query({ bookingId: bookingId })
       .set(auth);
     payment = res.status === 200 ? res.body : undefined;
     return payment !== undefined;
@@ -324,7 +316,7 @@ test('hold, pay by signed webhook through the gateway, and the booking is confir
   expect(payment?.clientSecret).toContain('_secret_');
 
   const intentId = [...paymentsInfra.stripe.intents.values()].find(
-    (intent) => (intent.metadata as { bookingId?: string }).bookingId === held.body.id,
+    (intent) => (intent.metadata as { bookingId?: string }).bookingId === bookingId,
   )?.id as string;
   const { body, signature } = signWebhook(intentEvent('payment_intent.succeeded', intentId));
   await request(gateway.url)
@@ -336,9 +328,22 @@ test('hold, pay by signed webhook through the gateway, and the booking is confir
 
   await waitFor(
     async () =>
-      (await request(gateway.url).get(`/bookings/${held.body.id}`).set(auth)).body.status ===
+      (await request(gateway.url).get(`/bookings/${bookingId}`).set(auth)).body.status ===
       'confirmed',
   );
+}
+
+test('hold, pay by signed webhook through the gateway, and the booking is confirmed', async () => {
+  const { venue, court, service, slot, client } = await openSlot();
+  const auth = { authorization: `Bearer ${client.accessToken}` };
+  const held = await request(gateway.url)
+    .post('/bookings')
+    .set(auth)
+    .set('idempotency-key', randomUUID())
+    .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt: slot.start })
+    .expect(201);
+
+  await payAndConfirm(held.body.id, auth);
 });
 
 test('an admin blocks a client, who can then no longer log in', async () => {
@@ -396,6 +401,7 @@ test('a suspended venue takes no new holds and keeps the bookings it has', async
       .set('idempotency-key', randomUUID())
       .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt });
   const held = await hold(first!.start).expect(201);
+  await payAndConfirm(held.body.id, bearer(client.accessToken));
 
   await request(gateway.url)
     .post(`/admin/venues/${venue.id}/suspend`)
@@ -408,7 +414,7 @@ test('a suspended venue takes no new holds and keeps the bookings it has', async
     .get(`/bookings/${held.body.id}`)
     .set(bearer(client.accessToken))
     .expect(200);
-  expect(booking.body).toEqual(held.body);
+  expect(booking.body).toMatchObject({ id: held.body.id, status: 'confirmed' });
   const owned = await request(gateway.url)
     .get(`/owner/venues/${venue.id}/bookings`)
     .set(bearer(owner.accessToken))
