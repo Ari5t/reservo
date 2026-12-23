@@ -1,5 +1,11 @@
 import { userRoles, venueStatuses, type UserRole, type VenueStatus } from '@reservo/contracts';
-import { isStaff, manageableRoles, venueDecisions, type VenueDecision } from './permissions';
+import {
+  isStaff,
+  manageableRoles,
+  managesBookings,
+  venueDecisions,
+  type VenueDecision,
+} from './permissions';
 
 // The permission table of ADR 0017.
 const moderate: UserRole[] = ['superadmin', 'admin', 'moderator'];
@@ -40,6 +46,12 @@ describe('manageableRoles', () => {
       expect((manageableRoles(actor) as UserRole[]).includes(target)).toBe(allowed);
     },
   );
+});
+
+describe('managesBookings', () => {
+  it.each(userRoles)('%s', (role) => {
+    expect(managesBookings(role)).toBe(takeDown.includes(role));
+  });
 });
 
 describe('isStaff', () => {

@@ -1,4 +1,4 @@
-import { formatDay, formatMoney, weekdayName } from './format';
+import { formatDateIn, formatTime, formatDay, formatMoney, weekdayName } from './format';
 
 it('formats minor units', () => {
   expect(formatMoney(2400, 'EUR')).toBe('€24');
@@ -11,4 +11,10 @@ it('formats a date in UTC', () => {
 
 it('names ISO weekdays', () => {
   expect([1, 7].map(weekdayName)).toEqual(['Monday', 'Sunday']);
+});
+
+it('shows a booking in the venue time zone', () => {
+  const at = '2030-07-15T23:30:00Z';
+  expect(formatDateIn(at, 'Europe/Lisbon')).toBe('Tue, Jul 16, 2030');
+  expect(formatTime(at, 'Europe/Lisbon')).toBe('00:30');
 });

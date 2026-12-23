@@ -13,6 +13,7 @@ export type Venue = Json<'/admin/venues/{venueId}', 'get', 200>;
 export type VenueList = Json<'/admin/venues', 'get', 200>;
 export type UserList = Json<'/admin/users', 'get', 200>;
 export type StaffList = Json<'/admin/staff', 'get', 200>;
+export type Booking = Json<'/admin/venues/{venueId}/bookings', 'get', 200>['items'][number];
 export type AccountRole = UserList['items'][number]['role'];
 
 export const listVenues = (status: VenueStatus | undefined, cursor: string | undefined) =>
@@ -26,6 +27,14 @@ export const listVenues = (status: VenueStatus | undefined, cursor: string | und
 export const getVenue = cache((venueId: string) =>
   callGateway((api) => api.GET('/admin/venues/{venueId}', { params: { path: { venueId } } })),
 );
+
+/** A venue's upcoming bookings, 20 a page. */
+export const listVenueBookings = (venueId: string, cursor: string | undefined) =>
+  callGateway((api) =>
+    api.GET('/admin/venues/{venueId}/bookings', {
+      params: { path: { venueId }, query: { ...(cursor && { cursor }) } },
+    }),
+  );
 
 export const listUsers = (query: {
   email?: string | undefined;

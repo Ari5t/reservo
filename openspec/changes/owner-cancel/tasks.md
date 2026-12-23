@@ -27,8 +27,8 @@
 
 ## 6. Admin app
 
-- [ ] 6.1 Add the bookings page of a venue, its link and its closed state for a moderator (D8). Extend the stub gateway. Verify end-to-end tests for every scenario of "Venue bookings for admins", the next page, an unknown venue (`404`), and an axe check.
-- [ ] 6.2 Add the dialog for one and for all bookings. Verify end-to-end tests for every scenario of "Cancel one booking" and "Cancel all future bookings", a session lost before confirming, and axe checks of both open dialogs.
+- [x] 6.1 Add the bookings page of a venue, its link and its closed state for a moderator (D8). Extend the stub gateway. Verify end-to-end tests for every scenario of "Venue bookings for admins", the next page, an unknown venue (`404`), and an axe check.
+- [x] 6.2 Add the dialog for one and for all bookings. Verify end-to-end tests for every scenario of "Cancel one booking" and "Cancel all future bookings", a session lost before confirming, and axe checks of both open dialogs.
 
 ## 7. Public site
 

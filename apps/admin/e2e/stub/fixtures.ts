@@ -9,6 +9,7 @@ type Body<P extends keyof paths, M extends keyof paths[P], S extends number> = p
 
 export type Venue = Body<'/admin/venues/{venueId}', 'get', 200>;
 export type VenueSummary = Body<'/admin/venues', 'get', 200>['items'][number];
+export type Booking = Body<'/admin/venues/{venueId}/bookings', 'get', 200>['items'][number];
 export type User = Body<'/admin/users', 'get', 200>['items'][number];
 export type Staff = Body<'/admin/staff', 'get', 200>['items'][number];
 export type Tokens = Body<'/auth/login', 'post', 200>;

@@ -7,6 +7,7 @@ import {
   defaultAccounts,
   defaultVenues,
   type Account,
+  type Booking,
   type Staff,
   type StubVenue,
   type Tokens,
@@ -17,6 +18,9 @@ import {
 interface State {
   accounts: Account[];
   venues: StubVenue[];
+  bookings: Booking[];
+  /** Force the status of a cancellation. */
+  cancelStatus: number;
   pageSize: number;
   /** Refresh token -> email. */
   validRefresh: Record<string, string>;
@@ -36,6 +40,8 @@ interface LogEntry {
 const fresh = (): State => ({
   accounts: defaultAccounts(),
   venues: defaultVenues(),
+  bookings: [],
+  cancelStatus: 200,
   pageSize: 20,
   validRefresh: {},
   deactivated: [],
@@ -210,6 +216,28 @@ function venues(res: ServerResponse, url: URL, method: string, role: string, bod
   return send(res, 200, toVenue(venue));
 }
 
+/** Booking's staff routes; `bookingId` absent means the whole venue. */
+function bookings(res: ServerResponse, url: URL, method: string, role: string, body: unknown) {
+  const [, venueId, bookingId, cancel] =
+    /^\/admin\/venues\/([^/]+)\/bookings(?:\/([^/]+))??(\/cancel)?$/.exec(url.pathname) ?? [];
+  if (!ADMINS.includes(role)) return problem(res, 403, 'Forbidden');
+  const upcoming = state.bookings
+    .filter((b) => b.venueId === venueId && b.startsAt > new Date().toISOString())
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  if (method === 'GET') return send(res, 200, page(upcoming, url.searchParams.get('cursor')));
+  const reason = (body as { reason?: string } | undefined)?.reason;
+  if (!cancel || !reason) return problem(res, 400, 'Invalid reason');
+  if (state.cancelStatus !== 200) return problem(res, state.cancelStatus, 'Cannot cancel');
+  const due = upcoming.filter(
+    (b) => (!bookingId || b.id === bookingId) && ['held', 'confirmed'].includes(b.status),
+  );
+  for (const booking of due) {
+    Object.assign(booking, { status: 'cancelled', cancelledBy: 'staff', cancelReason: reason });
+  }
+  if (!bookingId) return send(res, 200, { cancelled: due.length });
+  return due[0] ? send(res, 200, due[0]) : problem(res, 404, 'No such booking');
+}
+
 function accounts(res: ServerResponse, url: URL, method: string, role: string, body: unknown) {
   const path = url.pathname;
   if (method === 'GET' && path === '/admin/users') {
@@ -301,6 +329,9 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
   const claims = claimsOf(req);
   if (!claims) return problem(res, 401, 'Unauthorized');
   if (!STAFF.includes(claims.role)) return problem(res, 403, 'Forbidden');
+  if (/^\/admin\/venues\/[^/]+\/bookings/.test(path)) {
+    return bookings(res, url, method, claims.role, body);
+  }
   if (path.startsWith('/admin/venues')) return venues(res, url, method, claims.role, body);
   // Auth also refuses a deactivated account whose token is still valid.
   if (!ADMINS.includes(claims.role) || state.deactivated.includes(claims.sub)) {

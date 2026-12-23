@@ -21,6 +21,27 @@ export function formatDay(iso: string): string {
   );
 }
 
+/** For example `Mon, Jul 15, 2030`, where the venue is. */
+export function formatDateIn(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    weekday: 'short',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone,
+  }).format(new Date(iso));
+}
+
+/** For example `18:00`, where the venue is. */
+export function formatTime(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  }).format(new Date(iso));
+}
+
 /** Monday for 1 through Sunday for 7, as the catalog numbers them. */
 export function weekdayName(weekday: number): string {
   // 2024-01-01 was a Monday.
