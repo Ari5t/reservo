@@ -118,6 +118,8 @@ CREATE TABLE bookings (
   hold_expires_at timestamptz,
   idempotency_key text UNIQUE,
   version      int NOT NULL DEFAULT 0,
+  cancelled_by text,  -- client | owner | staff; null when a payment failed
+  cancel_reason text,
   EXCLUDE USING gist (resource_id WITH =, period WITH &&)
     WHERE (status IN ('held', 'confirmed'))
 );
@@ -161,7 +163,8 @@ flowchart LR
 - `payment.failed` → booking becomes `cancelled`, the slot is released (the constraint only covers `held` and `confirmed`);
 - hold expired → a background worker sets `expired` and cancels the Payment Intent;
 - payment arrives after `expired` → automatic refund;
-- a confirmed booking is cancelled → `booking.cancelled` → Payments refunds according to the venue's policy.
+- a confirmed booking is cancelled → `booking.cancelled` → Payments refunds it in full;
+- the owner or a superadmin or admin can cancel a booking that has not started, one at a time, and staff can cancel all of a venue's future ones; the event then carries `cancelledBy` and `reason` ([ADR 0018](adr/0018-cancellation-by-venue-or-staff.md)).
 
 ## AI layer
 

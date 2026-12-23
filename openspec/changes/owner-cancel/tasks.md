@@ -10,7 +10,7 @@
 - [x] 2.2 Add `cancelForVenue` and the owner route (D3, D4). Verify integration tests for every scenario of "Owner cancels a booking" and "Bookings that can no longer be cancelled", including a client token (`403`).
 - [x] 2.3 Add the staff controller with the list and the single cancellation, and move the ownership check out of `listForVenue` (D3). Verify integration tests for every scenario of "Venue bookings for staff" and "Staff cancel a booking", with Catalog stopped, and that the owner list tests pass unchanged.
 - [x] 2.4 Add the bulk cancellation in batches (D5). Verify integration tests for every scenario of "Staff cancel a venue's future bookings", the roles that get `403`, and a run that fails after its first batch and is finished by a repeat, with one event per booking.
-- [ ] 2.5 Write ADR 0018, add the row to the table of ADR 0017, and update the event and booking parts of `docs/architecture.md` (D9). Verify `pnpm format:check` passes.
+- [x] 2.5 Write ADR 0018, add the row to the table of ADR 0017, and update the event and booking parts of `docs/architecture.md` (D9). Verify `pnpm format:check` passes.
 
 ## 3. Consumers
 
