@@ -20,9 +20,9 @@
 
 ## 4. Venues
 
-- [ ] 4.1 Add `/venues` with the status filter and paging, and make `/` redirect to it. Verify end-to-end tests for the scenarios of "Moderation queue and venue list", a second page, and an axe check.
-- [ ] 4.2 Add `/venues/[venueId]`. Verify end-to-end tests for the scenarios of "Venue review" except the owner link, an unknown id answering `404`, a venue name with HTML shown as text, and an axe check.
-- [ ] 4.3 Add the four decisions with their reason dialogs. Verify end-to-end tests for the scenarios of "Moderation decisions", suspend and restore by an admin, the "Gateway down" scenario, a full reject by keyboard alone, and an axe check of the open dialog.
+- [x] 4.1 Add `/venues` with the status filter and paging, and make `/` redirect to it. Verify end-to-end tests for the scenarios of "Moderation queue and venue list", a second page, and an axe check.
+- [x] 4.2 Add `/venues/[venueId]`. Verify end-to-end tests for the scenarios of "Venue review" except the owner link, an unknown id answering `404`, a venue name with HTML shown as text, and an axe check.
+- [x] 4.3 Add the four decisions with their reason dialogs. Verify end-to-end tests for the scenarios of "Moderation decisions", suspend and restore by an admin, the "Gateway down" scenario, a full reject by keyboard alone, and an axe check of the open dialog.
 
 ## 5. Users and staff
 
