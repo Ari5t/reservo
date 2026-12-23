@@ -4,6 +4,9 @@ import { APP_FILTER } from '@nestjs/core';
 import { recordEvent } from '@reservo/messaging';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
+import { AdminController } from './admin/admin.controller.js';
+import { AdminService } from './admin/admin.service.js';
+import { StaffGuard } from './admin/staff.guard.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
@@ -72,9 +75,11 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [AuthController],
+      controllers: [AuthController, AdminController],
       providers: [
+        AdminService,
         AuthService,
+        StaffGuard,
         BearerAuthGuard,
         PasswordService,
         TokenService,

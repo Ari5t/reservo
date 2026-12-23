@@ -15,10 +15,10 @@
 
 ## 3. Auth: staff endpoints
 
-- [ ] 3.1 Add `canManage` and `StaffGuard` (D6). Verify a unit test over every actor and target role, and an integration test for "Deactivated admin with a live access token".
-- [ ] 3.2 Add create, list and deactivate for staff. Verify integration tests for every remaining `staff-accounts` scenario.
-- [ ] 3.3 Add the user list with filters and cursor. Verify integration tests for every "List users" scenario.
-- [ ] 3.4 Add block and unblock with their events (D5). Verify integration tests for every "Block a user" and "Unblock a user" scenario, including two concurrent blocks giving one event.
+- [x] 3.1 Add `canManage` and `StaffGuard` (D6). Verify a unit test over every actor and target role, and an integration test for "Deactivated admin with a live access token".
+- [x] 3.2 Add create, list and deactivate for staff. Verify integration tests for every remaining `staff-accounts` scenario.
+- [x] 3.3 Add the user list with filters and cursor. Verify integration tests for every "List users" scenario.
+- [x] 3.4 Add block and unblock with their events (D5). Verify integration tests for every "Block a user" and "Unblock a user" scenario, including two concurrent blocks giving one event.
 
 ## 4. Seed
 
