@@ -85,10 +85,7 @@
         "emails_kind_booking_unique": {
           "name": "emails_kind_booking_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "kind",
-            "booking_id"
-          ]
+          "columns": ["kind", "booking_id"]
         }
       },
       "policies": {},
