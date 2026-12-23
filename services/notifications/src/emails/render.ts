@@ -1,9 +1,14 @@
+import type { BookingCancelledV1 } from '@reservo/contracts';
+
 export type EmailKind = 'confirmed' | 'cancelled';
 
 export interface BookingFacts {
   bookingId: string;
   startsAt: string;
   endsAt: string;
+  /** Only on a cancellation by a person. */
+  cancelledBy?: BookingCancelledV1['data']['cancelledBy'];
+  reason?: string;
 }
 
 /** What Catalog knows about the venue; `null` when it no longer answers for it. */
@@ -11,6 +16,9 @@ export interface Venue {
   name: string;
   timeZone: string;
 }
+
+/** How the text names a canceller other than the client, who needs no telling. */
+const CANCELLED_BY = { owner: 'the venue', staff: 'Reservo' } as const;
 
 const SUBJECTS: Record<EmailKind, string> = {
   confirmed: 'Booking confirmed',
@@ -43,8 +51,16 @@ export function render(
   const verb = kind === 'confirmed' ? 'is confirmed' : 'was cancelled';
   const at = venue ? ` at ${venue.name}` : '';
   const when = formatPeriod(booking.startsAt, booking.endsAt, venue?.timeZone ?? 'UTC');
+  const by =
+    kind === 'cancelled' && booking.cancelledBy && booking.cancelledBy !== 'client'
+      ? CANCELLED_BY[booking.cancelledBy]
+      : undefined;
+  // Notifications does not know whether the client had paid, so the refund line is conditional.
+  const why = by
+    ? `\nReason: ${booking.reason ?? 'not given'}\nIf you have paid, the full amount will be refunded.\n`
+    : '';
   return {
     subject: SUBJECTS[kind],
-    body: `Your booking${at} ${verb}.\n\nWhen: ${when}\nBooking: ${booking.bookingId}\n`,
+    body: `Your booking${at} ${verb}${by ? ` by ${by}` : ''}.\n\nWhen: ${when}\nBooking: ${booking.bookingId}\n${why}`,
   };
 }

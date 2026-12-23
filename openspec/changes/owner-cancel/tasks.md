@@ -14,8 +14,8 @@
 
 ## 3. Consumers
 
-- [ ] 3.1 Word the cancellation email by who cancelled (D7). Verify unit tests of the text for the client, the owner, staff, and an event without the fields, and integration tests for the scenarios of "Cancellation email".
-- [ ] 3.2 Check that Payments and Catalog accept the extended event without a code change. Verify an integration test in each that consumes a `booking.cancelled` with both fields: one full refund, and a freed slot.
+- [x] 3.1 Word the cancellation email by who cancelled (D7). Verify unit tests of the text for the client, the owner, staff, and an event without the fields, and integration tests for the scenarios of "Cancellation email".
+- [x] 3.2 Check that Payments and Catalog accept the extended event without a code change. Verify an integration test in each that consumes a `booking.cancelled` with both fields: one full refund, and a freed slot.
 
 ## 4. Gateway
 
