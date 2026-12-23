@@ -33,7 +33,7 @@
 ## 6. Public site
 
 - [x] 6.1 Remove the dashboard, `homeFor`, their messages and tests from `apps/web`; add `BUSINESS_URL`, the "For business" link and the new wrong-role page (D8). Verify unit tests of the configuration, end-to-end tests for "Link to the business app", "Pages for players" and "Owner home", and `rg -i dashboard apps/web/src apps/web/e2e apps/web/messages` finds only the test of the old address.
-- [ ] 6.2 Write `apps/business/README.md`; update `README.md` (diagram, layout, run steps), `apps/web/README.md`, `docs/architecture.md`, `.env.example`, and ADR 0015 with the decision on boilerplate (D7) and the shared proxy rule. Verify `pnpm format:check` passes and the documented commands work.
+- [x] 6.2 Write `apps/business/README.md`; update `README.md` (diagram, layout, run steps), `apps/web/README.md`, `docs/architecture.md`, `.env.example`, and ADR 0015 with the decision on boilerplate (D7) and the shared proxy rule. Verify `pnpm format:check` passes and the documented commands work.
 
 ## 7. Integration checks
 
