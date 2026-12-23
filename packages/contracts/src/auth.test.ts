@@ -71,6 +71,12 @@ describe('auth request DTOs', () => {
     }
   });
 
+  test('the user list id filter is a UUID', () => {
+    const id = randomUUID();
+    expect(adminUserListQuery.parse({ id }).id).toBe(id);
+    expect(fields(adminUserListQuery.safeParse({ id: 'abc' }))).toEqual(['id']);
+  });
+
   test('login and refresh bodies are validated too', () => {
     expect(fields(loginDto.safeParse({ email: 'ann@example.com' }))).toEqual(['password']);
     expect(fields(refreshDto.safeParse({}))).toEqual(['refreshToken']);

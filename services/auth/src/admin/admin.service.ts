@@ -77,6 +77,7 @@ export class AdminService {
   async listUsers({
     role,
     email,
+    id,
     cursor,
     limit = 20,
   }: AdminUserListQuery): Promise<AdminUserListJson> {
@@ -89,6 +90,7 @@ export class AdminService {
       .where(
         and(
           inArray(users.role, role ? [role] : [...accountRoles]),
+          id ? eq(users.id, id) : undefined,
           // % _ and \ are plain text in the filter.
           email ? ilike(users.email, `%${email.replace(/[\\%_]/g, '\\$&')}%`) : undefined,
           after &&

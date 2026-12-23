@@ -234,6 +234,27 @@ describe('list users', () => {
   test('a moderator gets 403', async () => {
     await as(await account('moderator'), 'get', '/admin/users').expect(403);
   });
+
+  test("an owner's id returns only that owner", async () => {
+    const admin = await account('admin');
+    await account('client');
+    await account('client');
+    const owner = await account('owner');
+    const res = await as(admin, 'get', `/admin/users?id=${owner.id}`).expect(200);
+    expect(adminUserList.parse(res.body).items.map((item) => item.id)).toEqual([owner.id]);
+  });
+
+  test('the id of a staff account finds nothing', async () => {
+    const admin = await account('admin');
+    await account('client');
+    const moderator = await account('moderator');
+    const res = await as(admin, 'get', `/admin/users?id=${moderator.id}`).expect(200);
+    expect(res.body.items).toEqual([]);
+  });
+
+  test('a malformed id is 400', async () => {
+    await as(await account('admin'), 'get', '/admin/users?id=abc').expect(400);
+  });
 });
 
 describe('block and unblock', () => {
