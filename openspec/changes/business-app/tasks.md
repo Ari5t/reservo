@@ -38,7 +38,9 @@
 ## 7. Integration checks
 
 - [x] 7.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for `@reservo/web`, `@reservo/admin` and `@reservo/business`, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
-- [ ] 7.2 Run the business app on the real local stack: sign up as an owner, create a venue, add a court, a service with a peak price, opening hours with a midnight end and a closure; a moderator rejects it; the owner reads the reason and resubmits; the moderator approves; the public site then offers slots with the peak price and none on the closed date. Use throwaway accounts and record in this task what ran and what was left behind.
+- [x] 7.2 Run the business app on the real local stack: sign up as an owner, create a venue, add a court, a service with a peak price, opening hours with a midnight end and a closure; a moderator rejects it; the owner reads the reason and resubmits; the moderator approves; the public site then offers slots with the peak price and none on the closed date. Use throwaway accounts and record in this task what ran and what was left behind.
+
+  Ran on 2026-12-23: auth, catalog, booking and gateway as host processes (`GATEWAY_TRUST_PROXY=1`), `apps/web` and `apps/admin` with `next start`, `apps/business` with `next dev`, driven by a throwaway Playwright script. The steps above passed: 08:00 to midnight every day, base €28.50 with a €36 peak 18:00–22:00 (17:00 and 18:00 on the public site showed them), a closure on 2026-12-26 with no slots. The bookings page rendered empty; no booking was paid. Left behind: owners `tmp-owner-my0m9sev@reservo.local` and `tmp-owner-my0mazr8@reservo.local`; venues `tmp-venue-my0mazr8` (active) and `tmp-venue-my0m9sev` (rejected, from a first run stopped by a script timing error); moderators `tmp-moderator-my0m9sev` and `tmp-moderator-my0mazr8`, both deactivated.
 
 ## Workflow follow-up
 
