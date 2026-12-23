@@ -36,8 +36,10 @@
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run `pnpm turbo run lint typecheck test build`, the integration suites of `@reservo/catalog`, `@reservo/booking`, `@reservo/gateway` and `@reservo/web`, and `pnpm format:check`. Verify all exit 0.
-- [ ] 6.2 Manual run on the real stack through the gateway: migrate the existing local database, check that the seeded venues are still listed, create a venue as an owner, reject, resubmit and approve it, suspend and restore it, then block its owner. Record what ran in this task.
+- [x] 6.1 Run `pnpm turbo run lint typecheck test build`, the integration suites of `@reservo/catalog`, `@reservo/booking`, `@reservo/gateway` and `@reservo/web`, and `pnpm format:check`. Verify all exit 0.
+- [x] 6.2 Manual run on the real stack through the gateway: migrate the existing local database, check that the seeded venues are still listed, create a venue as an owner, reject, resubmit and approve it, suspend and restore it, then block its owner. Record what ran in this task.
+
+  Ran on 2026-12-23 against the existing local volumes: `pnpm infra:up`, the Auth and Catalog `db:migrate`, the Auth `db:seed` (users already there), then the built Auth, Catalog and gateway. The three seeded venues were listed before and after. A new owner's venue was `pending`, not listed and `404`; it was in the queue, rejected with a reason (seen by the owner), resubmitted, approved (a second approve gave `409`) and listed; suspended it left the list and restored it returned. Blocking its owner left it `suspended` with `owner_blocked` and out of the list. The test owner and venue stay in the local database.
 
 ## Workflow follow-up
 
