@@ -5,7 +5,7 @@ export type Outcome<T> =
   | { kind: 'invalid'; fields: Record<string, string> }
   | { kind: 'unauthorized' }
   /** A signed-in person asked for something their role does not allow. */
-  | { kind: 'forbidden' }
+  | { kind: 'forbidden'; type?: string }
   | { kind: 'unavailable' };
 
 /** What openapi-fetch resolves to. `error` is the parsed problem body, when there is one. */
@@ -27,6 +27,12 @@ function fieldErrors(body: unknown): Record<string, string> {
   return fields;
 }
 
+/** The problem type tells apart the reasons a login is refused. */
+function forbidden(body: unknown): { kind: 'forbidden'; type?: string } {
+  const type = (body as { type?: unknown } | null | undefined)?.type;
+  return typeof type === 'string' ? { kind: 'forbidden', type } : { kind: 'forbidden' };
+}
+
 /** Maps a gateway answer to the small set of results pages and actions handle. */
 export function toOutcome<T>(result: FetchResult<T>): Outcome<T> {
   const { response } = result;
@@ -35,7 +41,7 @@ export function toOutcome<T>(result: FetchResult<T>): Outcome<T> {
     case 401:
       return { kind: 'unauthorized' };
     case 403:
-      return { kind: 'forbidden' };
+      return forbidden(result.error);
     case 404:
       return { kind: 'not-found' };
     case 409:

@@ -24,3 +24,5 @@ The gateway client, the refresh proxy, the cookie helpers, the role read, the fo
 - No client-side data layer: every navigation is a server render. Fine for a demo catalog; the `cursors` trail grows with each "Load more".
 - The stub gateway can drift from the real one. Its answers are typed by the generated OpenAPI types, so a contract change breaks the build, and the manual full-stack run covers the rest.
 - The web server is a hop that every request passes through; rate limiting still works per visitor because of `X-Forwarded-For`.
+
+Starting and ending a session moved there too (change `admin-app`): `createGateway` returns `startSession` and `endSession`, which set the cookies after a sign-in and revoke the refresh token and clear them at sign-out. Each app keeps its own forms, messages and landing rules.

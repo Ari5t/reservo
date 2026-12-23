@@ -52,3 +52,56 @@ describe('currentRole', () => {
     await expect(gateway.currentRole()).resolves.toBeUndefined();
   });
 });
+
+describe('startSession', () => {
+  it('sets both cookies with their options', async () => {
+    const set = jest.fn();
+    jest.mocked(cookies).mockResolvedValue({ set } as never);
+    await gateway.startSession({ accessToken: 'a', refreshToken: 'r', expiresIn: 900 });
+    const options = { httpOnly: true, sameSite: 'lax', path: '/', secure: false };
+    expect(set.mock.calls).toEqual([
+      ['x_at', 'a', { ...options, maxAge: 900 }],
+      ['x_rt', 'r', { ...options, maxAge: 30 * 24 * 60 * 60 }],
+    ]);
+  });
+});
+
+describe('endSession', () => {
+  const jarWith = (jar: Record<string, string>) => {
+    const remove = jest.fn();
+    jest.mocked(cookies).mockResolvedValue({
+      get: (name: string) => (name in jar ? { name, value: jar[name] } : undefined),
+      delete: remove,
+    } as never);
+    jest.mocked(headers).mockResolvedValue(new Headers() as never);
+    return remove;
+  };
+
+  it('revokes the refresh token and deletes both cookies', async () => {
+    const remove = jarWith({ x_rt: 'r-1', rs_rt: 'other' });
+    const fetchSpy = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response(null, { status: 204 }));
+    await gateway.endSession();
+    const request = fetchSpy.mock.calls[0]?.[0] as Request;
+    expect(request.url).toBe('http://gw.test/auth/logout');
+    await expect(request.json()).resolves.toEqual({ refreshToken: 'r-1' });
+    expect(remove.mock.calls).toEqual([['x_at'], ['x_rt']]);
+  });
+
+  it('deletes the cookies when the gateway is unreachable', async () => {
+    const remove = jarWith({ x_rt: 'r-1' });
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('unreachable'));
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await gateway.endSession();
+    expect(remove.mock.calls).toEqual([['x_at'], ['x_rt']]);
+  });
+
+  it('does not call the gateway without a refresh cookie', async () => {
+    const remove = jarWith({ x_at: 'a' });
+    const fetchSpy = jest.spyOn(globalThis, 'fetch');
+    await gateway.endSession();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(remove.mock.calls).toEqual([['x_at'], ['x_rt']]);
+  });
+});
