@@ -1,6 +1,6 @@
-import { forbidden, notFound, redirect } from 'next/navigation';
-import { loginHref } from '../lib/next-path';
-import type { Outcome } from './problem';
+import { forbidden, notFound, redirect } from 'next/navigation.js';
+import { loginHref } from './next-path.js';
+import type { Outcome } from './problem.js';
 
 /**
  * The data of a page-level gateway call. Not found and rejected input show the not-found page; a

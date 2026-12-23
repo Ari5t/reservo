@@ -1,4 +1,4 @@
-import { settle, toOutcome } from './problem';
+import { settle, toOutcome } from './problem.js';
 
 const answer = (status: number, error?: unknown, data?: unknown) => ({
   response: new Response(null, { status }),

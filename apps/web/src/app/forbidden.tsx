@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Button } from '../components/solune';
 import { signOutAction } from '../server/auth-actions';
-import { currentRole } from '../server/role';
+import { currentRole } from '../server/gateway';
 
 export default async function Forbidden() {
   const t = await getTranslations('forbidden');

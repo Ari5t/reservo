@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import { currentRole } from '../server/role';
+import { currentRole } from '../server/gateway';
 import { signOutAction } from '../server/auth-actions';
 import { ACCESS_COOKIE } from '../server/session';
 import { Button } from './solune';

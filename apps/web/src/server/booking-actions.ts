@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { loginHref, safeNext } from '../lib/next-path';
+import { loginHref, safeNext } from '@reservo/web-session';
 import { callGateway } from './gateway';
 import { holdSlot } from './hold';
 import { ACCESS_COOKIE } from './session';

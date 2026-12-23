@@ -4,7 +4,7 @@ import { Card } from '../../../components/solune';
 import { BookingSummary } from '../../../components/booking-summary';
 import { Poller } from '../../../components/poller';
 import { getBooking } from '../../../server/data';
-import { unwrap } from '../../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 import { venueOf } from '../../../server/venue-lookup';
 
 // The expiry worker needs a moment after the hold ends before the status changes.

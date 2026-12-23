@@ -1,11 +1,11 @@
+import { safeNext } from '@reservo/web-session';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { AuthPanel } from '../../components/auth-panel';
-import { homeFor, parseBookingNext, safeNext } from '../../lib/next-path';
+import { homeFor, parseBookingNext } from '../../lib/next-path';
 import { bookingContext } from '../../server/booking-context';
-import { callGateway } from '../../server/gateway';
-import { currentRole } from '../../server/role';
+import { callGateway, currentRole } from '../../server/gateway';
 import { ACCESS_COOKIE } from '../../server/session';
 
 export async function generateMetadata() {

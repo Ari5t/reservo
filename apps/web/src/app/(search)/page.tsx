@@ -5,7 +5,7 @@ import { CourtCover } from '../../components/court-cover';
 import { Card } from '../../components/solune';
 import { parseCursors, withParams } from '../../lib/cursors';
 import { listVenues, type VenueSummary } from '../../server/data';
-import { unwrap } from '../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 
 const CATEGORY = /^[a-z][a-z0-9-]{1,39}$/;
 

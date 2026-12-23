@@ -1,4 +1,4 @@
-import { forwardedIp } from './forwarded';
+import { forwardedIp } from './forwarded.js';
 
 const headers = (init: Record<string, string>) => new Headers(init);
 

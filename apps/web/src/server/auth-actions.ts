@@ -2,10 +2,11 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { homeFor, parseBookingNext, safeNext } from '../lib/next-path';
+import { roleFromToken, safeNext, sessionCookies } from '@reservo/web-session';
+import { homeFor, parseBookingNext } from '../lib/next-path';
 import { callGateway } from './gateway';
 import { holdSlot } from './hold';
-import { ACCESS_COOKIE, REFRESH_COOKIE, roleFromToken, sessionCookies } from './session';
+import { ACCESS_COOKIE, cookieNames, REFRESH_COOKIE } from './session';
 
 export interface AuthFormState {
   error?:
@@ -27,7 +28,7 @@ async function signIn(email: string, password: string) {
   );
   if (outcome.kind !== 'ok') return outcome;
   const store = await cookies();
-  for (const c of sessionCookies(outcome.data)) store.set(c.name, c.value, c.options);
+  for (const c of sessionCookies(cookieNames, outcome.data)) store.set(c.name, c.value, c.options);
   return outcome;
 }
 

@@ -6,7 +6,7 @@ import { StatusBadge } from '../../components/status-badge';
 import { parseCursors, withParams } from '../../lib/cursors';
 import { formatMoney, formatPeriod } from '../../lib/format';
 import { listBookings, type Booking } from '../../server/data';
-import { unwrap } from '../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 import { venueOf } from '../../server/venue-lookup';
 
 export async function generateMetadata() {
