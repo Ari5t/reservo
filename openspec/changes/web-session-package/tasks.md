@@ -20,8 +20,9 @@
 
 ## 3. Integration checks
 
-- [ ] 3.1 Run `pnpm turbo run lint typecheck test build`, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0.
-- [ ] 3.2 Run the web app against the real local stack: sign in, delete the `rs_at` cookie, open `/bookings`, sign out. Verify the page loads with a new cookie pair and that signing out clears both. Record what ran in this task.
+- [x] 3.1 Run `pnpm turbo run lint typecheck test build`, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0.
+- [x] 3.2 Run the web app against the real local stack: sign in, delete the `rs_at` cookie, open `/bookings`, sign out. Verify the page loads with a new cookie pair and that signing out clears both. Record what ran in this task.
+  - Ran 2026-12-23: auth, catalog, booking, gateway (`GATEWAY_TRUST_PROXY=1`) and `next start` from fresh builds against the Docker stack, driven by a throwaway Playwright script as `client@reservo.local`. After deleting `rs_at`, `/bookings` answered 200 with the client's bookings and a new pair (both cookies changed, HttpOnly, Secure, Lax). Sign out went to `/` with no session cookies; the signed-out refresh token then led to `/login`.
 
 ## Workflow follow-up
 
