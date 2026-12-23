@@ -13,7 +13,7 @@ export const bookingCreateDto = z.strictObject({
   startsAt: offsetTimestamp,
 });
 
-const pagingQuery = {
+export const pagingQuery = {
   limit: z
     .string()
     .regex(/^\d+$/)

@@ -2,9 +2,9 @@
 
 ## 1. Contracts
 
-- [ ] 1.1 Add the staff roles and `staffRoles`, and give `user.registered` v1 its own enum (D1). Verify unit tests: `accessClaims` accepts `admin`; `user.registered` with role `admin` still fails.
-- [ ] 1.2 Add `user.blocked` v1 and `user.unblocked` v1 to the registry. Verify unit tests for both `event-contracts` scenarios.
-- [ ] 1.3 Add `accountType` to `registerDto`, and the DTOs and responses for change-password, staff and users (D4, D6, D8). Verify unit tests: default `client`, `accountType: "admin"` names `accountType`, staff `role: "superadmin"` names `role`, `limit` bounds.
+- [x] 1.1 Add the staff roles and `staffRoles`, and give `user.registered` v1 its own enum (D1). Verify unit tests: `accessClaims` accepts `admin`; `user.registered` with role `admin` still fails.
+- [x] 1.2 Add `user.blocked` v1 and `user.unblocked` v1 to the registry. Verify unit tests for both `event-contracts` scenarios.
+- [x] 1.3 Add `accountType` to `registerDto`, and the DTOs and responses for change-password, staff and users (D4, D6, D8). Verify unit tests: default `client`, `accountType: "admin"` names `accountType`, staff `role: "superadmin"` names `role`, `limit` bounds.
 
 ## 2. Auth: data and sessions
 

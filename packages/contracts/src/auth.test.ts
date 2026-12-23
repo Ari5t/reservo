@@ -1,5 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { accessClaims, loginDto, publicUser, refreshDto, registerDto, tokenPair } from './index.js';
+import {
+  accessClaims,
+  adminUserListQuery,
+  changePasswordDto,
+  createStaffDto,
+  loginDto,
+  parseEvent,
+  publicUser,
+  refreshDto,
+  registerDto,
+  tokenPair,
+} from './index.js';
 
 const fields = (result: {
   error?: { issues: { path: PropertyKey[]; code: string; keys?: string[] }[] };
@@ -32,6 +43,34 @@ describe('auth request DTOs', () => {
     expect(fields(registerDto.safeParse({ ...valid, role: 'operator' }))).toEqual(['role']);
   });
 
+  test('accountType defaults to client and refuses a staff role', () => {
+    expect(registerDto.parse(valid).accountType).toBe('client');
+    expect(fields(registerDto.safeParse({ ...valid, accountType: 'admin' }))).toEqual([
+      'accountType',
+    ]);
+  });
+
+  test('staff cannot be created as superadmin', () => {
+    expect(fields(createStaffDto.safeParse({ ...valid, role: 'superadmin' }))).toEqual(['role']);
+  });
+
+  test('the new password must differ from the current one', () => {
+    const body = { email: valid.email, currentPassword: 'a-long-password' };
+    expect(
+      fields(changePasswordDto.safeParse({ ...body, newPassword: 'a-long-password' })),
+    ).toEqual(['newPassword']);
+    expect(changePasswordDto.safeParse({ ...body, newPassword: 'another-password' }).success).toBe(
+      true,
+    );
+  });
+
+  test('the user list limit is 1 to 50', () => {
+    expect(adminUserListQuery.parse({ limit: '50' }).limit).toBe(50);
+    for (const limit of ['0', '51', 'x']) {
+      expect(fields(adminUserListQuery.safeParse({ limit }))).toEqual(['limit']);
+    }
+  });
+
   test('login and refresh bodies are validated too', () => {
     expect(fields(loginDto.safeParse({ email: 'ann@example.com' }))).toEqual(['password']);
     expect(fields(refreshDto.safeParse({}))).toEqual(['refreshToken']);
@@ -48,7 +87,7 @@ describe('auth responses', () => {
 
   test('publicUser accepts the API shape and rejects unknown roles and extra fields', () => {
     expect(publicUser.safeParse(user).success).toBe(true);
-    expect(publicUser.safeParse({ ...user, role: 'admin' }).success).toBe(false);
+    expect(publicUser.safeParse({ ...user, role: 'root' }).success).toBe(false);
     expect(publicUser.safeParse({ ...user, passwordHash: 'x' }).success).toBe(false);
   });
 
@@ -60,7 +99,33 @@ describe('auth responses', () => {
 
   test('accessClaims requires a known role', () => {
     expect(accessClaims.safeParse({ sub: 'u1', role: 'owner' }).success).toBe(true);
+    expect(accessClaims.safeParse({ sub: 'u1', role: 'admin' }).success).toBe(true);
     expect(accessClaims.safeParse({ sub: 'u1', role: 'root' }).success).toBe(false);
     expect(accessClaims.safeParse({ role: 'owner' }).success).toBe(false);
+  });
+});
+
+describe('user events', () => {
+  const event = (type: string, data: Record<string, unknown>) => ({
+    eventId: randomUUID(),
+    type,
+    version: 1,
+    occurredAt: new Date().toISOString(),
+    data,
+  });
+  const userId = randomUUID();
+
+  test('user.blocked and user.unblocked parse with only a userId', () => {
+    for (const type of ['user.blocked', 'user.unblocked']) {
+      expect(parseEvent(event(type, { userId })).data).toEqual({ userId });
+    }
+    expect(() =>
+      parseEvent(event('user.unblocked', { userId, email: 'ann@example.com' })),
+    ).toThrow();
+  });
+
+  test('user.registered v1 never carries a staff role', () => {
+    const data = { userId, email: 'ann@example.com', role: 'admin' };
+    expect(() => parseEvent(event('user.registered', data))).toThrow();
   });
 });
