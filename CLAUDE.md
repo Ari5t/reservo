@@ -22,6 +22,9 @@ AI: OpenRouter :free models only (50 requests/day) — never add paid providers.
   without asking. Then review its commits against tasks.md and the specs, run
   the tests, fix small issues or send the agent back, and only then archive
   and open the PR.
+- After a change's PR is merged, remind the user to run /compact (with a hint
+  on what to keep) or /clear before the next change. The plan and specs live
+  in files, so a clean session loses nothing.
 - /openspec-verify-change only for large changes; small ones rely on tests and CI.
 - Current scope: phase 2 is platform admin, business app and embeddable
   widgets (ADRs 0015–0017), then MCP + RAG; the AI agent is deferred
