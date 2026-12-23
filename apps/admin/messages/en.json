@@ -1,0 +1,162 @@
+{
+  "meta": { "title": "Reservo Admin" },
+  "header": {
+    "navigation": "Main",
+    "brand": "Reservo Admin",
+    "venues": "Venues",
+    "users": "Users",
+    "staff": "Staff",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "title": "Staff sign-in",
+    "signIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 10 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "credentials": "Email or password is incorrect",
+    "notAllowed": "This account can't sign in",
+    "unavailable": "We cannot reach the server right now. Try again in a moment.",
+    "mustChange": "The temporary password of {email} must be changed. Choose a new one.",
+    "changeAndSignIn": "Change password and sign in"
+  },
+  "forbidden": {
+    "appTitle": "This app is for Reservo staff",
+    "appBody": "Your account has no access here.",
+    "site": "Go to Reservo",
+    "signOut": "Sign out",
+    "roleTitle": "Your role can't open this page",
+    "roleBody": "Ask an admin if you need it.",
+    "queue": "Back to the moderation queue"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is nothing at this address.",
+    "home": "Go to the venues"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "We cannot reach the server right now. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "status": {
+    "pending": "Pending",
+    "active": "Active",
+    "rejected": "Rejected",
+    "suspended": "Suspended"
+  },
+  "venues": {
+    "title": "Venues",
+    "filter": "Filter by status",
+    "all": "All",
+    "caption": "Oldest first. Dates are in UTC.",
+    "name": "Name",
+    "category": "Category",
+    "status": "Status",
+    "created": "Created",
+    "queueEmpty": "Nothing is waiting for review.",
+    "empty": "No venues.",
+    "next": "Next page",
+    "first": "Back to first page"
+  },
+  "venue": {
+    "archived": "Archived",
+    "reason": "Reason:",
+    "ownerBlocked": "The owner's account was blocked",
+    "owner": "Owner's account",
+    "attributes": "Attributes",
+    "courts": "Courts",
+    "services": "Services",
+    "service": "{minutes} min, {price}. Courts: {courts}",
+    "rule": "{days}, {start}–{end}: {price}",
+    "hours": "Opening hours (venue's local time)",
+    "exceptions": "Exceptions (venue's local dates)",
+    "allCourts": "all courts",
+    "closed": "closed"
+  },
+  "decisions": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "rejectTitle": "Reject this venue?",
+    "suspendTitle": "Suspend this venue?",
+    "rejectConfirm": "Reject venue",
+    "suspendConfirm": "Suspend venue",
+    "reason": "Reason",
+    "reasonHint": "The owner will see it.",
+    "reasonError": "Enter a reason of up to 500 characters",
+    "cancel": "Cancel",
+    "errors": {
+      "not-allowed": "You are not allowed to do this.",
+      "already-decided": "This venue has already been decided.",
+      "invalid": "The server refused the request.",
+      "unavailable": "We cannot reach the server right now. Try again in a moment."
+    }
+  },
+  "confirm": {
+    "cancel": "Cancel",
+    "errors": {
+      "not-allowed": "You are not allowed to do this.",
+      "already-decided": "This account has changed. Reload the page.",
+      "invalid": "The server refused the request.",
+      "unavailable": "We cannot reach the server right now. Try again in a moment."
+    }
+  },
+  "users": {
+    "title": "Users",
+    "emailFilter": "Email contains",
+    "role": "Role",
+    "anyRole": "Any role",
+    "roles": { "client": "Client", "owner": "Owner", "operator": "Operator" },
+    "search": "Search",
+    "showAll": "Show all users",
+    "caption": "Newest first. Dates are in UTC.",
+    "email": "Email",
+    "created": "Created",
+    "status": "Status",
+    "action": "Action",
+    "blocked": "Blocked",
+    "empty": "No account matches.",
+    "next": "Next page",
+    "first": "Back to first page",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockTitle": "Block {email}?",
+    "unblockTitle": "Unblock {email}?",
+    "blockBody": "Their sessions end. If they are an owner, their venues are taken down.",
+    "unblockBody": "They can sign in again. An owner's venues stay down.",
+    "blockConfirm": "Block account",
+    "unblockConfirm": "Unblock account"
+  },
+  "staff": {
+    "title": "Staff",
+    "caption": "Oldest first. Dates are in UTC.",
+    "email": "Email",
+    "role": "Role",
+    "roles": { "superadmin": "Superadmin", "admin": "Admin", "moderator": "Moderator" },
+    "createdOn": "Created",
+    "status": "Status",
+    "action": "Action",
+    "deactivated": "Deactivated",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate {email}?",
+    "deactivateBody": "Their sessions end. This cannot be undone.",
+    "deactivateConfirm": "Deactivate account",
+    "newTitle": "New staff account",
+    "password": "Temporary password",
+    "passwordHint": "At least 10 characters. It must be changed at first sign-in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "create": "Create account",
+    "created": "Account {email} created. They must change the password at first sign-in.",
+    "emailTaken": "This email is already registered",
+    "errors": {
+      "not-allowed": "You are not allowed to do this.",
+      "unavailable": "We cannot reach the server right now. Try again in a moment."
+    }
+  }
+}

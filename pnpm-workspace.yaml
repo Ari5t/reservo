@@ -94,6 +94,11 @@ allowBuilds:
   protobufjs: false
   ssh2: false
 
+# openapi-typescript asks for supports-color 10 and the rest of the tree uses 8. Two copies give two
+# copies of next, and then cookies() can fail outside its request scope.
+overrides:
+  'openapi-typescript>supports-color': ^8.1.1
+
 # openapi-typescript 7 declares typescript ^5 but works with 6 (its generated output is plain types).
 peerDependencyRules:
   allowedVersions:

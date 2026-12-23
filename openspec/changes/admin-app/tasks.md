@@ -9,14 +9,14 @@
 
 ## 2. App shell
 
-- [ ] 2.1 Create the `apps/admin` workspace: scripts, configs, layout, i18n, `not-found`, `error`, configuration with `GATEWAY_URL` and `WEB_URL`, headers of D9, `ADMIN_PORT` and `WEB_URL` in `.env.example`. Verify `pnpm install --frozen-lockfile` passes, the lockfile has exactly one `next@<version>(...)` snapshot without a manual edit (D8), a unit test covers the configuration, and `pnpm --filter @reservo/admin build` succeeds.
-- [ ] 2.2 Add the stub gateway and Playwright setup (D10). Verify an end-to-end test that a missing `WEB_URL` stops the app at start and one that a page response forbids framing.
-- [ ] 2.3 Add `src/lib/permissions.ts` (D5). Verify a unit test over every role and status, and every pair of roles, against the ADR 0017 table.
+- [x] 2.1 Create the `apps/admin` workspace: scripts, configs, layout, i18n, `not-found`, `error`, configuration with `GATEWAY_URL` and `WEB_URL`, headers of D9, `ADMIN_PORT` and `WEB_URL` in `.env.example`. Verify `pnpm install --frozen-lockfile` passes, the lockfile has exactly one `next@<version>(...)` snapshot without a manual edit (D8), a unit test covers the configuration, and `pnpm --filter @reservo/admin build` succeeds.
+- [x] 2.2 Add the stub gateway and Playwright setup (D10). Verify an end-to-end test that a missing `WEB_URL` stops the app at start and one that a page response forbids framing.
+- [x] 2.3 Add `src/lib/permissions.ts` (D5). Verify a unit test over every role and status, and every pair of roles, against the ADR 0017 table.
 
 ## 3. Sign-in
 
-- [ ] 3.1 Add the session wiring (`ra` prefix, proxy), `/login`, sign-out, the console layout, the navigation and the forbidden page (D4). Verify end-to-end tests for every scenario of "Staff sign-in", "Failed sign-in", "Staff only", "Separate session" and "Pages by role", with an axe check of `/login` and both variants of the forbidden page. For "Signed in to both apps", check that signing out leaves `rs_` cookies set by the test alone.
-- [ ] 3.2 Add the temporary password step (D3). Verify end-to-end tests for both scenarios of "Change the temporary password", that neither password is in the URL, a cookie or the server's response, and an axe check of the step.
+- [x] 3.1 Add the session wiring (`ra` prefix, proxy), `/login`, sign-out, the console layout, the navigation and the forbidden page (D4). Verify end-to-end tests for every scenario of "Staff sign-in", "Failed sign-in", "Staff only", "Separate session" and "Pages by role", with an axe check of `/login` and both variants of the forbidden page. For "Signed in to both apps", check that signing out leaves `rs_` cookies set by the test alone.
+- [x] 3.2 Add the temporary password step (D3). Verify end-to-end tests for both scenarios of "Change the temporary password", that neither password is in the URL, a cookie or the server's response, and an axe check of the step.
 
 ## 4. Venues
 
