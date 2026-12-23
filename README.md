@@ -17,6 +17,7 @@ It is a portfolio project built to production standards: microservices that own 
 ```mermaid
 flowchart TB
   WEB["apps/web<br/>Next.js, clients"]
+  ADMIN["apps/admin<br/>Next.js, platform staff"]
   GW["API gateway<br/>JWT, roles, rate limit,<br/>idempotency, OpenAPI"]
   subgraph Services["NestJS services, one PostgreSQL database each"]
     AUTH[Auth]
@@ -29,6 +30,7 @@ flowchart TB
   STRIPE["Stripe<br/>test mode"]
   REDIS["Redis<br/>cache, rate limit, idempotency"]
   WEB --> GW
+  ADMIN --> GW
   GW --> AUTH & CAT & BOOK & PAY
   AUTH & CAT & BOOK & PAY <--> BUS
   BUS --> NOTIF
@@ -38,7 +40,7 @@ flowchart TB
 
 - **The gateway is the only entry point.** It checks the access token and the route's roles, rate-limits per IP and per user, replays idempotent responses and publishes one OpenAPI document; the typed client in `packages/api-client` is generated from it.
 - **Services never read each other's databases.** Each has its own database and login role. Synchronous calls go over HTTP; state changes spread as events (`user.registered`, `venue.updated`, `booking.*`, `payment.*`) whose Zod schemas live in `packages/contracts`.
-- **The web app's server is the only gateway client** ([ADR 0011](docs/adr/0011-web-app-data-and-session.md)). Tokens live in `HttpOnly` cookies; the browser never sees a token or the gateway.
+- **The web apps' servers are the only gateway clients** ([ADR 0011](docs/adr/0011-web-app-data-and-session.md)). Tokens live in `HttpOnly` cookies; the browser never sees a token or the gateway.
 
 | Service       | Owns                                                                        | Port |
 | ------------- | --------------------------------------------------------------------------- | ---- |
@@ -81,7 +83,7 @@ The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 ## Running locally
 
-Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web app has its own guide in [apps/web/README.md](apps/web/README.md).
+Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web and admin apps have their own guides in [apps/web/README.md](apps/web/README.md) and [apps/admin/README.md](apps/admin/README.md).
 
 ### Prerequisites
 
@@ -161,7 +163,7 @@ The service listens on `http://localhost:3001`. The seed creates `client@reservo
 | `POST /admin/staff`                | `{ email, password, role }`               | `201` staff account with a temporary password               |
 | `GET /admin/staff`                 |                                           | `200` `{ items }`                                           |
 | `POST /admin/staff/:id/deactivate` |                                           | `200` staff account                                         |
-| `GET /admin/users`                 | `role`, `email`, `limit`, `cursor`        | `200` `{ items, nextCursor }` of non-staff accounts         |
+| `GET /admin/users`                 | `id`, `role`, `email`, `limit`, `cursor`  | `200` `{ items, nextCursor }` of non-staff accounts         |
 | `POST /admin/users/:id/block`      |                                           | `200` user                                                  |
 | `POST /admin/users/:id/unblock`    |                                           | `200` user                                                  |
 
@@ -287,7 +289,7 @@ The single public entry point (port 3000). It forwards the routes listed in `ser
 - replays `POST` responses for a repeated `Idempotency-Key` for 24 hours, and forwards the key to the upstream on idempotent routes;
 - returns every error as `application/problem+json` with a `requestId`.
 
-Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md). The web app in `apps/web` is its only browser-facing client; run the gateway with `GATEWAY_TRUST_PROXY=1` in front of it (see [apps/web/README.md](apps/web/README.md)).
+Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md). Its clients are the servers of `apps/web` and `apps/admin`, not browsers; run the gateway with `GATEWAY_TRUST_PROXY=1` behind them (see [apps/web/README.md](apps/web/README.md)).
 
 With Auth, Catalog, Booking and Payments running (above), start Redis (`pnpm infra:up` already did) and the gateway:
 
@@ -344,7 +346,8 @@ Measured on an Apple M1 (8 cores, 8 GB), all services as host processes and Post
 
 ```text
 apps/web               Next.js client app: search, slot picker, payment, My bookings (see apps/web/README.md)
-apps/business, apps/admin  owner and staff apps (phase 2)
+apps/admin             Next.js staff app: venue moderation, user blocking, staff accounts (see apps/admin/README.md)
+apps/business          owner app (phase 2)
 services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/web-session   sign-in session shared by the Next.js apps: gateway client, refresh proxy, cookies

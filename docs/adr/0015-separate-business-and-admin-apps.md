@@ -24,3 +24,7 @@ Phase 1 put the owner dashboard in a `(dashboard)` route group of `apps/web`: on
 - **Alternatives rejected:**
   - Keep route groups in `apps/web`: one deploy, but staff screens ship with the public site and role checks are the only wall.
   - One app per role group but shared cookies on a parent domain: brings back the cross-app session leak the split is meant to remove.
+
+## Update: the admin app exists (change `admin-app`)
+
+`apps/admin` runs on port 3102 with the `ra` cookie prefix. From `@reservo/web-session` it takes the gateway client, the refresh proxy, `startSession` and `endSession`, `unwrap` and `safeNext`. It copies about 150 lines of boilerplate from `apps/web` (global styles, the Solune client boundary, the locale provider, instrumentation, the `next-intl` setup, `formatMoney`), which hold no security logic; `apps/business` will be the third copy and should decide whether they become a package. Its proxy does not redirect a server action, because the browser cannot follow that; the action redirects to sign-in itself. `apps/business` does not exist yet, so `/dashboard` is still in `apps/web`.
