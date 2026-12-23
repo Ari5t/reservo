@@ -310,3 +310,89 @@ test('hold, pay by signed webhook through the gateway, and the booking is confir
       'confirmed',
   );
 });
+
+/** An admin who has already replaced the temporary password, created by the seeded superadmin. */
+async function signedInAdmin() {
+  await seed(auth.config, SEED_ENV);
+  const root = await login('superadmin@reservo.local', SEED_ENV.SEED_SUPERADMIN_PASSWORD);
+  await request(gateway.url)
+    .post('/admin/staff')
+    .set('authorization', `Bearer ${root.accessToken}`)
+    .send({ email: 'admin@reservo.local', password: 'temporary-password', role: 'admin' })
+    .expect(201);
+  const refused = await request(gateway.url)
+    .post('/auth/login')
+    .send({ email: 'admin@reservo.local', password: 'temporary-password' })
+    .expect(403);
+  expect(refused.body).toMatchObject({ type: 'password-change-required' });
+  const res = await request(gateway.url)
+    .post('/auth/change-password')
+    .send({
+      email: 'admin@reservo.local',
+      currentPassword: 'temporary-password',
+      newPassword: 'a-permanent-password',
+    })
+    .expect(200);
+  return { authorization: `Bearer ${res.body.accessToken as string}` };
+}
+
+test('an admin blocks a client, who can then no longer log in', async () => {
+  const admin = await signedInAdmin();
+  const found = await request(gateway.url)
+    .get('/admin/users')
+    .query({ email: 'client@' })
+    .set(admin)
+    .expect(200);
+  const [client] = found.body.items as { id: string }[];
+  const blocked = await request(gateway.url)
+    .post(`/admin/users/${client!.id}/block`)
+    .set(admin)
+    .expect(200);
+  expect(blocked.body).toMatchObject({ id: client!.id, blockedAt: expect.any(String) });
+  const refused = await request(gateway.url)
+    .post('/auth/login')
+    .send({ email: 'client@reservo.local', password: SEED_ENV.SEED_CLIENT_PASSWORD })
+    .expect(403);
+  expect(refused.body).toMatchObject({ type: 'account-blocked' });
+});
+
+test('a client and a moderator get 403 on the user list', async () => {
+  const admin = await signedInAdmin();
+  const client = await login('client@reservo.local', SEED_ENV.SEED_CLIENT_PASSWORD);
+  await request(gateway.url)
+    .post('/admin/staff')
+    .set(admin)
+    .send({ email: 'mod@reservo.local', password: 'temporary-password', role: 'moderator' })
+    .expect(201);
+  const moderator = await request(gateway.url)
+    .post('/auth/change-password')
+    .send({
+      email: 'mod@reservo.local',
+      currentPassword: 'temporary-password',
+      newPassword: 'a-permanent-password',
+    })
+    .expect(200);
+  for (const token of [client.accessToken, moderator.body.accessToken as string]) {
+    await request(gateway.url)
+      .get('/admin/users')
+      .set('authorization', `Bearer ${token}`)
+      .expect(403);
+  }
+});
+
+test('a password change with an Idempotency-Key leaves no token in Redis', async () => {
+  await seed(auth.config, SEED_ENV);
+  await redis.cli('FLUSHALL');
+  const res = await request(gateway.url)
+    .post('/auth/change-password')
+    .set('idempotency-key', randomUUID())
+    .send({
+      email: 'client@reservo.local',
+      currentPassword: SEED_ENV.SEED_CLIENT_PASSWORD,
+      newPassword: 'a-permanent-password',
+    })
+    .expect(200);
+  expect(res.body.refreshToken).toEqual(expect.any(String));
+  // Only the rate limit counters may exist: nothing stores a response.
+  expect(await redis.cli('KEYS', 'idem*')).toBe('');
+});

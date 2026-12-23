@@ -1,4 +1,11 @@
 import {
+  adminUser,
+  adminUserList,
+  adminUserListQuery,
+  changePasswordDto,
+  createStaffDto,
+  staffAccount,
+  staffList,
   availabilityJson,
   bookingCreateDto,
   bookingJson,
@@ -329,6 +336,65 @@ const catalogRoutes: Route[] = [
   ),
 ];
 
+const ADMINS = ['superadmin', 'admin'] as const;
+/** A staff-only Auth route. Only the create takes `Idempotency-Key`; no response has credentials. */
+const admin = (
+  method: HttpMethod,
+  path: string,
+  summary: string,
+  responses: Route['responses'],
+  extra: Partial<Pick<Route, 'request' | 'query' | 'idempotent'>> = {},
+): Route => ({
+  method,
+  path,
+  upstream: 'auth',
+  access: ADMINS,
+  summary,
+  tag: 'admin',
+  responses,
+  ...extra,
+});
+const noStaff = { description: 'No such staff account' };
+const noUser = { description: 'No such user' };
+
+const adminRoutes: Route[] = [
+  admin(
+    'POST',
+    '/admin/staff',
+    'Create a staff account with a temporary password',
+    {
+      201: { description: 'The new account', schema: staffAccount },
+      409: { description: 'Email already registered' },
+    },
+    { request: createStaffDto, idempotent: true },
+  ),
+  admin('GET', '/admin/staff', 'Every staff account, oldest first', {
+    200: { description: 'The staff', schema: staffList },
+  }),
+  admin('POST', '/admin/staff/:id/deactivate', 'Deactivate a staff account', {
+    200: { description: 'The deactivated account', schema: staffAccount },
+    404: noStaff,
+  }),
+  admin(
+    'GET',
+    '/admin/users',
+    'Client and owner accounts, newest first',
+    {
+      200: { description: 'A page of users', schema: adminUserList },
+      400: { description: 'Invalid query' },
+    },
+    { query: adminUserListQuery },
+  ),
+  admin('POST', '/admin/users/:id/block', 'Block a user', {
+    200: { description: 'The blocked account', schema: adminUser },
+    404: noUser,
+  }),
+  admin('POST', '/admin/users/:id/unblock', 'Unblock a user', {
+    200: { description: 'The unblocked account', schema: adminUser },
+    404: noUser,
+  }),
+];
+
 /** Every public route. Anything not listed here is 404 at the gateway. */
 export const routes: readonly Route[] = [
   {
@@ -337,7 +403,7 @@ export const routes: readonly Route[] = [
     upstream: 'auth',
     access: 'public',
     idempotent: true,
-    summary: 'Create a client account',
+    summary: 'Create a client or owner account',
     tag: 'auth',
     request: registerDto,
     responses: {
@@ -353,7 +419,24 @@ export const routes: readonly Route[] = [
     summary: 'Log in and get a token pair',
     tag: 'auth',
     request: loginDto,
-    responses: { 200: { description: 'Access and refresh tokens', schema: tokenPair } },
+    responses: {
+      200: { description: 'Access and refresh tokens', schema: tokenPair },
+      403: { description: 'Problem type `account-blocked` or `password-change-required`' },
+    },
+  },
+  {
+    method: 'POST',
+    path: '/auth/change-password',
+    upstream: 'auth',
+    access: 'public',
+    summary: 'Change a password and get a new token pair',
+    tag: 'auth',
+    request: changePasswordDto,
+    responses: {
+      200: { description: 'A new token pair', schema: tokenPair },
+      401: { description: 'Wrong email or password' },
+      403: { description: 'The account is blocked (problem type `account-blocked`)' },
+    },
   },
   {
     method: 'POST',
@@ -384,6 +467,7 @@ export const routes: readonly Route[] = [
     tag: 'auth',
     responses: { 200: { description: 'The caller', schema: publicUser } },
   },
+  ...adminRoutes,
   ...catalogRoutes,
   ...bookingRoutes,
   ...paymentRoutes,

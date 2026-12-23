@@ -12,7 +12,14 @@ const route = (method: Route['method'], path: string): Route => ({
 
 test('matches method and path', () => {
   expect(matchRoute(routes, 'POST', '/auth/register')?.path).toBe('/auth/register');
-  expect(matchRoute(routes, 'GET', '/auth/me')?.access).toEqual(['client', 'owner', 'operator']);
+  expect(matchRoute(routes, 'GET', '/auth/me')?.access).toEqual([
+    'client',
+    'owner',
+    'operator',
+    'superadmin',
+    'admin',
+    'moderator',
+  ]);
 });
 
 test('a wrong method or unknown path does not match', () => {
@@ -28,7 +35,7 @@ test('path parameters match one segment', () => {
 });
 
 test('token-issuing routes never accept Idempotency-Key', () => {
-  for (const path of ['/auth/login', '/auth/refresh', '/auth/logout']) {
+  for (const path of ['/auth/login', '/auth/refresh', '/auth/logout', '/auth/change-password']) {
     expect(matchRoute(routes, 'POST', path)?.idempotent).toBeFalsy();
   }
   expect(matchRoute(routes, 'POST', '/auth/register')?.idempotent).toBe(true);
@@ -80,4 +87,20 @@ test('payments: clients read their payment; the webhook is public and forwards t
   expect(routes.filter((r) => r.forwardHeaders).map((r) => r.path)).toEqual([
     '/payments/webhooks/stripe',
   ]);
+});
+
+test('staff routes go to Auth for superadmin and admin; only creating takes Idempotency-Key', () => {
+  for (const [method, path] of [
+    ['POST', '/admin/staff'],
+    ['GET', '/admin/staff'],
+    ['POST', '/admin/staff/s1/deactivate'],
+    ['GET', '/admin/users'],
+    ['POST', '/admin/users/u1/block'],
+    ['POST', '/admin/users/u1/unblock'],
+  ] as const) {
+    const found = matchRoute(routes, method, path);
+    expect(found).toMatchObject({ upstream: 'auth', access: ['superadmin', 'admin'] });
+    expect(Boolean(found?.idempotent)).toBe(method === 'POST' && path === '/admin/staff');
+  }
+  expect(matchRoute(routes, 'POST', '/auth/change-password')?.access).toBe('public');
 });

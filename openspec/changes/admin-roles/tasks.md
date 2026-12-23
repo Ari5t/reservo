@@ -26,10 +26,10 @@
 
 ## 5. Gateway and client
 
-- [ ] 5.1 Add the routes (D7), regenerate `openapi.json` and the API client, and update the role lists in the existing tests and `client.typecheck.ts`. Verify:
+- [x] 5.1 Add the routes (D7), regenerate `openapi.json` and the API client, and update the role lists in the existing tests and `client.typecheck.ts`. Verify:
   - the route table test covers access and idempotency of every new route;
   - the OpenAPI and client sync tests pass.
-- [ ] 5.2 Add end-to-end tests against a real Auth: an admin blocks a client; a client and a moderator get `403` on `GET /admin/users`; `/auth/change-password` leaves no token in Redis.
+- [x] 5.2 Add end-to-end tests against a real Auth: an admin blocks a client; a client and a moderator get `403` on `GET /admin/users`; `/auth/change-password` leaves no token in Redis.
 
 ## 6. Web
 
