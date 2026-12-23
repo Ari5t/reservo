@@ -2,14 +2,14 @@
 
 ## 1. Contracts
 
-- [ ] 1.1 Add the optional `cancelledBy` and `reason` to `booking.cancelled` v1, `cancelledBy` and `cancelReason` to `bookingJson`, and schemas for the cancellation body and the bulk answer (D1, D2). Verify unit tests for every scenario of "booking.cancelled says who and why", a reason that is blank, padded, 500 and 501 characters long, and that the existing contract tests pass.
+- [x] 1.1 Add the optional `cancelledBy` and `reason` to `booking.cancelled` v1, `cancelledBy` and `cancelReason` to `bookingJson`, and schemas for the cancellation body and the bulk answer (D1, D2). Verify unit tests for every scenario of "booking.cancelled says who and why", a reason that is blank, padded, 500 and 501 characters long, and that the existing contract tests pass.
 
 ## 2. Booking
 
-- [ ] 2.1 Add the migration with the two nullable columns and pass who and why through `transition()` into the row and the event; the client's cancellation records `client` (D2). Verify integration tests for both scenarios of "Who cancelled and why" and for "Cancelled by the venue" of "Read own bookings", and that the migration applies to a database with cancelled bookings.
-- [ ] 2.2 Add `cancelForVenue` and the owner route (D3, D4). Verify integration tests for every scenario of "Owner cancels a booking" and "Bookings that can no longer be cancelled", including a client token (`403`).
-- [ ] 2.3 Add the staff controller with the list and the single cancellation, and move the ownership check out of `listForVenue` (D3). Verify integration tests for every scenario of "Venue bookings for staff" and "Staff cancel a booking", with Catalog stopped, and that the owner list tests pass unchanged.
-- [ ] 2.4 Add the bulk cancellation in batches (D5). Verify integration tests for every scenario of "Staff cancel a venue's future bookings", the roles that get `403`, and a run that fails after its first batch and is finished by a repeat, with one event per booking.
+- [x] 2.1 Add the migration with the two nullable columns and pass who and why through `transition()` into the row and the event; the client's cancellation records `client` (D2). Verify integration tests for both scenarios of "Who cancelled and why" and for "Cancelled by the venue" of "Read own bookings", and that the migration applies to a database with cancelled bookings.
+- [x] 2.2 Add `cancelForVenue` and the owner route (D3, D4). Verify integration tests for every scenario of "Owner cancels a booking" and "Bookings that can no longer be cancelled", including a client token (`403`).
+- [x] 2.3 Add the staff controller with the list and the single cancellation, and move the ownership check out of `listForVenue` (D3). Verify integration tests for every scenario of "Venue bookings for staff" and "Staff cancel a booking", with Catalog stopped, and that the owner list tests pass unchanged.
+- [x] 2.4 Add the bulk cancellation in batches (D5). Verify integration tests for every scenario of "Staff cancel a venue's future bookings", the roles that get `403`, and a run that fails after its first batch and is finished by a repeat, with one event per booking.
 - [ ] 2.5 Write ADR 0018, add the row to the table of ADR 0017, and update the event and booking parts of `docs/architecture.md` (D9). Verify `pnpm format:check` passes.
 
 ## 3. Consumers

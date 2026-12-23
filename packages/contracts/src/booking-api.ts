@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bookingStatuses } from './booking.js';
+import { bookingStatuses, cancellers } from './booking.js';
 
 const offsetTimestamp = z.iso.datetime({ offset: true });
 
@@ -12,6 +12,9 @@ export const bookingCreateDto = z.strictObject({
   resourceId: z.uuid(),
   startsAt: offsetTimestamp,
 });
+
+/** Why the venue or staff cancel; the client reads it. */
+export const bookingCancelDto = z.strictObject({ reason: z.string().trim().min(1).max(500) });
 
 export const pagingQuery = {
   limit: z
@@ -32,6 +35,7 @@ export const ownerBookingListQuery = z.strictObject({
 });
 
 export type BookingCreateDto = z.infer<typeof bookingCreateDto>;
+export type BookingCancelDto = z.infer<typeof bookingCancelDto>;
 export type BookingListQuery = z.infer<typeof bookingListQuery>;
 export type OwnerBookingListQuery = z.infer<typeof ownerBookingListQuery>;
 
@@ -49,7 +53,11 @@ export const bookingJson = z.strictObject({
   price: z.number().int(),
   currency: z.string(),
   createdAt: offsetTimestamp,
+  cancelledBy: z.enum(cancellers).nullable(),
+  cancelReason: z.string().nullable(),
 });
+/** How many bookings a bulk cancellation cancelled. */
+export const bulkCancelJson = z.strictObject({ cancelled: z.number().int().nonnegative() });
 export const bookingListJson = z.strictObject({
   items: z.array(bookingJson),
   nextCursor: z.string().nullable(),
@@ -57,3 +65,4 @@ export const bookingListJson = z.strictObject({
 
 export type BookingJson = z.infer<typeof bookingJson>;
 export type BookingListJson = z.infer<typeof bookingListJson>;
+export type BulkCancelJson = z.infer<typeof bulkCancelJson>;

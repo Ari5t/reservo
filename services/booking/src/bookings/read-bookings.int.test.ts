@@ -62,6 +62,8 @@ test('the list is private and newest first', async () => {
   expect(res.body.nextCursor).toBeNull();
   expect(Object.keys(res.body.items[0]).sort()).toEqual(
     [
+      'cancelReason',
+      'cancelledBy',
       'createdAt',
       'currency',
       'endsAt',

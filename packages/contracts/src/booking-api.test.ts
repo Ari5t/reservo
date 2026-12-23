@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { bookingCreateDto, bookingListQuery, ownerBookingListQuery } from './index.js';
+import {
+  bookingCancelDto,
+  bookingCreateDto,
+  bookingListQuery,
+  ownerBookingListQuery,
+  parseEvent,
+} from './index.js';
 
 const body = () => ({
   venueId: randomUUID(),
@@ -57,4 +63,49 @@ describe('ownerBookingListQuery', () => {
       expect(ownerBookingListQuery.safeParse(query).success).toBe(false);
     },
   );
+});
+
+describe('bookingCancelDto', () => {
+  test('a padded reason is trimmed; 500 characters pass', () => {
+    expect(bookingCancelDto.parse({ reason: '  Flooded ' })).toEqual({ reason: 'Flooded' });
+    expect(bookingCancelDto.safeParse({ reason: 'a'.repeat(500) }).success).toBe(true);
+  });
+
+  test.each([{}, { reason: '' }, { reason: '   ' }, { reason: 'a'.repeat(501) }])(
+    'rejects %j naming reason',
+    (body) => {
+      expect(paths(bookingCancelDto.safeParse(body))).toEqual(['reason']);
+    },
+  );
+});
+
+describe('booking.cancelled says who and why', () => {
+  const event = (extra: object) => ({
+    eventId: randomUUID(),
+    type: 'booking.cancelled',
+    version: 1,
+    occurredAt: '2027-01-10T12:00:00Z',
+    data: {
+      bookingId: randomUUID(),
+      venueId: randomUUID(),
+      resourceId: randomUUID(),
+      startsAt: '2027-01-15T18:00:00Z',
+      endsAt: '2027-01-15T19:00:00Z',
+      ...extra,
+    },
+  });
+
+  test('cancelled by the owner with a reason parses', () => {
+    expect(() =>
+      parseEvent(event({ cancelledBy: 'owner', reason: 'Court flooded' })),
+    ).not.toThrow();
+  });
+
+  test('an event from before the new fields parses', () => {
+    expect(() => parseEvent(event({}))).not.toThrow();
+  });
+
+  test('an unknown canceller fails naming cancelledBy', () => {
+    expect(() => parseEvent(event({ cancelledBy: 'robot' }))).toThrow(/cancelledBy/);
+  });
 });

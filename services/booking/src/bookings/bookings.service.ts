@@ -4,10 +4,12 @@ import type {
   BookingJson,
   BookingListJson,
   BookingListQuery,
+  BulkCancelJson,
+  Canceller,
   OwnerBookingListQuery,
 } from '@reservo/contracts';
 import { newEvent, recordEvent } from '@reservo/messaging';
-import { and, desc, eq, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lte, sql } from 'drizzle-orm';
 import { CatalogClient, slotUnavailable } from '../catalog/catalog-client.js';
 import { ProblemException } from '../common/problem.js';
 import { EXCLUSION_VIOLATION, pgCode, UNIQUE_VIOLATION } from '../common/pg-errors.js';
@@ -21,6 +23,15 @@ import { recordTransition, transition } from './transitions.js';
 
 /** How long an unpaid hold blocks its slot. */
 export const HOLD_MINUTES = 10;
+
+/** Rows a bulk cancellation commits at once. */
+export const CANCEL_BATCH = 100;
+
+/** Who cancels on behalf of the venue, never the client. */
+type VenueCanceller = Exclude<Canceller, 'client'>;
+
+const notStarted = (now: Date) =>
+  sql`lower(${bookings.period}) > ${now.toISOString()}::timestamptz`;
 
 @Injectable()
 export class BookingsService {
@@ -134,15 +145,89 @@ export class BookingsService {
         'cancelled',
         now,
         eq(bookings.userId, userId),
+        { by: 'client' },
       ),
     );
     if (cancelled) return toBookingJson(cancelled);
     // Not moved: it is already final, or it is not this user's.
     const current = await this.get(userId, bookingId);
-    if (current.status === 'expired') {
-      throw new ProblemException(409, 'booking-expired', 'The hold expired; book the slot again.');
-    }
+    if (current.status === 'expired') throw bookingExpired();
     return current;
+  }
+
+  /**
+   * Cancels one booking of a venue that has not started, for its owner or staff. The caller
+   * has already been checked. Repeating it is fine.
+   */
+  async cancelForVenue(
+    venueId: string,
+    bookingId: string,
+    by: VenueCanceller,
+    reason: string,
+  ): Promise<BookingJson> {
+    const now = this.clock();
+    const ofVenue = eq(bookings.venueId, venueId);
+    const cancelled = await this.db.transaction((tx) =>
+      transition(
+        tx,
+        bookingId,
+        ['held', 'confirmed'],
+        'cancelled',
+        now,
+        // In the update itself, so a booking cannot start between a check and the write.
+        and(ofVenue, notStarted(now)),
+        { by, reason },
+      ),
+    );
+    if (cancelled) return toBookingJson(cancelled);
+    const [current] = await this.db
+      .select()
+      .from(bookings)
+      .where(and(eq(bookings.id, bookingId), ofVenue));
+    if (!current) throw new NotFoundException();
+    if (current.status === 'expired') throw bookingExpired();
+    if (current.status === 'cancelled') return toBookingJson(current);
+    throw new ProblemException(409, 'booking-started', 'The booking has already started.');
+  }
+
+  /**
+   * Cancels every booking of the venue that has not started. Each batch commits on its own, so
+   * a run that is cut short keeps what it did and a repeat finishes the rest.
+   */
+  async cancelAllForVenue(venueId: string, reason: string): Promise<BulkCancelJson> {
+    let cancelled = 0;
+    for (;;) {
+      const count = await this.cancelBatch(venueId, reason);
+      cancelled += count;
+      if (count < CANCEL_BATCH) return { cancelled };
+    }
+  }
+
+  private cancelBatch(venueId: string, reason: string): Promise<number> {
+    const now = this.clock();
+    return this.db.transaction(async (tx) => {
+      // The lock settles a race with a client's own cancellation: their row drops out here.
+      const due = await tx
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(
+          and(
+            eq(bookings.venueId, venueId),
+            inArray(bookings.status, ['held', 'confirmed']),
+            notStarted(now),
+          ),
+        )
+        .orderBy(asc(bookings.id))
+        .limit(CANCEL_BATCH)
+        .for('update');
+      for (const { id } of due) {
+        await transition(tx, id, ['held', 'confirmed'], 'cancelled', now, undefined, {
+          by: 'staff',
+          reason,
+        });
+      }
+      return due.length;
+    });
   }
 
   /** The caller's bookings in every state, newest first. */
@@ -170,15 +255,10 @@ export class BookingsService {
   }
 
   /**
-   * A venue's bookings for its owner, every status, from `query.from` (default: now) by start
-   * time. Catalog must first confirm the caller owns the venue (404 if not, 503 if it cannot say).
+   * A venue's bookings, every status, from `query.from` (default: now) by start time. The
+   * caller has already been checked.
    */
-  async listForVenue(
-    venueId: string,
-    authorization: string,
-    query: OwnerBookingListQuery,
-  ): Promise<BookingListJson> {
-    await this.catalog.assertOwner(venueId, authorization);
+  async listForVenue(venueId: string, query: OwnerBookingListQuery): Promise<BookingListJson> {
     const limit = query.limit ?? 20;
     const from = query.from ? new Date(query.from) : this.clock();
     const after = query.cursor ? decodeStartCursor(query.cursor) : undefined;
@@ -225,6 +305,9 @@ export class BookingsService {
     return row;
   }
 }
+
+const bookingExpired = () =>
+  new ProblemException(409, 'booking-expired', 'The hold expired; book the slot again.');
 
 function replay(stored: BookingRow, hash: string): BookingJson {
   if (stored.requestHash !== hash) {

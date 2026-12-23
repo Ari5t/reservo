@@ -13,4 +13,6 @@ export const toBookingJson = (row: BookingRow): BookingJson => ({
   price: row.price,
   currency: row.currency,
   createdAt: row.createdAt.toISOString(),
+  cancelledBy: row.cancelledBy,
+  cancelReason: row.cancelReason,
 });
