@@ -8,10 +8,10 @@
 
 ## 2. Auth: data and sessions
 
-- [ ] 2.1 Add the columns, the index and the hand-edited migration (D2). Verify integration tests: migrating a database with existing users at `0000` keeps their roles; a second superadmin row is rejected.
-- [ ] 2.2 Register with `accountType`, and record no event for staff roles. Verify integration tests for every "Registration" scenario.
-- [ ] 2.3 Add the login states and the `blocked_at` check in refresh (D4, D5). Verify integration tests for "Temporary password" and "Blocked users cannot get a session", including the race scenario with a refresh token inserted after the block.
-- [ ] 2.4 Add `POST /auth/change-password` (D4). Verify integration tests for every "Change password" scenario, and extend the clean-logs test so that `currentPassword` and `newPassword` never appear in logs.
+- [x] 2.1 Add the columns, the index and the hand-edited migration (D2). Verify integration tests: migrating a database with existing users at `0000` keeps their roles; a second superadmin row is rejected.
+- [x] 2.2 Register with `accountType`, and record no event for staff roles. Verify integration tests for every "Registration" scenario.
+- [x] 2.3 Add the login states and the `blocked_at` check in refresh (D4, D5). Verify integration tests for "Temporary password" and "Blocked users cannot get a session", including the race scenario with a refresh token inserted after the block.
+- [x] 2.4 Add `POST /auth/change-password` (D4). Verify integration tests for every "Change password" scenario, and extend the clean-logs test so that `currentPassword` and `newPassword` never appear in logs.
 
 ## 3. Auth: staff endpoints
 

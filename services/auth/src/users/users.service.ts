@@ -1,5 +1,5 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
-import type { UserRole } from '@reservo/contracts';
+import { type UserRole, userRegisteredV1 } from '@reservo/contracts';
 import { newEvent, recordEvent, type PgExecutor } from '@reservo/messaging';
 import { eq } from 'drizzle-orm';
 import { DB, type Database } from '../db/database.module.js';
@@ -29,7 +29,7 @@ export class UsersService {
   ) {}
 
   /**
-   * Creates a user and records `user.registered` in the same transaction.
+   * Creates a user and, for a non-staff role, records `user.registered` in the same transaction.
    * `onExisting: 'conflict'` throws 409 for a taken email; `'skip'` returns null (seed).
    */
   async create(
@@ -37,20 +37,28 @@ export class UsersService {
     password: string,
     role: UserRole,
     onExisting: 'conflict' | 'skip' = 'conflict',
+    mustChangePassword = false,
   ): Promise<PublicUser | null> {
     const normalized = normalizeEmail(email);
     const passwordHash = await this.passwords.hash(password);
     const created = await this.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
-        .values({ email: normalized, passwordHash, role })
+        .values({ email: normalized, passwordHash, role, mustChangePassword })
         .onConflictDoNothing()
         .returning();
       if (!user) return null;
-      await this.record(
-        tx as unknown as PgExecutor,
-        newEvent('user.registered', 1, { userId: user.id, email: user.email, role: user.role }),
-      );
+      const announced = userRegisteredV1.shape.data.shape.role.safeParse(user.role);
+      if (announced.success) {
+        await this.record(
+          tx as unknown as PgExecutor,
+          newEvent('user.registered', 1, {
+            userId: user.id,
+            email: user.email,
+            role: announced.data,
+          }),
+        );
+      }
       return user;
     });
     if (!created) {

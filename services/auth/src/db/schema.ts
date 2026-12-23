@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  boolean,
   customType,
   index,
   pgEnum,
@@ -27,8 +28,17 @@ export const users = pgTable(
     passwordHash: text('password_hash').notNull(),
     role: userRole('role').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Blocked client or owner, or deactivated staff: no new session while set. */
+    blockedAt: timestamp('blocked_at', { withTimezone: true }),
+    /** Set for staff created with a temporary password. */
+    mustChangePassword: boolean('must_change_password').notNull().default(false),
   },
-  (t) => [uniqueIndex('users_email_lower_idx').on(sql`lower(${t.email})`)],
+  (t) => [
+    uniqueIndex('users_email_lower_idx').on(sql`lower(${t.email})`),
+    uniqueIndex('users_one_superadmin_idx')
+      .on(t.role)
+      .where(sql`${t.role} = 'superadmin'`),
+  ],
 );
 
 export const refreshTokens = pgTable(
