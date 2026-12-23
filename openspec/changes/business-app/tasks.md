@@ -20,9 +20,9 @@
 
 ## 4. Courts, services and prices
 
-- [ ] 4.1 Add the courts page. Verify end-to-end tests for every scenario of "Courts", an unknown attribute that survives an edit, an archived venue, and axe checks of the page and its open dialogs.
-- [ ] 4.2 Add the service list, creation and editing. Verify end-to-end tests for every scenario of "Services", a venue without active courts, archiving, an archived venue, the "Gateway down while saving" scenario of "Failed changes", and axe checks.
-- [ ] 4.3 Add peak prices to the service page. Verify end-to-end tests for every scenario of "Peak prices", removing one, a window with the end before the start, no weekday chosen, and an axe check.
+- [x] 4.1 Add the courts page. Verify end-to-end tests for every scenario of "Courts", an unknown attribute that survives an edit, an archived venue, and axe checks of the page and its open dialogs.
+- [x] 4.2 Add the service list, creation and editing. Verify end-to-end tests for every scenario of "Services", a venue without active courts, archiving, an archived venue, the "Gateway down while saving" scenario of "Failed changes", and axe checks.
+- [x] 4.3 Add peak prices to the service page. Verify end-to-end tests for every scenario of "Peak prices", removing one, a window with the end before the start, no weekday chosen, and an axe check.
 
 ## 5. Schedule and bookings
 

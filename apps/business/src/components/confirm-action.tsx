@@ -10,17 +10,33 @@ interface ConfirmActionProps {
   /** A server action with its ids already bound. */
   action: () => Promise<FormState>;
   label: string;
+  /** Says what the button acts on, when a page has several with the same text. */
+  ariaLabel?: string;
   title: string;
   body: string;
   confirm: string;
 }
 
 /** A button that asks before it archives something. */
-export function ConfirmAction({ action, label, title, body, confirm }: ConfirmActionProps) {
+export function ConfirmAction({
+  action,
+  label,
+  ariaLabel,
+  title,
+  body,
+  confirm,
+}: ConfirmActionProps) {
   const t = useTranslations('common');
   const [state, formAction, pending] = useActionState<FormState>(() => action(), {});
   return (
-    <Dialog title={title} trigger={<Button variant="secondary">{label}</Button>}>
+    <Dialog
+      title={title}
+      trigger={
+        <Button variant="secondary" {...(ariaLabel && { 'aria-label': ariaLabel })}>
+          {label}
+        </Button>
+      }
+    >
       {(close) => (
         <form action={formAction} className="flex flex-col gap-4">
           <p className="m-0">{body}</p>

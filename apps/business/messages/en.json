@@ -50,7 +50,8 @@
     "empty": "You have no venues yet."
   },
   "common": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "remove": "Remove"
   },
   "refusal": {
     "not-allowed": "You are not allowed to do this.",
@@ -114,5 +115,74 @@
     "archiveTitle": "Archive this venue?",
     "archiveBody": "This cannot be undone. Existing bookings stay.",
     "archiveConfirm": "Archive venue"
+  },
+  "courts": {
+    "title": "Courts",
+    "empty": "No courts yet.",
+    "newTitle": "New court",
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "surface": "Surface",
+    "indoor": "Indoor",
+    "outdoor": "Outdoor",
+    "add": "Add court",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "editTitle": "Edit {name}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "archive": "Archive",
+    "archiveLabel": "Archive {name}",
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive court"
+  },
+  "services": {
+    "title": "Services",
+    "empty": "No services yet.",
+    "new": "New service",
+    "noCourts": "A service runs on a court. Add one first.",
+    "courtsLink": "Go to courts",
+    "summary": "{minutes} min · {players, plural, one {# player} other {# players}} · {price}",
+    "courtList": "Courts: {courts}",
+    "none": "none",
+    "edit": "Details",
+    "archive": "Archive service",
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive",
+    "archived": "This service is archived and cannot be changed."
+  },
+  "serviceForm": {
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "duration": "Duration, minutes",
+    "step": "A slot can start every, minutes",
+    "minutesError": "Enter a whole number from 5 to 1440",
+    "capacity": "Players",
+    "capacityError": "Enter a whole number from 1 to 1000",
+    "price": "Base price, {currency}",
+    "priceError": "Enter a price such as 28.50",
+    "courts": "Courts",
+    "courtsError": "Choose at least one court",
+    "create": "Add service",
+    "save": "Save"
+  },
+  "prices": {
+    "title": "Peak prices",
+    "empty": "No peak prices. The base price applies at all times.",
+    "newTitle": "New peak price",
+    "days": "Days",
+    "daysError": "Choose at least one day",
+    "start": "From",
+    "startError": "Enter a time",
+    "end": "Until",
+    "endError": "Enter a time after the start",
+    "midnight": "00:00 means midnight",
+    "price": "Price, {currency}",
+    "priceError": "Enter a price such as 36",
+    "add": "Add peak price",
+    "rule": "{days}, {start}–{end}: {price}",
+    "removeLabel": "Remove the peak price for {days}, {start}–{end}"
   }
 }
