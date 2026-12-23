@@ -22,7 +22,7 @@
 
 ## 4. Seed
 
-- [ ] 4.1 Add the superadmin to the seed and `SEED_SUPERADMIN_PASSWORD` to `.env.example`, the seed test and the gateway end-to-end environment. Verify the seed integration test: four users, two runs, each can log in.
+- [x] 4.1 Add the superadmin to the seed and `SEED_SUPERADMIN_PASSWORD` to `.env.example`, the seed test and the gateway end-to-end environment. Verify the seed integration test: four users, two runs, each can log in.
 
 ## 5. Gateway and client
 

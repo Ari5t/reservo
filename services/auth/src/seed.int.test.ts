@@ -12,6 +12,7 @@ const env = {
   SEED_CLIENT_PASSWORD: 'seed-client-password',
   SEED_OWNER_PASSWORD: 'seed-owner-password',
   SEED_OPERATOR_PASSWORD: 'seed-operator-password',
+  SEED_SUPERADMIN_PASSWORD: 'seed-superadmin-password',
 };
 
 let infra: Infra;
@@ -28,7 +29,7 @@ afterAll(async () => {
 });
 
 test('seeding twice leaves exactly one user per role, each able to log in', async () => {
-  expect(await seed(app.config, env)).toHaveLength(3);
+  expect(await seed(app.config, env)).toHaveLength(4);
   expect(await seed(app.config, env)).toEqual([]);
 
   const { rows } = await infra.admin.query('SELECT email, role FROM users ORDER BY role');
@@ -36,6 +37,7 @@ test('seeding twice leaves exactly one user per role, each able to log in', asyn
     { email: 'client@reservo.local', role: 'client' },
     { email: 'owner@reservo.local', role: 'owner' },
     { email: 'operator@reservo.local', role: 'operator' },
+    { email: 'superadmin@reservo.local', role: 'superadmin' },
   ]);
 
   for (const user of SEED_USERS) {
@@ -53,6 +55,6 @@ test('seeding twice leaves exactly one user per role, each able to log in', asyn
 
 test('missing seed passwords are named, without values', async () => {
   await expect(seed(app.config, { SEED_CLIENT_PASSWORD: 'x'.repeat(12) })).rejects.toThrow(
-    /SEED_OWNER_PASSWORD, SEED_OPERATOR_PASSWORD/,
+    /SEED_OWNER_PASSWORD, SEED_OPERATOR_PASSWORD, SEED_SUPERADMIN_PASSWORD/,
   );
 });

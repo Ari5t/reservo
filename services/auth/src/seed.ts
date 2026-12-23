@@ -10,6 +10,7 @@ const seedPasswords = z.object({
   SEED_CLIENT_PASSWORD: z.string().min(10),
   SEED_OWNER_PASSWORD: z.string().min(10),
   SEED_OPERATOR_PASSWORD: z.string().min(10),
+  SEED_SUPERADMIN_PASSWORD: z.string().min(10),
 });
 
 export const SEED_USERS: {
@@ -20,6 +21,12 @@ export const SEED_USERS: {
   { email: 'client@reservo.local', role: 'client', passwordVar: 'SEED_CLIENT_PASSWORD' },
   { email: 'owner@reservo.local', role: 'owner', passwordVar: 'SEED_OWNER_PASSWORD' },
   { email: 'operator@reservo.local', role: 'operator', passwordVar: 'SEED_OPERATOR_PASSWORD' },
+  // The only way a superadmin is created.
+  {
+    email: 'superadmin@reservo.local',
+    role: 'superadmin',
+    passwordVar: 'SEED_SUPERADMIN_PASSWORD',
+  },
 ];
 
 /** Creates one user per role; existing users are left untouched. Returns the emails created. */

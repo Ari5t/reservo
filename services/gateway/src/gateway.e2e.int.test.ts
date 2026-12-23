@@ -43,6 +43,7 @@ const SEED_ENV = {
   SEED_CLIENT_PASSWORD: 'seed-client-password',
   SEED_OWNER_PASSWORD: 'seed-owner-password',
   SEED_OPERATOR_PASSWORD: 'seed-operator-password',
+  SEED_SUPERADMIN_PASSWORD: 'seed-superadmin-password',
 };
 
 /** Polls until `check` is true. */
