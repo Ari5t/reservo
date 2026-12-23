@@ -180,6 +180,21 @@ test.describe('refresh', () => {
     expect(await requestsTo('POST', '/auth/refresh')).toHaveLength(1);
   });
 
+  test('two requests at once share one refresh', async ({ request }) => {
+    // Unique: the web server still remembers a token refreshed by an earlier run of this test.
+    const token = `rt-tabs-${Date.now()}`;
+    await setStub({ validRefresh: [token] });
+    const load = () =>
+      request.get('/bookings', { headers: { cookie: `rs_rt=${token}` }, maxRedirects: 0 });
+    // The request fixture keeps cookies, so both are sent before either response can store one.
+    const responses = await Promise.all([load(), load()]);
+    for (const response of responses) {
+      expect(response.status()).toBe(200);
+      expect(await response.text()).toContain('My bookings');
+    }
+    expect(await requestsTo('POST', '/auth/refresh')).toHaveLength(1);
+  });
+
   test('a revoked refresh token clears both cookies and signs out', async ({
     page,
     context,
