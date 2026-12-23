@@ -66,6 +66,10 @@ An admin may want to clear a venue that stays open, for example after a storm. T
 
 Notifications does not know whether the client had paid. The text reads "If you have paid, the full amount will be refunded", which is true for a hold and for a confirmed booking.
 
+### D7a. Notifications remembers a venue it has named
+
+Added in review. Catalog's public API answers `404` for a suspended venue, so cancelling after a suspension, the main use of the bulk action, sent emails without a venue name and in UTC. Notifications now stores the name and time zone of each venue it looks up and falls back to them. Every paid booking had a confirmation email, so its venue is known. A hold at a venue that never had an email still gets the old fallback. Exposing hidden venues from Catalog was rejected: its public API must not show them.
+
 ### D8. Screens
 
 - **Business:** a `CancelBooking` dialog in the row, on the existing `useForm`, `TextField` and `Dialog`. The result message lives above the table, because the row's button is gone after a successful cancellation.
@@ -87,7 +91,7 @@ It records the additive event change (D1), the full refund without a policy, and
 
 ## Migration Plan
 
-One additive migration in Booking. Deploy the consumers, then Booking, then the gateway and the apps. To roll back, return Booking to the old code first; the nullable columns can stay.
+One additive migration in Booking and one in Notifications. Deploy the consumers, then Booking, then the gateway and the apps. To roll back, return Booking to the old code first; the nullable columns can stay.
 
 ## Open Questions
 

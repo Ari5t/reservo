@@ -15,6 +15,13 @@ export const bookings = pgTable('bookings', {
   userId: uuid('user_id').notNull(),
 });
 
+/** A venue as Catalog last showed it: a suspended or archived one is no longer public. */
+export const venues = pgTable('venues', {
+  venueId: uuid('venue_id').primaryKey(),
+  name: text('name').notNull(),
+  timeZone: text('time_zone').notNull(),
+});
+
 /** Every email "sent": the hand-off point for a real sender later. */
 export const emails = pgTable(
   'emails',

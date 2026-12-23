@@ -16,9 +16,9 @@ import { eq } from 'drizzle-orm';
 import { CatalogClient } from '../catalog/catalog-client.js';
 import type { NotificationsConfig } from '../config.js';
 import { DB, type Database, type Tx } from '../db/database.module.js';
-import { bookings, emails, users } from '../db/schema.js';
+import { bookings, emails, users, venues } from '../db/schema.js';
 import { CONFIG } from '../tokens.js';
-import { type EmailKind, render } from './render.js';
+import { type EmailKind, render, type Venue } from './render.js';
 
 export const EMAIL_EVENTS_QUEUE = 'notifications.events';
 export const EMAIL_EVENT_TYPES = [
@@ -92,7 +92,7 @@ export class EmailEventsService implements OnApplicationBootstrap, OnApplication
       return;
     }
     // shortcut: the venue lookup runs inside the inbox transaction; fine at prefetch 1, move it out if throughput matters
-    const venue = await this.catalog.getVenue(event.data.venueId);
+    const venue = await this.venueOf(tx, event.data.venueId);
     const { subject, body } = render(kind, event.data, venue);
     const rows = await tx
       .insert(emails)
@@ -100,6 +100,20 @@ export class EmailEventsService implements OnApplicationBootstrap, OnApplication
       .onConflictDoNothing()
       .returning();
     if (rows.length) this.inserted.set(event.eventId, rows);
+  }
+
+  /** The venue from Catalog or, once it is no longer public, as an earlier email saw it. */
+  private async venueOf(tx: Tx, venueId: string): Promise<Venue | null> {
+    const venue = await this.catalog.getVenue(venueId);
+    if (venue) {
+      await tx
+        .insert(venues)
+        .values({ venueId, ...venue })
+        .onConflictDoUpdate({ target: venues.venueId, set: venue });
+      return venue;
+    }
+    const [known] = await tx.select().from(venues).where(eq(venues.venueId, venueId));
+    return known ?? null;
   }
 
   async onApplicationBootstrap(): Promise<void> {

@@ -16,6 +16,7 @@
 
 - [x] 3.1 Word the cancellation email by who cancelled (D7). Verify unit tests of the text for the client, the owner, staff, and an event without the fields, and integration tests for the scenarios of "Cancellation email".
 - [x] 3.2 Check that Payments and Catalog accept the extended event without a code change. Verify an integration test in each that consumes a `booking.cancelled` with both fields: one full refund, and a freed slot.
+- [x] 3.3 Remember the name and time zone of each venue an email named, for venues that are no longer public (D7a). Verify an integration test for "Venue suspended after the confirmation".
 
 ## 4. Gateway
 

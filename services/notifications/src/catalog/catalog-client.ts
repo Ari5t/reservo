@@ -8,7 +8,7 @@ export class CatalogClient {
     private readonly timeoutMs = 2000,
   ) {}
 
-  /** The venue, or `null` when Catalog says 404 (unknown or archived). Anything else unusable throws. */
+  /** The venue, or `null` when Catalog says 404 (unknown or no longer public). Anything else unusable throws. */
   async getVenue(venueId: string): Promise<Venue | null> {
     const response = await this.fetchFn(`${this.baseUrl}/venues/${venueId}`, {
       headers: { accept: 'application/json' },

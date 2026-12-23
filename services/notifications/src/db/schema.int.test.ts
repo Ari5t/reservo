@@ -13,7 +13,7 @@ test('migrating again is a no-op, and the tables belong to the notifications rol
   const { rows } = await infra.admin.query(
     `SELECT tablename, tableowner FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename`,
   );
-  expect(rows.map((r) => r.tablename)).toEqual(['bookings', 'emails', 'inbox', 'users']);
+  expect(rows.map((r) => r.tablename)).toEqual(['bookings', 'emails', 'inbox', 'users', 'venues']);
   expect(new Set(rows.map((r) => r.tableowner))).toEqual(new Set(['notifications']));
 });
 
