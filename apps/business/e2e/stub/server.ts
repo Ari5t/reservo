@@ -2,6 +2,7 @@
 // `node e2e/stub/server.ts`. Tests steer it through /__stub/* and read what the app sent. It applies
 // the DTOs of @reservo/contracts to every body and refuses what Catalog refuses.
 import {
+  bookingCancelDto,
   exceptionCreateDto,
   openingHoursDto,
   pricingRuleCreateDto,
@@ -31,6 +32,8 @@ interface State {
   venues: StubVenue[];
   bookings: Booking[];
   bookingsPageSize: number;
+  /** Force the status of a booking cancellation. */
+  cancelStatus: number;
   /** Refresh token -> email. */
   validRefresh: Record<string, string>;
   /** Force the status of every login. */
@@ -56,6 +59,7 @@ const fresh = (): State => ({
   venues: defaultVenues(),
   bookings: [],
   bookingsPageSize: 20,
+  cancelStatus: 200,
   validRefresh: {},
   loginStatus: 200,
   venueStatus: 200,
@@ -293,6 +297,15 @@ function catalog(account: Account, method: string, url: URL, body: unknown): Rep
   if (owned && state.venueStatus !== 200) return problem(state.venueStatus, 'Venue not found');
   if (!venue) return problem(404, 'No such venue');
   if (!owned) return change(venue, method, rest ? rest.split('/') : [], body);
+  const [, bookingId] = /^bookings\/([^/]+)\/cancel$/.exec(rest ?? '') ?? [];
+  if (bookingId) {
+    const dto = valid(bookingCancelDto, body);
+    if (state.cancelStatus !== 200) return problem(state.cancelStatus, 'Cannot cancel');
+    const booking = state.bookings.find((b) => b.id === bookingId && b.venueId === venue.id);
+    if (!booking) return problem(404, 'No such booking');
+    Object.assign(booking, { status: 'cancelled', cancelledBy: 'owner', cancelReason: dto.reason });
+    return [200, booking];
+  }
   if (rest !== 'bookings') return [200, toVenue(venue)];
   const from = url.searchParams.get('from') ?? '';
   const upcoming = state.bookings

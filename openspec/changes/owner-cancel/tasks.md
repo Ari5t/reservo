@@ -23,7 +23,7 @@
 
 ## 5. Business app
 
-- [ ] 5.1 Show who cancelled and why in the bookings list, and add the cancellation dialog and its action (D8). Extend the stub gateway. Verify end-to-end tests for every scenario of "Cancel a client's booking" and "Venue bookings list", a session lost before confirming, and axe checks of the page and the open dialog.
+- [x] 5.1 Show who cancelled and why in the bookings list, and add the cancellation dialog and its action (D8). Extend the stub gateway. Verify end-to-end tests for every scenario of "Cancel a client's booking" and "Venue bookings list", a session lost before confirming, and axe checks of the page and the open dialog.
 
 ## 6. Admin app
 
