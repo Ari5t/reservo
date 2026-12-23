@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { z } from 'zod';
 import {
+  adminVenueListQuery,
   availabilityQuery,
   exceptionCreateDto,
   fromMinutes,
@@ -11,6 +12,7 @@ import {
   toMinutes,
   venueCreateDto,
   venueListQuery,
+  venueReasonDto,
   venueUpdateDto,
 } from './index.js';
 
@@ -162,4 +164,29 @@ test('list limit is parsed from the query string and capped', () => {
 test('times convert to minutes and back', () => {
   expect(toMinutes('24:00')).toBe(1440);
   expect(fromMinutes(1050)).toBe('17:30');
+});
+
+describe('moderation', () => {
+  test.each(['', '   ', 'x'.repeat(501)])('reason %# is rejected, naming the field', (reason) => {
+    expect(issuePaths(venueReasonDto, { reason })).toEqual(['reason']);
+  });
+
+  test('the reason is trimmed and may be 500 characters', () => {
+    expect(venueReasonDto.parse({ reason: '  No address ' })).toEqual({ reason: 'No address' });
+    expect(venueReasonDto.safeParse({ reason: 'x'.repeat(500) }).success).toBe(true);
+  });
+
+  test('the staff list filters by a known status only', () => {
+    expect(adminVenueListQuery.parse({ status: 'pending' })).toEqual({ status: 'pending' });
+    expect(issuePaths(adminVenueListQuery, { status: 'draft' })).toEqual(['status']);
+  });
+
+  test.each(['0', '51', 'ten'])('limit %s is rejected', (limit) => {
+    expect(issuePaths(adminVenueListQuery, { limit })).toEqual(['limit']);
+  });
+
+  test('limit 1 and 50 are allowed', () => {
+    expect(adminVenueListQuery.parse({ limit: '1' })).toEqual({ limit: 1 });
+    expect(adminVenueListQuery.parse({ limit: '50' })).toEqual({ limit: 50 });
+  });
 });

@@ -2,7 +2,7 @@
 
 ## 1. Contracts
 
-- [ ] 1.1 Add `venueStatuses`, the `owner_blocked` constant, the reason DTO, the staff list query, the staff venue and staff list schemas, and `status` and `statusReason` on `venueJson` (D6, D7). Verify unit tests: a blank and a 501-character reason name `reason`, the reason is trimmed, an unknown `status` filter fails, `limit` bounds.
+- [x] 1.1 Add `venueStatuses`, the `owner_blocked` constant, the reason DTO, the staff list query, the staff venue and staff list schemas, and `status` and `statusReason` on `venueJson` (D6, D7). Verify unit tests: a blank and a 501-character reason name `reason`, the reason is trimmed, an unknown `status` filter fails, `limit` bounds.
 
 ## 2. Catalog: status
 
