@@ -19,6 +19,7 @@
     "password": "Password",
     "passwordHint": "At least 10 characters.",
     "credentials": "Email or password is incorrect",
+    "notAllowed": "This account can't sign in here",
     "emailTaken": "This email is already registered",
     "unavailable": "We cannot reach the server right now. Try again in a moment.",
     "signedUpSignInFailed": "Your account was created, but signing in failed. Try signing in.",

@@ -33,7 +33,7 @@
 
 ## 6. Web
 
-- [ ] 6.1 Show the `not-allowed` message on sign-in (D9). Verify a unit test for the action and an end-to-end test for "Blocked account" with the stub gateway and axe.
+- [x] 6.1 Show the `not-allowed` message on sign-in (D9). Verify a unit test for the action and an end-to-end test for "Blocked account" with the stub gateway and axe.
 
 ## 7. Docs and checks
 

@@ -121,6 +121,20 @@ test.describe('sign in', () => {
     await expect(page).toHaveURL('/');
   });
 
+  test('a blocked account is told it cannot sign in here', async ({ page, context }) => {
+    await setStub({ loginStatus: 403 });
+    await page.goto('/login');
+    await page.getByLabel('Email').fill('client@reservo.local');
+    await page.getByLabel('Password', { exact: true }).fill('correct-password-1');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText("This account can't sign in here")).toBeVisible();
+    await expect(page).toHaveURL('/login');
+    await expect(page.getByLabel('Email')).toHaveValue('client@reservo.local');
+    expect(await cookieNamed(context, 'rs_at')).toBeUndefined();
+    expect(await cookieNamed(context, 'rs_rt')).toBeUndefined();
+    await expectNoA11yViolations(page);
+  });
+
   test('wrong password shows one generic message', async ({ page }) => {
     await page.goto('/login');
     await page.getByLabel('Email').fill('client@reservo.local');

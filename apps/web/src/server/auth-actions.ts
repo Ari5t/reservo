@@ -8,7 +8,8 @@ import { holdSlot } from './hold';
 import { ACCESS_COOKIE, REFRESH_COOKIE, roleFromToken, sessionCookies } from './session';
 
 export interface AuthFormState {
-  error?: 'credentials' | 'email-taken' | 'unavailable' | 'signed-up-sign-in-failed';
+  error?:
+    'credentials' | 'not-allowed' | 'email-taken' | 'unavailable' | 'signed-up-sign-in-failed';
   /** Gateway field errors, by field name. */
   fields?: Record<string, string>;
   /** Echoed back so the form keeps what was typed. */
@@ -67,8 +68,10 @@ export async function loginAction(
   const outcome = await signIn(email, password);
   if (outcome.kind === 'ok')
     return landAfterSignIn(next, text(data, 'idempotencyKey'), outcome.data.accessToken);
-  // One message for every refusal, so it never says which field was wrong.
   if (outcome.kind === 'unavailable') return { error: 'unavailable', email };
+  // 403: the password was right, but the account is blocked or belongs in another app.
+  if (outcome.kind === 'forbidden') return { error: 'not-allowed', email };
+  // One message for every other refusal, so it never says which field was wrong.
   return { error: 'credentials', email };
 }
 
