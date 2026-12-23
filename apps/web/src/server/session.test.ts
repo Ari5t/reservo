@@ -77,7 +77,7 @@ describe('roleFromToken', () => {
     expect(roleFromToken('at-1')).toBeUndefined();
     expect(roleFromToken('a.!!!.c')).toBeUndefined();
     expect(roleFromToken(jwt({}))).toBeUndefined();
-    expect(roleFromToken(jwt({ role: 'admin' }))).toBeUndefined();
+    expect(roleFromToken(jwt({ role: 'root' }))).toBeUndefined();
     expect(roleFromToken(jwt(null))).toBeUndefined();
   });
 });

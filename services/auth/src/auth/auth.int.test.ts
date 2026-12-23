@@ -88,6 +88,186 @@ describe('register', () => {
   });
 });
 
+describe('account type', () => {
+  test('an owner registers with accountType and can log in at once', async () => {
+    const address = email();
+    const res = await request(app.url)
+      .post('/auth/register')
+      .send({ email: address, password, accountType: 'owner' })
+      .expect(201);
+    expect(res.body.role).toBe('owner');
+    await request(app.url).post('/auth/login').send({ email: address, password }).expect(200);
+    const { rows } = await infra.admin.query("SELECT payload->'data'->>'role' AS role FROM outbox");
+    expect(rows).toEqual([{ role: 'owner' }]);
+  });
+
+  test('a staff account type is rejected and creates nobody', async () => {
+    const res = await request(app.url)
+      .post('/auth/register')
+      .send({ email: email(), password, accountType: 'admin' })
+      .expect(400);
+    expect(res.body.errors[0].field).toBe('accountType');
+    const { rows } = await infra.admin.query('SELECT count(*)::int AS n FROM users');
+    expect(rows[0].n).toBe(0);
+  });
+});
+
+const block = (address: string) =>
+  infra.admin.query('UPDATE users SET blocked_at = now() WHERE email = $1', [address]);
+const requireChange = (address: string) =>
+  infra.admin.query(
+    "UPDATE users SET role = 'moderator', must_change_password = true WHERE email = $1",
+    [address],
+  );
+const attempt = (address: string, secret = password) =>
+  request(app.url).post('/auth/login').send({ email: address, password: secret });
+const change = (body: Record<string, string>) =>
+  request(app.url).post('/auth/change-password').send(body);
+
+describe('temporary password', () => {
+  test('the first sign-in is refused without tokens; a wrong password stays a plain 401', async () => {
+    const address = email();
+    await request(app.url).post('/auth/register').send({ email: address, password });
+    await requireChange(address);
+
+    const refused = await attempt(address).expect(403);
+    expect(refused.body).toMatchObject({ type: 'password-change-required', status: 403 });
+    expect(JSON.stringify(refused.body)).not.toMatch(/Token/);
+
+    const wrong = await attempt(address, 'wrong-password!').expect(401);
+    const unknown = await attempt(email()).expect(401);
+    expect(wrong.body).toEqual(unknown.body);
+  });
+
+  test('after the change the new password gives a token pair with the staff role', async () => {
+    const address = email();
+    await request(app.url).post('/auth/register').send({ email: address, password });
+    await requireChange(address);
+    await change({
+      email: address,
+      currentPassword: password,
+      newPassword: 'a-brand-new-password',
+    }).expect(200);
+    const login = await attempt(address, 'a-brand-new-password').expect(200);
+    const me = await request(app.url)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${login.body.accessToken}`)
+      .expect(200);
+    expect(me.body.role).toBe('moderator');
+  });
+});
+
+describe('blocked users', () => {
+  test('login is 403 account-blocked, a wrong password 401, and refresh 401', async () => {
+    const { email: address, refreshToken } = await registerAndLogin();
+    await block(address);
+    expect((await attempt(address).expect(403)).body.type).toBe('account-blocked');
+    const wrong = await attempt(address, 'wrong-password!').expect(401);
+    expect(wrong.body).toEqual((await attempt(email()).expect(401)).body);
+    // Not revoked in the table, as after a login that raced with the block: still useless.
+    await refresh(refreshToken).expect(401);
+  });
+});
+
+describe('change password', () => {
+  const newPassword = 'a-brand-new-password';
+
+  test('returns a new pair; the old password and other sessions stop working', async () => {
+    const { email: address, refreshToken: other } = await registerAndLogin();
+    const res = await change({ email: address, currentPassword: password, newPassword }).expect(
+      200,
+    );
+    expect(tokenPair.safeParse(res.body).error).toBeUndefined();
+    await attempt(address).expect(401);
+    await attempt(address, newPassword).expect(200);
+    await refresh(other).expect(401);
+    await refresh(res.body.refreshToken).expect(200);
+  });
+
+  test('a wrong current password is the same 401 as a failed login and changes nothing', async () => {
+    const { email: address } = await registerAndLogin();
+    const res = await change({
+      email: address,
+      currentPassword: 'wrong-password!',
+      newPassword,
+    }).expect(401);
+    expect(res.body).toEqual((await attempt(address, 'wrong-password!').expect(401)).body);
+    await attempt(address).expect(200);
+  });
+
+  test('the same password again is 400 naming newPassword, and the change is still required', async () => {
+    const address = email();
+    await request(app.url).post('/auth/register').send({ email: address, password });
+    await requireChange(address);
+    const res = await change({
+      email: address,
+      currentPassword: password,
+      newPassword: password,
+    }).expect(400);
+    expect(res.body.errors[0].field).toBe('newPassword');
+    expect((await attempt(address).expect(403)).body.type).toBe('password-change-required');
+  });
+
+  test('a blocked account is 403 account-blocked', async () => {
+    const { email: address } = await registerAndLogin();
+    await block(address);
+    const res = await change({ email: address, currentPassword: password, newPassword }).expect(
+      403,
+    );
+    expect(res.body.type).toBe('account-blocked');
+  });
+});
+
+describe('a session request that races a password change', () => {
+  /** Holds the user row like a running change, commits it once `send` waits on the lock. */
+  async function duringChange(address: string, send: () => request.Test) {
+    const change = await infra.admin.connect();
+    try {
+      await change.query('BEGIN');
+      await change.query('SELECT 1 FROM users WHERE email = $1 FOR UPDATE', [address]);
+      const response = send().then((res) => res);
+      const waiting = async () =>
+        (
+          await infra.admin.query(
+            "SELECT 1 FROM pg_stat_activity WHERE datname = 'auth' AND wait_event_type = 'Lock'",
+          )
+        ).rowCount;
+      for (let i = 0; i < 100 && !(await waiting()); i += 1) await sleep(50);
+      expect(await waiting()).toBe(1);
+      await change.query(
+        `UPDATE refresh_tokens SET revoked_at = now()
+          WHERE user_id = (SELECT id FROM users WHERE email = $1)`,
+        [address],
+      );
+      await change.query("UPDATE users SET password_hash = 'changed' WHERE email = $1", [address]);
+      await change.query('COMMIT');
+      return await response;
+    } finally {
+      // Ends the transaction if an assertion failed; a no-op warning after COMMIT.
+      await change.query('ROLLBACK');
+      change.release();
+    }
+  }
+  const liveTokens = async () =>
+    (await infra.admin.query('SELECT 1 FROM refresh_tokens WHERE revoked_at IS NULL')).rowCount;
+
+  test('login with the old password gets 401 and leaves no session', async () => {
+    const { email: address } = await registerAndLogin();
+    const res = await duringChange(address, () =>
+      request(app.url).post('/auth/login').send({ email: address, password }),
+    );
+    expect(res.status).toBe(401);
+    expect(await liveTokens()).toBe(0);
+  });
+
+  test('refresh gets 401 and leaves no session', async () => {
+    const { email: address, refreshToken } = await registerAndLogin();
+    const res = await duringChange(address, () => refresh(refreshToken));
+    expect(res.status).toBe(401);
+    expect(await liveTokens()).toBe(0);
+  });
+});
+
 describe('login', () => {
   test('returns a bearer token pair', async () => {
     const address = email();
@@ -248,11 +428,18 @@ describe('secrets stay out of logs and the database', () => {
       .post('/auth/logout')
       .send({ refreshToken: rotated.refreshToken })
       .expect(204);
+    const { email: address } = await registerAndLogin();
+    const newPassword = 'a-very-secret-new-one';
+    await request(app.url)
+      .post('/auth/change-password')
+      .send({ email: address, currentPassword: password, newPassword })
+      .expect(200);
 
     const logs = app.logs.lines.slice(before).join('');
     expect(logs).toContain('/auth/refresh'); // request logs were captured
     for (const secret of [
       password,
+      newPassword,
       accessToken,
       r1,
       rotated.refreshToken,
@@ -267,7 +454,7 @@ describe('secrets stay out of logs and the database', () => {
         `SELECT (SELECT json_agg(u)::text FROM users u) || (SELECT json_agg(t)::text FROM refresh_tokens t) AS text`,
       )
     ).rows[0].text as string;
-    for (const secret of [password, r1, rotated.refreshToken]) {
+    for (const secret of [password, newPassword, r1, rotated.refreshToken]) {
       expect(dump).not.toContain(secret);
       expect(dump).not.toContain(Buffer.from(secret).toString('hex'));
     }

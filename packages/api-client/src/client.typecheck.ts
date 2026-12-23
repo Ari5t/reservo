@@ -2,7 +2,7 @@
 import { createApiClient, type paths } from './index.js';
 
 const api = createApiClient({ baseUrl: 'http://localhost:3000' });
-type Role = 'client' | 'owner' | 'operator';
+type Role = 'client' | 'owner' | 'operator' | 'superadmin' | 'admin' | 'moderator';
 
 export async function checks(): Promise<void> {
   // @ts-expect-error unknown path

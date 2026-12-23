@@ -1,12 +1,17 @@
 import type { DestinationStream } from 'pino';
 import { type DynamicModule, Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { recordEvent } from '@reservo/messaging';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
+import { AdminController } from './admin/admin.controller.js';
+import { AdminService } from './admin/admin.service.js';
+import { StaffGuard } from './admin/staff.guard.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { BearerAuthGuard } from './auth/bearer-auth.guard.js';
 import { TokenService } from './auth/token.service.js';
+import { ProblemFilter } from './common/problem.js';
 import type { AuthConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
 import { OutboxRelayService } from './outbox/outbox-relay.service.js';
@@ -20,6 +25,8 @@ export const REDACT_PATHS = [
   'req.headers.cookie',
   'res.headers["set-cookie"]',
   '*.password',
+  '*.currentPassword',
+  '*.newPassword',
   '*.passwordHash',
   '*.accessToken',
   '*.refreshToken',
@@ -68,14 +75,17 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [AuthController],
+      controllers: [AuthController, AdminController],
       providers: [
+        AdminService,
         AuthService,
+        StaffGuard,
         BearerAuthGuard,
         PasswordService,
         TokenService,
         UsersService,
         { provide: EVENT_RECORDER, useValue: recordEvent },
+        { provide: APP_FILTER, useClass: ProblemFilter },
         ...(relay ? [OutboxRelayService] : []),
       ],
       exports: [UsersService],

@@ -6,12 +6,15 @@ import {
   bookingHeldV1,
 } from './booking.js';
 import { paymentFailedV1, paymentRefundedV1, paymentSucceededV1 } from './payment-events.js';
+import { userBlockedV1, userUnblockedV1 } from './user-blocking.js';
 import { userRegisteredV1 } from './user-registered.js';
 import { venueUpdatedV1 } from './venue-updated.js';
 
 /** Every event schema by `type@version`. Producers and consumers look schemas up here. */
 export const events = {
   'user.registered@1': userRegisteredV1,
+  'user.blocked@1': userBlockedV1,
+  'user.unblocked@1': userUnblockedV1,
   'venue.updated@1': venueUpdatedV1,
   'booking.held@1': bookingHeldV1,
   'booking.confirmed@1': bookingConfirmedV1,

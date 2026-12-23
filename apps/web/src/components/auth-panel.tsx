@@ -49,11 +49,13 @@ function AuthForm({ mode, next, idempotencyKey, holding, email, onEmail, onSwitc
   const pageError =
     state.error === 'credentials'
       ? t('credentials')
-      : state.error === 'unavailable'
-        ? t('unavailable')
-        : state.error === 'signed-up-sign-in-failed'
-          ? t('signedUpSignInFailed')
-          : undefined;
+      : state.error === 'not-allowed'
+        ? t('notAllowed')
+        : state.error === 'unavailable'
+          ? t('unavailable')
+          : state.error === 'signed-up-sign-in-failed'
+            ? t('signedUpSignInFailed')
+            : undefined;
   const label =
     mode === 'login'
       ? holding

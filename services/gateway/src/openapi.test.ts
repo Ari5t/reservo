@@ -18,7 +18,14 @@ test('one operation per route, with security, roles and idempotency', () => {
 
   const me = document.paths['/auth/me']?.get as Record<string, unknown>;
   expect(me.security).toEqual([{ bearerAuth: [] }]);
-  expect(me['x-roles']).toEqual(['client', 'owner', 'operator']);
+  expect(me['x-roles']).toEqual([
+    'client',
+    'owner',
+    'operator',
+    'superadmin',
+    'admin',
+    'moderator',
+  ]);
   expect(Object.keys(me.responses as object)).toEqual(
     expect.arrayContaining(['200', '401', '403']),
   );

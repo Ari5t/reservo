@@ -13,6 +13,8 @@ import { type PublicUser, toPublicUser, UsersService } from '../users/users.serv
 import { AuthService, type TokenPair } from './auth.service.js';
 import { type AuthenticatedRequest, BearerAuthGuard } from './bearer-auth.guard.js';
 import {
+  type ChangePasswordDto,
+  changePasswordDto,
   type LoginDto,
   loginDto,
   type LogoutDto,
@@ -30,16 +32,24 @@ export class AuthController {
     private readonly users: UsersService,
   ) {}
 
-  /** Public sign-up always creates a client. */
+  /** Public sign-up creates a client or an owner, never staff. */
   @Post('register')
   async register(@Body(new ZodValidationPipe(registerDto)) body: RegisterDto): Promise<PublicUser> {
-    return (await this.users.create(body.email, body.password, 'client')) as PublicUser;
+    return (await this.users.create(body.email, body.password, body.accountType)) as PublicUser;
   }
 
   @Post('login')
   @HttpCode(200)
   login(@Body(new ZodValidationPipe(loginDto)) body: LoginDto): Promise<TokenPair> {
     return this.auth.login(body.email, body.password);
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  changePassword(
+    @Body(new ZodValidationPipe(changePasswordDto)) body: ChangePasswordDto,
+  ): Promise<TokenPair> {
+    return this.auth.changePassword(body);
   }
 
   @Post('refresh')

@@ -174,7 +174,7 @@ A repeat of a stored key with a different request body SHALL get `422`. A repeat
 
 ### Requirement: Token responses are never stored
 
-Routes whose responses carry credentials (`/auth/login`, `/auth/refresh`, `/auth/logout`) SHALL NOT support idempotency: the `Idempotency-Key` header SHALL be ignored on them and their responses SHALL NOT be written to Redis. If Redis is unreachable on a route that supports idempotency and the request has a key, the gateway SHALL return `503` rather than risk a duplicate.
+Routes whose responses carry credentials (`/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/change-password`) SHALL NOT support idempotency: the `Idempotency-Key` header SHALL be ignored on them and their responses SHALL NOT be written to Redis. If Redis is unreachable on a route that supports idempotency and the request has a key, the gateway SHALL return `503` rather than risk a duplicate.
 
 #### Scenario: Login with a key
 
@@ -270,3 +270,18 @@ The gateway SHALL keep at most `UPSTREAM_MAX_CONCURRENCY` requests in flight to 
 - **GIVEN** the cap is reached for Booking
 - **WHEN** a request for Catalog arrives
 - **THEN** it is forwarded without waiting
+
+### Requirement: Staff routes
+
+The gateway SHALL forward the staff routes `/admin/staff`, `/admin/staff/{id}/deactivate`, `/admin/users`, `/admin/users/{id}/block` and `/admin/users/{id}/unblock` to Auth for the roles `superadmin` and `admin` only.
+
+#### Scenario: Admin blocks a user
+
+- **GIVEN** a signed-in admin
+- **WHEN** they call `POST /admin/users/{id}/block` on the gateway
+- **THEN** the response is Auth's `200` with the blocked account
+
+#### Scenario: Other roles
+
+- **WHEN** a signed-in client, owner, operator or moderator calls `GET /admin/users`
+- **THEN** the response is `403` and Auth receives no request

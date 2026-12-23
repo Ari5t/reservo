@@ -27,6 +27,8 @@ interface State {
   /** Status of the owner's venue bookings list; 404 is a venue that is not theirs. */
   ownerBookingsStatus: number;
   registerStatus: number;
+  /** 403: the gateway refuses the account even with the right password. */
+  loginStatus: number;
   /** The payment lookup answers 404 this many times, then the payment. */
   paymentNotFoundCalls: number;
   paymentStatus: Payment['status'];
@@ -50,6 +52,7 @@ const fresh = (): State => ({
   cancelStatus: 200,
   ownerBookingsStatus: 200,
   registerStatus: 201,
+  loginStatus: 200,
   paymentNotFoundCalls: 0,
   paymentStatus: 'pending',
   confirmAfterReads: {},
@@ -190,6 +193,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     const { email, password } = body as { email: string; password: string };
     // The real gateway answers 401 here although its OpenAPI document does not list it.
     if (accounts.get(email) !== password) return problem(res, 401, 'Invalid credentials');
+    if (state.loginStatus === 403) return problem(res, 403, 'This account is blocked.');
     return send(res, 200, issueTokens(email.startsWith('owner@') ? 'owner' : 'client'));
   }
   if (method === 'POST' && path === '/auth/register') {
