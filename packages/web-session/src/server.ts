@@ -3,7 +3,12 @@ import type { UserRole } from '@reservo/contracts';
 import { cookies, headers } from 'next/headers.js';
 import { forwardedIp } from './forwarded.js';
 import { settle, type FetchResult, type Outcome } from './problem.js';
-import { roleFromToken, type SessionCookieNames } from './session.js';
+import {
+  roleFromToken,
+  sessionCookies,
+  type SessionCookieNames,
+  type TokenPair,
+} from './session.js';
 
 export { unwrap } from './unwrap.js';
 
@@ -45,5 +50,23 @@ export function createGateway({ cookies: names, gatewayUrl }: GatewayOptions) {
     return roleFromToken((await cookies()).get(names.access)?.value);
   }
 
-  return { callGateway, currentRole };
+  /** Signs the visitor in with a new token pair. Server actions and route handlers only. */
+  async function startSession(tokens: TokenPair): Promise<void> {
+    const store = await cookies();
+    for (const c of sessionCookies(names, tokens)) store.set(c.name, c.value, c.options);
+  }
+
+  /** Revokes the refresh token and drops both cookies. Server actions and route handlers only. */
+  async function endSession(): Promise<void> {
+    const store = await cookies();
+    const refreshToken = store.get(names.refresh)?.value;
+    if (refreshToken) {
+      // The cookies go either way: a gateway outage must not keep someone signed in.
+      await callGateway((api) => api.POST('/auth/logout', { body: { refreshToken } }));
+    }
+    store.delete(names.access);
+    store.delete(names.refresh);
+  }
+
+  return { callGateway, currentRole, startSession, endSession };
 }

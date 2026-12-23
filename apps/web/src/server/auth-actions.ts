@@ -1,12 +1,10 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { roleFromToken, safeNext, sessionCookies } from '@reservo/web-session';
+import { roleFromToken, safeNext } from '@reservo/web-session';
 import { homeFor, parseBookingNext } from '../lib/next-path';
-import { callGateway } from './gateway';
+import { callGateway, endSession, startSession } from './gateway';
 import { holdSlot } from './hold';
-import { ACCESS_COOKIE, cookieNames, REFRESH_COOKIE } from './session';
 
 export interface AuthFormState {
   error?:
@@ -26,9 +24,7 @@ async function signIn(email: string, password: string) {
   const outcome = await callGateway((api) =>
     api.POST('/auth/login', { body: { email, password } }),
   );
-  if (outcome.kind !== 'ok') return outcome;
-  const store = await cookies();
-  for (const c of sessionCookies(cookieNames, outcome.data)) store.set(c.name, c.value, c.options);
+  if (outcome.kind === 'ok') await startSession(outcome.data);
   return outcome;
 }
 
@@ -105,13 +101,6 @@ export async function registerAction(
 }
 
 export async function signOutAction(): Promise<void> {
-  const store = await cookies();
-  const refreshToken = store.get(REFRESH_COOKIE)?.value;
-  if (refreshToken) {
-    // The cookies go either way: a gateway outage must not keep someone signed in.
-    await callGateway((api) => api.POST('/auth/logout', { body: { refreshToken } }));
-  }
-  store.delete(ACCESS_COOKIE);
-  store.delete(REFRESH_COOKIE);
+  await endSession();
   redirect('/');
 }

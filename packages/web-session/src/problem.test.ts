@@ -51,6 +51,15 @@ describe('toOutcome', () => {
     });
   });
 
+  it('keeps the problem type of a 403', () => {
+    expect(toOutcome(answer(403, { type: 'account-blocked' }))).toEqual({
+      kind: 'forbidden',
+      type: 'account-blocked',
+    });
+    expect(toOutcome(answer(403))).toEqual({ kind: 'forbidden' });
+    expect(toOutcome(answer(403, { type: 42 }))).toEqual({ kind: 'forbidden' });
+  });
+
   it('tolerates a problem body without errors', () => {
     expect(toOutcome(answer(400, { title: 'Bad' }))).toEqual({ kind: 'invalid', fields: {} });
     expect(toOutcome(answer(400))).toEqual({ kind: 'invalid', fields: {} });

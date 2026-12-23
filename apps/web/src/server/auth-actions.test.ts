@@ -1,10 +1,8 @@
-import { cookies } from 'next/headers';
 import { loginAction } from './auth-actions';
-import { callGateway } from './gateway';
+import { callGateway, startSession } from './gateway';
 
-jest.mock('next/headers', () => ({ cookies: jest.fn() }));
 jest.mock('next/navigation', () => ({ redirect: jest.fn() }));
-jest.mock('./gateway', () => ({ callGateway: jest.fn() }));
+jest.mock('./gateway', () => ({ callGateway: jest.fn(), startSession: jest.fn() }));
 jest.mock('./hold', () => ({ holdSlot: jest.fn() }));
 
 const form = () => {
@@ -22,6 +20,6 @@ describe('loginAction', () => {
   ])('a %s answer shows %s, keeps the email and sets no cookie', async (kind, error) => {
     jest.mocked(callGateway).mockResolvedValue({ kind } as never);
     await expect(loginAction({}, form())).resolves.toEqual({ error, email: 'ann@example.com' });
-    expect(cookies).not.toHaveBeenCalled();
+    expect(startSession).not.toHaveBeenCalled();
   });
 });

@@ -49,6 +49,8 @@ export const adminUserListQuery = z.strictObject({
   role: z.enum(accountRoles).optional(),
   /** Any part of the address, ignoring case. */
   email: z.string().min(1).max(254).optional(),
+  /** One account, matched exactly. */
+  id: z.uuid().optional(),
 });
 
 export type ChangePasswordDto = z.infer<typeof changePasswordDto>;

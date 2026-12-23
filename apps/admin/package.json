@@ -1,0 +1,44 @@
+{
+  "name": "@reservo/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port ${ADMIN_PORT:-3102}",
+    "build": "next build",
+    "start": "next start --port ${ADMIN_PORT:-3102}",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc && tsc -p e2e",
+    "test": "jest",
+    "test:integration": "next build && playwright test"
+  },
+  "dependencies": {
+    "@reservo/api-client": "workspace:*",
+    "@reservo/contracts": "workspace:*",
+    "@reservo/web-session": "workspace:*",
+    "next": "catalog:",
+    "next-intl": "catalog:",
+    "react": "catalog:",
+    "react-aria-components": "catalog:",
+    "react-dom": "catalog:",
+    "solune-ui": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@reservo/eslint-config": "workspace:*",
+    "@reservo/jest-config": "workspace:*",
+    "@reservo/tsconfig": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/jest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "eslint": "catalog:",
+    "globals": "catalog:",
+    "jest": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  }
+}
