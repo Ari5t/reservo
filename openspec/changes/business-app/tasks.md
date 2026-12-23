@@ -37,7 +37,7 @@
 
 ## 7. Integration checks
 
-- [ ] 7.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for `@reservo/web`, `@reservo/admin` and `@reservo/business`, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
+- [x] 7.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for `@reservo/web`, `@reservo/admin` and `@reservo/business`, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
 - [ ] 7.2 Run the business app on the real local stack: sign up as an owner, create a venue, add a court, a service with a peak price, opening hours with a midnight end and a closure; a moderator rejects it; the owner reads the reason and resubmits; the moderator approves; the public site then offers slots with the peak price and none on the closed date. Use throwaway accounts and record in this task what ran and what was left behind.
 
 ## Workflow follow-up
