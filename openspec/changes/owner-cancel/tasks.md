@@ -19,7 +19,7 @@
 
 ## 4. Gateway
 
-- [ ] 4.1 Add the four routes, then regenerate the OpenAPI document and `packages/api-client`. Verify tests for both scenarios of "Cancellation routes", with every role on every new route, that `/admin/venues/{venueId}` still goes to Catalog, and that the committed-copy check passes.
+- [x] 4.1 Add the four routes, then regenerate the OpenAPI document and `packages/api-client`. Verify tests for both scenarios of "Cancellation routes", with every role on every new route, that `/admin/venues/{venueId}` still goes to Catalog, and that the committed-copy check passes.
 
 ## 5. Business app
 
