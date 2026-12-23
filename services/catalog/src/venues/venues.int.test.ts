@@ -126,6 +126,7 @@ describe('resources and services', () => {
   test('an archived court leaves public reads and stays visible to its owner', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     const c1 = await owner.resource(venue.id, 'Court 1');
     const c3 = await owner.resource(venue.id, 'Court 3');
     await owner.service(venue.id, [c1.id, c3.id]);
@@ -162,6 +163,7 @@ describe('schedule and pricing', () => {
   test('a split day is stored as sent', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     const hours = [
       { weekday: 1, start: '07:00', end: '12:00' },
       { weekday: 1, start: '15:00', end: '23:00' },
@@ -185,6 +187,7 @@ describe('schedule and pricing', () => {
   ])('%s hours are 400 and the previous hours stay', async (_name, hours) => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     await owner.hours(venue.id);
     await owner
       .send('put', `/venues/${venue.id}/opening-hours`, { hours })
@@ -196,6 +199,7 @@ describe('schedule and pricing', () => {
   test('holiday closure and court maintenance are listed; a second one for the same target is 409', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     const court2 = await owner.resource(venue.id, 'Court 2');
     const holiday = await owner.send('post', `/venues/${venue.id}/exceptions`, {
       date: '2027-12-25',
@@ -227,6 +231,7 @@ describe('schedule and pricing', () => {
   test('public reads hide past exceptions', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     await owner.send('post', `/venues/${venue.id}/exceptions`, {
       date: '2027-01-09',
       closed: true,
@@ -242,6 +247,7 @@ describe('schedule and pricing', () => {
   test('pricing rules: added, listed, an overlap is 409, a delete frees the window', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     const court = await owner.resource(venue.id);
     const service = await owner.service(venue.id, [court.id]);
     const path = `/venues/${venue.id}/services/${service.id}/pricing-rules`;
@@ -274,6 +280,7 @@ describe('public reads', () => {
   test('a venue read has its details and no owner id; unknown and archived are 404', async () => {
     const owner = ownerApi(app);
     const venue = await owner.venue();
+    await owner.approve(venue.id);
     const res = await request(app.url).get(`/venues/${venue.id}`).expect(200);
     expect(res.body).toMatchObject({ timeZone: 'Europe/Lisbon', currency: 'EUR' });
     expect(JSON.stringify(res.body)).not.toContain(owner.ownerId);
@@ -286,8 +293,8 @@ describe('public reads', () => {
 
   test('the list filters by category and pages with a cursor', async () => {
     const owner = ownerApi(app);
-    for (const name of ['A', 'B', 'C']) await owner.venue({ name });
-    await owner.venue({ name: 'T', category: 'tennis' });
+    for (const name of ['A', 'B', 'C']) await owner.approve((await owner.venue({ name })).id);
+    await owner.approve((await owner.venue({ name: 'T', category: 'tennis' })).id);
     const first = (await request(app.url).get('/venues?category=padel&limit=2').expect(200)).body;
     expect(first.items.map((v: { name: string }) => v.name)).toEqual(['A', 'B']);
     const second = (

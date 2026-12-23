@@ -35,6 +35,7 @@ beforeEach(() => resetDb(infra));
 async function padelVenue() {
   const owner = ownerApi(app);
   const venue = await owner.venue();
+  await owner.approve(venue.id);
   const c1 = await owner.resource(venue.id, 'Court 1');
   const c2 = await owner.resource(venue.id, 'Court 2');
   const service = await owner.service(venue.id, [c1.id, c2.id]);

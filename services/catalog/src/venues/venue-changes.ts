@@ -1,16 +1,18 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { newEvent, recordEvent } from '@reservo/messaging';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import { AvailabilityCache } from '../cache/availability-cache.js';
 import { DB, type Database, type Tx } from '../db/database.module.js';
 import { venues } from '../db/schema.js';
 
 export type VenueRow = typeof venues.$inferSelect;
 
+type Change<T> = (tx: Tx, venue: VenueRow) => Promise<T>;
+
 /**
- * The one path for owner changes: lock the caller's venue (404 if it is not theirs), apply the
- * change, bump the revision and record `venue.updated` in the same transaction, then make the
- * venue's cached availability stale.
+ * The one path for changes to a venue: lock its row (404 if there is none), apply the change,
+ * bump the revision and record `venue.updated` in the same transaction, then make the venue's
+ * cached availability stale.
  */
 @Injectable()
 export class VenueChanges {
@@ -19,16 +21,22 @@ export class VenueChanges {
     private readonly cache: AvailabilityCache,
   ) {}
 
-  async apply<T>(
-    ownerId: string,
-    venueId: string,
-    change: (tx: Tx, venue: VenueRow) => Promise<T>,
-  ) {
+  /** An owner's change to their own venue. */
+  apply<T>(ownerId: string, venueId: string, change: Change<T>) {
+    return this.run(venueId, eq(venues.ownerId, ownerId), change);
+  }
+
+  /** A staff change to any venue that is not archived. */
+  moderate<T>(venueId: string, change: Change<T>) {
+    return this.run(venueId, isNull(venues.archivedAt), change);
+  }
+
+  private async run<T>(venueId: string, condition: SQL, change: Change<T>) {
     const result = await this.db.transaction(async (tx) => {
       const [venue] = await tx
         .select()
         .from(venues)
-        .where(and(eq(venues.id, venueId), eq(venues.ownerId, ownerId)))
+        .where(and(eq(venues.id, venueId), condition))
         .for('update');
       // Someone else's venue is answered like a missing one.
       if (!venue) throw new NotFoundException();

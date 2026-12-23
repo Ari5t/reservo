@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import pg from 'pg';
-import { runMigrations } from './migrate.js';
+import { migrationsFolder, runMigrations } from './migrate.js';
 import { startInfra, type Infra } from '../test-support/harness.js';
 
 let infra: Infra;
@@ -65,5 +70,39 @@ test('two overlapping pricing windows of one service on one weekday raise 23P01'
     await expect(rule(21 * 60, 23 * 60, 1)).rejects.toMatchObject({ code: '23P01' });
   } finally {
     await db.end();
+  }
+});
+
+test('venues that predate moderation become active; later ones are pending', async () => {
+  // A copy of the migrations that stops at 0000.
+  const folder = await mkdtemp(join(tmpdir(), 'catalog-0000-'));
+  await cp(migrationsFolder, folder, { recursive: true });
+  const journalPath = join(folder, 'meta', '_journal.json');
+  const journal = JSON.parse(await readFile(journalPath, 'utf8'));
+  await writeFile(
+    journalPath,
+    JSON.stringify({ ...journal, entries: journal.entries.slice(0, 1) }),
+  );
+
+  await infra.admin.query('CREATE DATABASE upgrade');
+  const url = new URL(infra.postgres.getConnectionUri());
+  url.pathname = '/upgrade';
+  const pool = new pg.Pool({ connectionString: url.toString(), max: 1 });
+  const insert = () =>
+    pool.query(
+      `INSERT INTO venues (id, owner_id, name, category, time_zone, currency)
+       VALUES ($1, $1, 'Old', 'padel', 'Europe/Lisbon', 'EUR')`,
+      [randomUUID()],
+    );
+  try {
+    await migrate(drizzle(pool), { migrationsFolder: folder });
+    await insert();
+    await runMigrations(url.toString());
+    await insert();
+    const { rows } = await pool.query('SELECT status FROM venues ORDER BY created_at');
+    expect(rows).toEqual([{ status: 'active' }, { status: 'pending' }]);
+  } finally {
+    await pool.end();
+    await rm(folder, { recursive: true, force: true });
   }
 });

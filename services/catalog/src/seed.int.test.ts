@@ -85,8 +85,9 @@ test('seeding twice leaves three venues of the Auth owner, each with free slots 
     'GET /auth/me',
   ]);
 
-  const { rows } = await infra.admin.query('SELECT owner_id, time_zone FROM venues');
+  const { rows } = await infra.admin.query('SELECT owner_id, time_zone, status FROM venues');
   expect(rows).toHaveLength(3);
+  expect(rows.map((r) => r.status)).toEqual(['active', 'active', 'active']);
   expect(new Set(rows.map((r) => r.owner_id))).toEqual(new Set([OWNER_ID]));
   expect(new Set(rows.map((r) => r.time_zone)).size).toBeGreaterThanOrEqual(2);
   const events = await infra.admin.query(

@@ -6,15 +6,15 @@
 
 ## 2. Catalog: status
 
-- [ ] 2.1 Add the columns and the hand-edited migration (D1), and seed venues as `active`. Verify integration tests: a venue inserted at migration `0000` is `active` after migrating and a new one is `pending`; the seed test finds three `active` venues.
-- [ ] 2.2 Filter the public list and `loadVenue`'s public view on `active`, and return the status in owner reads. Give the test helper in `test-support/api.ts` a way to make a venue active, and use it in the existing tests that read publicly. Verify integration tests for "New venue", "Venue that is not active" and "Pending venue" (availability).
+- [x] 2.1 Add the columns and the hand-edited migration (D1), and seed venues as `active`. Verify integration tests: a venue inserted at migration `0000` is `active` after migrating and a new one is `pending`; the seed test finds three `active` venues.
+- [x] 2.2 Filter the public list and `loadVenue`'s public view on `active`, and return the status in owner reads. Give the test helper in `test-support/api.ts` a way to make a venue active, and use it in the existing tests that read publicly. Verify integration tests for "New venue", "Venue that is not active" and "Pending venue" (availability).
 
 ## 3. Catalog: decisions
 
-- [ ] 3.1 Add the transition table as a pure module (D2). Verify a unit test over every action and starting status.
-- [ ] 3.2 Let `VenueChanges` serve staff changes (D3), and add the approve, reject, suspend and restore endpoints with their roles. Verify integration tests for every scenario of "Approve and reject", "Suspend and restore" and "Invalid moderation requests", for "Staff approval" (`venue.updated`) and for "Suspension invalidates the cache".
-- [ ] 3.3 Add the staff list and read. Verify integration tests for every scenario of "Staff venue list" and "Staff venue read".
-- [ ] 3.4 Add the owner's resubmit endpoint. Verify integration tests for every scenario of "Owner resubmits a rejected venue", including `404` for another owner.
+- [x] 3.1 Add the transition table as a pure module (D2). Verify a unit test over every action and starting status.
+- [x] 3.2 Let `VenueChanges` serve staff changes (D3), and add the approve, reject, suspend and restore endpoints with their roles. Verify integration tests for every scenario of "Approve and reject", "Suspend and restore" and "Invalid moderation requests", for "Staff approval" (`venue.updated`) and for "Suspension invalidates the cache".
+- [x] 3.3 Add the staff list and read. Verify integration tests for every scenario of "Staff venue list" and "Staff venue read".
+- [x] 3.4 Add the owner's resubmit endpoint. Verify integration tests for every scenario of "Owner resubmits a rejected venue", including `404` for another owner.
 
 ## 4. Catalog: blocked owner
 

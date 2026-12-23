@@ -12,6 +12,7 @@ import type { CatalogConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
 import { OutboxRelayService } from './outbox/outbox-relay.service.js';
 import { CLOCK, type Clock, CONFIG, REDIS } from './tokens.js';
+import { AdminVenuesController } from './venues/admin-venues.controller.js';
 import { OwnerVenuesController } from './venues/owner-venues.controller.js';
 import { PublicVenuesController } from './venues/public-venues.controller.js';
 import { VenueChanges } from './venues/venue-changes.js';
@@ -73,7 +74,12 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [PublicVenuesController, OwnerVenuesController, AvailabilityController],
+      controllers: [
+        PublicVenuesController,
+        OwnerVenuesController,
+        AdminVenuesController,
+        AvailabilityController,
+      ],
       providers: [
         BearerAuthGuard,
         RedisLifecycle,

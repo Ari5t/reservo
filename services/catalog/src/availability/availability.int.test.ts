@@ -26,6 +26,7 @@ beforeEach(() => resetDb(infra));
 async function padelVenue() {
   const owner = ownerApi(app);
   const venue = await owner.venue();
+  await owner.approve(venue.id);
   const c1 = await owner.resource(venue.id, 'Court 1');
   const c2 = await owner.resource(venue.id, 'Court 2');
   const service = await owner.service(venue.id, [c1.id, c2.id]);
@@ -131,4 +132,17 @@ test('peak pricing applies per slot', async () => {
   const price = (start: string) =>
     res.body.slots.find((s: { start: string }) => s.start === `2027-01-15T${start}:00+00:00`).price;
   expect([price('16:00'), price('17:30'), price('18:00')]).toEqual([42000, 54000, 60000]);
+});
+
+test('a pending venue with courts, a service and hours is 404', async () => {
+  const owner = ownerApi(app);
+  const venue = await owner.venue();
+  const court = await owner.resource(venue.id);
+  const service = await owner.service(venue.id, [court.id]);
+  await owner.hours(venue.id);
+  await availability(venue.id, {
+    serviceId: service.id,
+    from: '2027-01-15',
+    to: '2027-01-15',
+  }).expect(404);
 });
