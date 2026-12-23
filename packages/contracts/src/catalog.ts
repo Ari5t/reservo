@@ -55,6 +55,11 @@ const intervals = z
   .max(12)
   .refine((list) => !overlaps(list), 'intervals must not overlap');
 
+export const venueStatuses = ['pending', 'active', 'rejected', 'suspended'] as const;
+export type VenueStatus = (typeof venueStatuses)[number];
+/** The `statusReason` written by the system when the venue's owner is blocked. */
+export const OWNER_BLOCKED = 'owner_blocked';
+
 const atLeastOneField = (v: object) => Object.keys(v).length > 0;
 
 // ---- Requests ----
@@ -184,6 +189,14 @@ export const venueListQuery = z.strictObject({
   cursor: z.string().max(200).optional(),
 });
 
+/** Why staff reject or suspend a venue; shown to its owner. */
+export const venueReasonDto = z.strictObject({ reason: z.string().trim().min(1).max(500) });
+export const adminVenueListQuery = venueListQuery
+  .pick({ limit: true, cursor: true })
+  .extend({ status: z.enum(venueStatuses).optional() });
+
+export type VenueReasonDto = z.infer<typeof venueReasonDto>;
+export type AdminVenueListQuery = z.infer<typeof adminVenueListQuery>;
 export type VenueCreateDto = z.infer<typeof venueCreateDto>;
 export type VenueUpdateDto = z.infer<typeof venueUpdateDto>;
 export type ResourceCreateDto = z.infer<typeof resourceCreateDto>;
@@ -243,6 +256,8 @@ export const venueSummaryJson = z.strictObject({
 /** A venue with everything in it. Public reads list only active items and no owner id. */
 export const venueJson = venueSummaryJson.extend({
   revision: z.number().int(),
+  status: z.enum(venueStatuses),
+  statusReason: z.string().nullable(),
   archivedAt,
   resources: z.array(resourceJson),
   services: z.array(serviceJson),
@@ -255,6 +270,19 @@ export const venueListJson = z.strictObject({
 });
 /** The caller's own venues, archived ones included. */
 export const ownerVenueListJson = z.strictObject({ items: z.array(venueJson) });
+/** A venue of any status, as staff read it. */
+export const adminVenueJson = venueJson.extend({ ownerId: z.uuid() });
+export const adminVenueListJson = z.strictObject({
+  items: z.array(
+    venueSummaryJson.extend({
+      ownerId: z.uuid(),
+      status: z.enum(venueStatuses),
+      statusReason: z.string().nullable(),
+      createdAt: timestamp,
+    }),
+  ),
+  nextCursor: z.string().nullable(),
+});
 export const slotJson = z.strictObject({
   resourceId: z.uuid(),
   start: timestamp,
@@ -277,5 +305,7 @@ export type VenueSummaryJson = z.infer<typeof venueSummaryJson>;
 export type VenueJson = z.infer<typeof venueJson>;
 export type VenueListJson = z.infer<typeof venueListJson>;
 export type OwnerVenueListJson = z.infer<typeof ownerVenueListJson>;
+export type AdminVenueJson = z.infer<typeof adminVenueJson>;
+export type AdminVenueListJson = z.infer<typeof adminVenueListJson>;
 export type SlotJson = z.infer<typeof slotJson>;
 export type AvailabilityJson = z.infer<typeof availabilityJson>;

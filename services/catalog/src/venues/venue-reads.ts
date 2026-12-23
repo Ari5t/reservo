@@ -66,7 +66,7 @@ export const localToday = (now: Date, timeZone: string) =>
 
 /**
  * A venue with everything in it. The public view hides archived items and past exceptions,
- * and returns `null` for an archived venue. No view includes the owner id.
+ * and returns `null` unless the venue is active and not archived. No view includes the owner id.
  */
 export async function loadVenue(
   db: Database | Tx,
@@ -74,7 +74,8 @@ export async function loadVenue(
   view: { public: boolean; now: Date },
 ): Promise<VenueJson | null> {
   const [venue] = await db.select().from(venues).where(eq(venues.id, venueId));
-  if (!venue || (view.public && venue.archivedAt)) return null;
+  // The one check of what is public, for the venue read and availability alike.
+  if (!venue || (view.public && (venue.archivedAt || venue.status !== 'active'))) return null;
   const resourceRows = await db
     .select()
     .from(resources)
@@ -130,6 +131,8 @@ export async function loadVenue(
     currency: venue.currency,
     attributes: venue.attributes as VenueJson['attributes'],
     revision: venue.revision,
+    status: venue.status,
+    statusReason: venue.statusReason,
     archivedAt: iso(venue.archivedAt),
     resources: resourceRows.map(toResourceJson),
     services: serviceRows.map((s) =>

@@ -12,6 +12,8 @@ import type { CatalogConfig } from './config.js';
 import { DatabaseModule } from './db/database.module.js';
 import { OutboxRelayService } from './outbox/outbox-relay.service.js';
 import { CLOCK, type Clock, CONFIG, REDIS } from './tokens.js';
+import { UserEventsService } from './users/user-events.service.js';
+import { AdminVenuesController } from './venues/admin-venues.controller.js';
 import { OwnerVenuesController } from './venues/owner-venues.controller.js';
 import { PublicVenuesController } from './venues/public-venues.controller.js';
 import { VenueChanges } from './venues/venue-changes.js';
@@ -29,7 +31,7 @@ export interface AppOptions {
   config: CatalogConfig;
   /** Where logs go; defaults to stdout. Tests pass a capture stream. */
   logStream?: DestinationStream;
-  /** Run the outbox relay and the booking-event consumer. Default true. */
+  /** Run the outbox relay and the event consumers. Default true. */
   background?: boolean;
   /** The current time; tests pin it. */
   clock?: Clock;
@@ -73,7 +75,12 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [PublicVenuesController, OwnerVenuesController, AvailabilityController],
+      controllers: [
+        PublicVenuesController,
+        OwnerVenuesController,
+        AdminVenuesController,
+        AvailabilityController,
+      ],
       providers: [
         BearerAuthGuard,
         RedisLifecycle,
@@ -81,7 +88,7 @@ export class AppModule {
         VenueChanges,
         VenuesService,
         AvailabilityService,
-        ...(background ? [OutboxRelayService, BookingEventsService] : []),
+        ...(background ? [OutboxRelayService, BookingEventsService, UserEventsService] : []),
       ],
     };
   }

@@ -71,6 +71,12 @@ export class OwnerVenuesController {
     return this.venues.updateVenue(req.auth.sub, venueId, body);
   }
 
+  @Post('venues/:venueId/resubmit')
+  @HttpCode(200)
+  resubmit(@Req() req: AuthenticatedRequest, @Param('venueId', idParam()) venueId: string) {
+    return this.venues.resubmit(req.auth.sub, venueId);
+  }
+
   @Post('venues/:venueId/archive')
   @HttpCode(200)
   archive(@Req() req: AuthenticatedRequest, @Param('venueId', idParam()) venueId: string) {

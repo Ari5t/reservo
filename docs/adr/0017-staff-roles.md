@@ -26,7 +26,7 @@ Owners can only come from the seed, and a venue an owner creates is public at on
 4. **Staff get a temporary password** from whoever creates them and must change it at first sign-in.
 5. **Public sign-up takes `accountType: client | owner`**, never a raw role. An owner account is active at once; what is moderated is the venue.
 6. **Venues are moderated, not accounts.** Status `pending → active`, `pending → rejected` (with a reason; the owner edits and resubmits), `active → suspended → active`. Only `active` venues appear in search and widgets. Existing venues migrate to `active`.
-7. **Blocking a user:** Auth sets `blocked_at`, revokes the refresh tokens and publishes `user.blocked`. An access token lives until it expires; the gateway does not call Auth on every request. Catalog suspends the owner's venues with reason `owner_blocked`. Confirmed bookings are not cancelled automatically: an admin decides, with a bulk "cancel future bookings" action that refunds in full. Unblocking does not restore venues; an admin restores each one.
+7. **Blocking a user:** Auth sets `blocked_at`, revokes the refresh tokens and publishes `user.blocked`. An access token lives until it expires; the gateway does not call Auth on every request. Catalog suspends the owner's active venues and rejects their pending ones, both with reason `owner_blocked`, so a moderator cannot publish a blocked owner's venue and a restore never skips the review. Confirmed bookings are not cancelled automatically: an admin decides, with a bulk "cancel future bookings" action that refunds in full. Unblocking does not restore venues; an admin restores each suspended one, and the owner resubmits a rejected one.
 
 ## Consequences
 

@@ -1,3 +1,4 @@
+import { venueStatuses } from '@reservo/contracts';
 import { inbox, outbox } from '@reservo/messaging';
 import {
   boolean,
@@ -31,7 +32,10 @@ export const venues = pgTable(
     timeZone: text('time_zone').notNull(),
     currency: text('currency').notNull(),
     attributes: attributes(),
-    /** Increases by one with every owner change; carried by `venue.updated`. */
+    /** Platform moderation; only `active` venues are public. Archiving is separate. */
+    status: text('status', { enum: venueStatuses }).notNull().default('pending'),
+    statusReason: text('status_reason'),
+    /** Increases by one with every change; carried by `venue.updated`. */
     revision: integer('revision').notNull().default(1),
     archivedAt: archivedAt(),
     createdAt: createdAt(),

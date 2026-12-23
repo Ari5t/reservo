@@ -78,10 +78,10 @@ beforeAll(async () => {
   bookingInfra = await startBookingInfra();
   paymentsInfra = await startPaymentsInfra();
   redis = await startRedis();
-  auth = await startApp(infra);
-  const authPublicKey = auth.config.AUTH_JWT_PUBLIC_KEY;
-  // Booking's RabbitMQ is the bus: its relay publishes there and Catalog consumes from it.
+  // Booking's RabbitMQ is the bus: the relays publish there and Catalog consumes from it.
   const bus = bookingInfra.rabbit.getAmqpUrl();
+  auth = await startApp(infra, { relay: true, env: { RABBITMQ_URL: bus } });
+  const authPublicKey = auth.config.AUTH_JWT_PUBLIC_KEY;
   catalog = await startCatalog(catalogInfra, {
     background: true,
     env: { AUTH_JWT_PUBLIC_KEY: authPublicKey, RABBITMQ_URL: bus },
@@ -229,6 +229,8 @@ async function openSlot() {
   ).body;
   const hours = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '08:00', end: '22:00' }));
   await asOwner(`/venues/${venue.id}/opening-hours`, 'put').send({ hours }).expect(200);
+  const superadmin = await signedInSuperadmin();
+  await request(gateway.url).post(`/admin/venues/${venue.id}/approve`).set(superadmin).expect(200);
 
   const day = (offset: number) =>
     new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
@@ -241,7 +243,35 @@ async function openSlot() {
     ).body.slots as { start: string }[];
   const [slot] = await offered();
   expect(slot).toBeDefined();
-  return { venue, court, service, slot: slot!, offered, client };
+  return { venue, court, service, slot: slot!, offered, client, owner, superadmin };
+}
+
+const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
+
+async function signedInSuperadmin() {
+  const root = await login('superadmin@reservo.local', SEED_ENV.SEED_SUPERADMIN_PASSWORD);
+  return bearer(root.accessToken);
+}
+
+/** A staff account the superadmin created, signed in with its own password. */
+async function signedInStaff(role: 'admin' | 'moderator') {
+  await seed(auth.config, SEED_ENV);
+  const email = `${role}@reservo.local`;
+  await request(gateway.url)
+    .post('/admin/staff')
+    .set(await signedInSuperadmin())
+    .send({ email, password: 'temporary-password', role })
+    .expect(201);
+  const refused = await request(gateway.url)
+    .post('/auth/login')
+    .send({ email, password: 'temporary-password' })
+    .expect(403);
+  expect(refused.body).toMatchObject({ type: 'password-change-required' });
+  const res = await request(gateway.url)
+    .post('/auth/change-password')
+    .send({ email, currentPassword: 'temporary-password', newPassword: 'a-permanent-password' })
+    .expect(200);
+  return bearer(res.body.accessToken as string);
 }
 
 test('a held slot disappears from Catalog availability, and cancelling brings it back', async () => {
@@ -270,22 +300,14 @@ test('a held slot disappears from Catalog availability, and cancelling brings it
   await waitFor(isOffered);
 });
 
-test('hold, pay by signed webhook through the gateway, and the booking is confirmed', async () => {
-  const { venue, court, service, slot, client } = await openSlot();
-  const auth = { authorization: `Bearer ${client.accessToken}` };
-  const held = await request(gateway.url)
-    .post('/bookings')
-    .set(auth)
-    .set('idempotency-key', randomUUID())
-    .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt: slot.start })
-    .expect(201);
-
+/** Pays a held booking with a signed webhook and waits until it is confirmed. */
+async function payAndConfirm(bookingId: string, auth: { authorization: string }) {
   // Payments consumes booking.held and creates the Intent; the client polls until it exists.
   let payment: { status: string; clientSecret?: string; amount: number } | undefined;
   await waitFor(async () => {
     const res = await request(gateway.url)
       .get('/payments')
-      .query({ bookingId: held.body.id })
+      .query({ bookingId: bookingId })
       .set(auth);
     payment = res.status === 200 ? res.body : undefined;
     return payment !== undefined;
@@ -294,7 +316,7 @@ test('hold, pay by signed webhook through the gateway, and the booking is confir
   expect(payment?.clientSecret).toContain('_secret_');
 
   const intentId = [...paymentsInfra.stripe.intents.values()].find(
-    (intent) => (intent.metadata as { bookingId?: string }).bookingId === held.body.id,
+    (intent) => (intent.metadata as { bookingId?: string }).bookingId === bookingId,
   )?.id as string;
   const { body, signature } = signWebhook(intentEvent('payment_intent.succeeded', intentId));
   await request(gateway.url)
@@ -306,38 +328,26 @@ test('hold, pay by signed webhook through the gateway, and the booking is confir
 
   await waitFor(
     async () =>
-      (await request(gateway.url).get(`/bookings/${held.body.id}`).set(auth)).body.status ===
+      (await request(gateway.url).get(`/bookings/${bookingId}`).set(auth)).body.status ===
       'confirmed',
   );
-});
-
-/** An admin who has already replaced the temporary password, created by the seeded superadmin. */
-async function signedInAdmin() {
-  await seed(auth.config, SEED_ENV);
-  const root = await login('superadmin@reservo.local', SEED_ENV.SEED_SUPERADMIN_PASSWORD);
-  await request(gateway.url)
-    .post('/admin/staff')
-    .set('authorization', `Bearer ${root.accessToken}`)
-    .send({ email: 'admin@reservo.local', password: 'temporary-password', role: 'admin' })
-    .expect(201);
-  const refused = await request(gateway.url)
-    .post('/auth/login')
-    .send({ email: 'admin@reservo.local', password: 'temporary-password' })
-    .expect(403);
-  expect(refused.body).toMatchObject({ type: 'password-change-required' });
-  const res = await request(gateway.url)
-    .post('/auth/change-password')
-    .send({
-      email: 'admin@reservo.local',
-      currentPassword: 'temporary-password',
-      newPassword: 'a-permanent-password',
-    })
-    .expect(200);
-  return { authorization: `Bearer ${res.body.accessToken as string}` };
 }
 
+test('hold, pay by signed webhook through the gateway, and the booking is confirmed', async () => {
+  const { venue, court, service, slot, client } = await openSlot();
+  const auth = { authorization: `Bearer ${client.accessToken}` };
+  const held = await request(gateway.url)
+    .post('/bookings')
+    .set(auth)
+    .set('idempotency-key', randomUUID())
+    .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt: slot.start })
+    .expect(201);
+
+  await payAndConfirm(held.body.id, auth);
+});
+
 test('an admin blocks a client, who can then no longer log in', async () => {
-  const admin = await signedInAdmin();
+  const admin = await signedInStaff('admin');
   const found = await request(gateway.url)
     .get('/admin/users')
     .query({ email: 'client@' })
@@ -357,27 +367,76 @@ test('an admin blocks a client, who can then no longer log in', async () => {
 });
 
 test('a client and a moderator get 403 on the user list', async () => {
-  const admin = await signedInAdmin();
+  const moderator = await signedInStaff('moderator');
   const client = await login('client@reservo.local', SEED_ENV.SEED_CLIENT_PASSWORD);
-  await request(gateway.url)
-    .post('/admin/staff')
-    .set(admin)
-    .send({ email: 'mod@reservo.local', password: 'temporary-password', role: 'moderator' })
-    .expect(201);
-  const moderator = await request(gateway.url)
-    .post('/auth/change-password')
-    .send({
-      email: 'mod@reservo.local',
-      currentPassword: 'temporary-password',
-      newPassword: 'a-permanent-password',
-    })
-    .expect(200);
-  for (const token of [client.accessToken, moderator.body.accessToken as string]) {
-    await request(gateway.url)
-      .get('/admin/users')
-      .set('authorization', `Bearer ${token}`)
-      .expect(403);
+  for (const headers of [bearer(client.accessToken), moderator]) {
+    await request(gateway.url).get('/admin/users').set(headers).expect(403);
   }
+});
+
+test('a moderator reviews venues and cannot suspend one', async () => {
+  const { venue } = await openSlot();
+  const moderator = await signedInStaff('moderator');
+  const read = await request(gateway.url)
+    .get(`/admin/venues/${venue.id}`)
+    .set(moderator)
+    .expect(200);
+  expect(read.body).toMatchObject({ status: 'active' });
+  await request(gateway.url)
+    .post(`/admin/venues/${venue.id}/suspend`)
+    .set(moderator)
+    .send({ reason: 'Fake photos' })
+    .expect(403);
+  await request(gateway.url).get(`/venues/${venue.id}`).expect(200);
+});
+
+test('a suspended venue takes no new holds and keeps the bookings it has', async () => {
+  const { venue, court, service, offered, client, owner, superadmin } = await openSlot();
+  const [first, ...rest] = await offered();
+  const later = rest.at(-1)!;
+  const hold = (startsAt: string) =>
+    request(gateway.url)
+      .post('/bookings')
+      .set(bearer(client.accessToken))
+      .set('idempotency-key', randomUUID())
+      .send({ venueId: venue.id, serviceId: service.id, resourceId: court.id, startsAt });
+  const held = await hold(first!.start).expect(201);
+  await payAndConfirm(held.body.id, bearer(client.accessToken));
+
+  await request(gateway.url)
+    .post(`/admin/venues/${venue.id}/suspend`)
+    .set(superadmin)
+    .send({ reason: 'Fake photos' })
+    .expect(200);
+
+  await hold(later.start).expect(422);
+  const booking = await request(gateway.url)
+    .get(`/bookings/${held.body.id}`)
+    .set(bearer(client.accessToken))
+    .expect(200);
+  expect(booking.body).toMatchObject({ id: held.body.id, status: 'confirmed' });
+  const owned = await request(gateway.url)
+    .get(`/owner/venues/${venue.id}/bookings`)
+    .set(bearer(owner.accessToken))
+    .expect(200);
+  expect(owned.body.items).toEqual([expect.objectContaining({ id: held.body.id })]);
+});
+
+test('blocking an owner takes their venue out of the public list', async () => {
+  const { venue, owner, superadmin } = await openSlot();
+  const listed = async () =>
+    (await request(gateway.url).get('/venues').query({ limit: 50 }).expect(200)).body.items.some(
+      (v: { id: string }) => v.id === venue.id,
+    );
+  expect(await listed()).toBe(true);
+  const me = await request(gateway.url).get('/auth/me').set(bearer(owner.accessToken)).expect(200);
+
+  await request(gateway.url)
+    .post(`/admin/users/${me.body.id as string}/block`)
+    .set(superadmin)
+    .expect(200);
+
+  await waitFor(async () => !(await listed()));
 });
 
 test('a password change with an Idempotency-Key leaves no token in Redis', async () => {

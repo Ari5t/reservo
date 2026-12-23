@@ -185,16 +185,22 @@ pnpm --filter @reservo/catalog dev
 
 The service listens on `http://localhost:3002`. The seed logs in to Auth as `owner@reservo.local` and creates three venues owned by that user: Padel Club Lisboa and Lisbon Tennis Centre (`Europe/Lisbon`, EUR) and Kyiv Padel Arena (`Europe/Kyiv`, UAH). Running it again changes nothing.
 
-| Endpoint                                                                              | Access | Result                                                       |
-| ------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------ |
-| `GET /venues?category=&limit=&cursor=`                                                | public | `200` a page of active venues                                |
-| `GET /venues/:venueId`                                                                | public | `200` venue with courts, services, hours, exceptions, prices |
-| `GET /venues/:venueId/availability?serviceId=&from=&to=&resourceId=`                  | public | `200` free slots in the venue's time zone, at most 14 days   |
-| `GET /owner/venues`, `GET /owner/venues/:venueId`                                     | owner  | `200` your venues, archived ones included                    |
-| `POST /venues`, `PATCH /venues/:venueId`, `POST …/archive`                            | owner  | create, update, archive a venue                              |
-| `…/resources`, `…/services`, `PUT …/opening-hours`, `…/exceptions`, `…/pricing-rules` | owner  | manage what belongs to a venue                               |
+| Endpoint                                                                              | Access                       | Result                                                        |
+| ------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| `GET /venues?category=&limit=&cursor=`                                                | public                       | `200` a page of active venues                                 |
+| `GET /venues/:venueId`                                                                | public                       | `200` venue with courts, services, hours, exceptions, prices  |
+| `GET /venues/:venueId/availability?serviceId=&from=&to=&resourceId=`                  | public                       | `200` free slots in the venue's time zone, at most 14 days    |
+| `GET /owner/venues`, `GET /owner/venues/:venueId`                                     | owner                        | `200` your venues, archived ones included                     |
+| `POST /venues`, `PATCH /venues/:venueId`, `POST …/archive`                            | owner                        | create, update, archive a venue                               |
+| `…/resources`, `…/services`, `PUT …/opening-hours`, `…/exceptions`, `…/pricing-rules` | owner                        | manage what belongs to a venue                                |
+| `POST /venues/:venueId/resubmit`                                                      | owner                        | send a rejected venue back for review                         |
+| `GET /admin/venues?status=&limit=&cursor=`, `GET /admin/venues/:venueId`              | superadmin, admin, moderator | `200` venues of any status, oldest first                      |
+| `POST /admin/venues/:venueId/approve`, `POST /admin/venues/:venueId/reject`           | superadmin, admin, moderator | decide on a pending venue; reject takes `{ reason }`          |
+| `POST /admin/venues/:venueId/suspend`, `POST /admin/venues/:venueId/restore`          | superadmin, admin            | take an active venue down with `{ reason }`, or bring it back |
 
-Prices are integers in minor units (cents, kopiyky). Every owner change publishes `venue.updated`. Catalog keeps its own record of booked time from `booking.*` events on the `catalog.booking-events` queue; invalid messages go to `catalog.booking-events.dlq`. Availability is cached in Redis for 30 seconds and invalidated by those events and by owner changes.
+A venue has a status: `pending`, `active`, `rejected` or `suspended`. New venues are `pending` and become public when staff approve them; only `active` venues are listed, readable and bookable. Seeded venues are `active`. When an owner is blocked, their active venues are suspended and pending ones rejected with the reason `owner_blocked` (queue `catalog.user-events`, invalid messages go to `catalog.user-events.dlq`).
+
+Prices are integers in minor units (cents, kopiyky). Every change to a venue, by its owner, by staff or through a block, publishes `venue.updated`. Catalog keeps its own record of booked time from `booking.*` events on the `catalog.booking-events` queue; invalid messages go to `catalog.booking-events.dlq`. Availability is cached in Redis for 30 seconds and invalidated by those events, by owner changes and by status changes.
 
 Example, with the seeded Lisbon padel club:
 

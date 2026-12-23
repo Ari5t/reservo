@@ -180,7 +180,7 @@ export async function seedVenues(db: Database, ownerId: string): Promise<string[
     const inserted = await db.transaction(async (tx) => {
       const [venue] = await tx
         .insert(venues)
-        .values({ id: seed.id, ownerId, ...venueDto })
+        .values({ id: seed.id, ownerId, ...venueDto, status: 'active' })
         .onConflictDoNothing()
         .returning({ id: venues.id });
       if (!venue) return false;

@@ -29,6 +29,13 @@ export function ownerApi(app: RunningApp, ownerId = randomUUID()) {
       if (res.status !== 201) throw new Error(`venue: ${res.status} ${JSON.stringify(res.body)}`);
       return res.body as { id: string; revision: number };
     },
+    /** A new venue is pending; a moderator's approval makes it public and bumps its revision. */
+    async approve(venueId: string) {
+      const res = await request(app.url)
+        .post(`/admin/venues/${venueId}/approve`)
+        .set('Authorization', `Bearer ${await app.token(randomUUID(), 'moderator')}`);
+      if (res.status !== 200) throw new Error(`approve: ${res.status} ${JSON.stringify(res.body)}`);
+    },
     async resource(venueId: string, name = 'Court 1', attributes: object = {}) {
       const res = await send('post', `/venues/${venueId}/resources`, { name, attributes });
       if (res.status !== 201)

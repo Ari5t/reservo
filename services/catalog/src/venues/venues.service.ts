@@ -6,6 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  type AdminVenueJson,
+  type AdminVenueListJson,
+  type AdminVenueListQuery,
   type ExceptionCreateDto,
   type ExceptionJson,
   type OpeningHoursDto,
@@ -38,7 +41,8 @@ import {
   venues,
 } from '../db/schema.js';
 import { CLOCK, type Clock } from '../tokens.js';
-import { VenueChanges } from './venue-changes.js';
+import { type Action, nextStatus } from './transitions.js';
+import { VenueChanges, type VenueRow } from './venue-changes.js';
 import {
   loadVenue,
   toExceptionJson,
@@ -72,6 +76,23 @@ function decodeCursor(cursor: string): { createdAt: string; id: string } {
   }
   return { createdAt, id };
 }
+
+/** Oldest first, the order of both venue lists. */
+const pageOrder = [asc(venues.createdAt), asc(venues.id)];
+const afterCursor = (cursor: string | undefined) => {
+  if (!cursor) return undefined;
+  const after = decodeCursor(cursor);
+  return sql`(${venues.createdAt}, ${venues.id}) > (${after.createdAt}::timestamptz, ${after.id}::uuid)`;
+};
+
+const toSummary = (v: VenueRow) => ({
+  id: v.id,
+  name: v.name,
+  category: v.category,
+  timeZone: v.timeZone,
+  currency: v.currency,
+  attributes: v.attributes as VenueListJson['items'][number]['attributes'],
+});
 
 @Injectable()
 export class VenuesService {
@@ -114,34 +135,91 @@ export class VenuesService {
 
   async list(query: VenueListQuery): Promise<VenueListJson> {
     const limit = query.limit ?? 20;
-    const after = query.cursor ? decodeCursor(query.cursor) : undefined;
     const rows = await this.db
       .select({ venue: venues, createdAt: sql<string>`${venues.createdAt}::text` })
       .from(venues)
       .where(
         and(
           isNull(venues.archivedAt),
+          eq(venues.status, 'active'),
           query.category ? eq(venues.category, query.category) : undefined,
-          after
-            ? sql`(${venues.createdAt}, ${venues.id}) > (${after.createdAt}::timestamptz, ${after.id}::uuid)`
-            : undefined,
+          afterCursor(query.cursor),
         ),
       )
-      .orderBy(asc(venues.createdAt), asc(venues.id))
+      .orderBy(...pageOrder)
       .limit(limit + 1);
     const page = rows.slice(0, limit);
     const last = page.at(-1);
     return {
-      items: page.map(({ venue: v }) => ({
-        id: v.id,
-        name: v.name,
-        category: v.category,
-        timeZone: v.timeZone,
-        currency: v.currency,
-        attributes: v.attributes as VenueListJson['items'][number]['attributes'],
+      items: page.map(({ venue }) => toSummary(venue)),
+      nextCursor: rows.length > limit && last ? encodeCursor(last.createdAt, last.venue.id) : null,
+    };
+  }
+
+  // ---- Moderation ----
+
+  async adminList(query: AdminVenueListQuery): Promise<AdminVenueListJson> {
+    const limit = query.limit ?? 20;
+    const rows = await this.db
+      .select({ venue: venues, createdAt: sql<string>`${venues.createdAt}::text` })
+      .from(venues)
+      .where(
+        and(
+          isNull(venues.archivedAt),
+          query.status ? eq(venues.status, query.status) : undefined,
+          afterCursor(query.cursor),
+        ),
+      )
+      .orderBy(...pageOrder)
+      .limit(limit + 1);
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    return {
+      items: page.map(({ venue }) => ({
+        ...toSummary(venue),
+        ownerId: venue.ownerId,
+        status: venue.status,
+        statusReason: venue.statusReason,
+        createdAt: venue.createdAt.toISOString(),
       })),
       nextCursor: rows.length > limit && last ? encodeCursor(last.createdAt, last.venue.id) : null,
     };
+  }
+
+  async adminVenue(venueId: string): Promise<AdminVenueJson> {
+    const [row] = await this.db
+      .select({ ownerId: venues.ownerId })
+      .from(venues)
+      .where(and(eq(venues.id, venueId), isNull(venues.archivedAt)));
+    const venue = row && (await loadVenue(this.db, venueId, { public: false, now: this.clock() }));
+    if (!venue) throw new NotFoundException();
+    return { ...venue, ownerId: row.ownerId };
+  }
+
+  /** A staff decision; the status is checked under the row lock, so the slower one gets 409. */
+  async decide(
+    action: Exclude<Action, 'resubmit'>,
+    venueId: string,
+    reason?: string,
+  ): Promise<AdminVenueJson> {
+    await this.changes.moderate(venueId, (tx, venue) => this.transition(tx, venue, action, reason));
+    return this.adminVenue(venueId);
+  }
+
+  async resubmit(ownerId: string, venueId: string): Promise<VenueJson> {
+    await this.changes.apply(ownerId, venueId, (tx, venue) =>
+      this.transition(tx, venue, 'resubmit'),
+    );
+    return this.ownerVenue(ownerId, venueId);
+  }
+
+  private async transition(tx: Tx, venue: VenueRow, action: Action, reason?: string) {
+    const status = nextStatus(action, venue.status);
+    if (!status) throw new ConflictException(`Cannot ${action} a ${venue.status} venue`);
+    await tx
+      .update(venues)
+      .set({ status, statusReason: reason ?? null })
+      .where(eq(venues.id, venue.id));
   }
 
   // ---- Venue ----
