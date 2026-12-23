@@ -3,9 +3,9 @@ import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { AuthPanel } from '../../components/auth-panel';
-import { homeFor, parseBookingNext } from '../../lib/next-path';
+import { parseBookingNext } from '../../lib/next-path';
 import { bookingContext } from '../../server/booking-context';
-import { callGateway, currentRole } from '../../server/gateway';
+import { callGateway } from '../../server/gateway';
 import { ACCESS_COOKIE } from '../../server/session';
 
 export async function generateMetadata() {
@@ -25,7 +25,7 @@ export default async function LoginPage({
     (await cookies()).has(ACCESS_COOKIE) &&
     (await callGateway((api) => api.GET('/auth/me'))).kind === 'ok'
   ) {
-    redirect(next === '/' ? homeFor(await currentRole()) : next);
+    redirect(next);
   }
   const choice = parseBookingNext(next);
   const context = choice && (await bookingContext(choice));

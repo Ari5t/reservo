@@ -7,6 +7,7 @@ const WEB_PORT = 3191;
 const env = {
   GATEWAY_URL: `http://127.0.0.1:${STUB_PORT}`,
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_e2e_placeholder',
+  BUSINESS_URL: 'http://business.test/',
 };
 
 export default defineConfig({

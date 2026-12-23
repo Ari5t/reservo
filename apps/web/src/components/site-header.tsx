@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { getConfig } from '../config';
 import { currentRole } from '../server/gateway';
 import { signOutAction } from '../server/auth-actions';
 import { ACCESS_COOKIE } from '../server/session';
@@ -19,21 +20,22 @@ export async function SiteHeader() {
         <Link href="/" className="font-display text-2xl font-semibold text-text">
           {t('brand')}
         </Link>
-        <ul className="m-0 flex list-none items-center gap-4 p-0">
+        <ul className="m-0 flex list-none flex-wrap items-center gap-4 p-0">
+          <li>
+            <a href={getConfig().businessUrl} className="text-muted hover:text-text">
+              {t('business')}
+            </a>
+          </li>
           {signedIn ? (
             <>
-              {/* Owners have no bookings of their own; their page is the dashboard. */}
-              <li>
-                {isOwner ? (
-                  <Link href="/dashboard" className="text-muted hover:text-text">
-                    {t('dashboard')}
-                  </Link>
-                ) : (
+              {/* Owners have no bookings of their own. */}
+              {!isOwner && (
+                <li>
                   <Link href="/bookings" className="text-muted hover:text-text">
                     {t('myBookings')}
                   </Link>
-                )}
-              </li>
+                </li>
+              )}
               <li>
                 <form action={signOutAction}>
                   <Button type="submit" variant="secondary">

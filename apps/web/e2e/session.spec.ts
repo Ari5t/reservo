@@ -98,9 +98,14 @@ test.describe('sign in', () => {
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   });
 
-  test('an owner lands on the dashboard without next', async ({ page }) => {
+  test('an owner lands on / without next, with a link to the business app', async ({ page }) => {
     await signIn(page, undefined, 'owner@reservo.local');
-    await expect(page).toHaveURL('/dashboard');
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('link', { name: 'For business' })).toHaveAttribute(
+      'href',
+      'http://business.test/',
+    );
+    await expect(page.getByRole('link', { name: 'My bookings' })).toHaveCount(0);
   });
 
   test('goes back to the page that needed sign-in', async ({ page }) => {
