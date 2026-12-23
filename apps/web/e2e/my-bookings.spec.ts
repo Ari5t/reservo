@@ -102,3 +102,32 @@ test.describe('cancel', () => {
     await expect(page.getByText('Confirmed')).toBeVisible();
   });
 });
+
+test.describe('session lost before a form is submitted', () => {
+  const openCancel = async (page: import('@playwright/test').Page) => {
+    await setStub({ bookings: [confirmedBooking(OLD)] });
+    await signIn(page, '/bookings');
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  };
+
+  test('cancel after the session ended leads to sign-in and cancels nothing', async ({ page }) => {
+    await openCancel(page);
+    await page.context().clearCookies();
+    await page.getByRole('button', { name: 'Cancel booking' }).click();
+    await expect(page).toHaveURL('/login?next=%2Fbookings');
+    await expect(page.getByRole('heading', { name: 'Something went wrong' })).toHaveCount(0);
+    expect(await requestsTo('POST', /\/cancel$/)).toHaveLength(0);
+  });
+
+  test('an expired access token is refreshed once and the booking is cancelled', async ({
+    page,
+  }) => {
+    await openCancel(page);
+    await page.context().clearCookies({ name: 'rs_at' });
+    await page.getByRole('button', { name: 'Cancel booking' }).click();
+    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
+    expect(await requestsTo('POST', '/auth/refresh')).toHaveLength(1);
+    expect(await requestsTo('POST', `/bookings/${OLD}/cancel`)).toHaveLength(1);
+  });
+});

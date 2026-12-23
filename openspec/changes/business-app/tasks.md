@@ -2,8 +2,8 @@
 
 ## 1. Shared session
 
-- [ ] 1.1 Stop redirecting server actions in `createSessionProxy` and remove the workaround from `apps/admin/src/proxy.ts` (D2). Verify unit tests: a signed-out action passes, an expired access token is still refreshed once for it, a refused refresh clears the cookies and passes, a plain `POST` and a `GET` still redirect. The end-to-end test for a lost session in `apps/admin/e2e/auth.spec.ts` passes unchanged.
-- [ ] 1.2 Cover the bug in `apps/web`. Verify an end-to-end test for each scenario of "Session lost before a form is submitted" in `web-session`; the first fails without 1.1. Make the axe helper in `apps/web/e2e/helpers.ts` wait for the page title, as the admin helper does, because the check is flaky without it.
+- [x] 1.1 Stop redirecting server actions in `createSessionProxy` and remove the workaround from `apps/admin/src/proxy.ts` (D2). Verify unit tests: a signed-out action passes, an expired access token is still refreshed once for it, a refused refresh clears the cookies and passes, a plain `POST` and a `GET` still redirect. The end-to-end test for a lost session in `apps/admin/e2e/auth.spec.ts` passes unchanged.
+- [x] 1.2 Cover the bug in `apps/web`. Verify an end-to-end test for each scenario of "Session lost before a form is submitted" in `web-session`; the first fails without 1.1. Make the axe helper in `apps/web/e2e/helpers.ts` wait for the page title, as the admin helper does, because the check is flaky without it.
 
 ## 2. App shell and sign-in
 
