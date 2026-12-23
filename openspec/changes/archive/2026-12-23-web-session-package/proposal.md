@@ -2,7 +2,7 @@
 
 ## Why
 
-Phase 2 adds two more Next.js apps, `apps/admin` and `apps/business` ([ADR 0015](../../../docs/adr/0015-separate-business-and-admin-apps.md)). Both need the session handling that today lives inside `apps/web`: the gateway client, the token refresh proxy, the `HttpOnly` cookies and the open-redirect check. Copying it would mean three versions of security-sensitive code, so it moves to a shared package before the second app exists.
+Phase 2 adds two more Next.js apps, `apps/admin` and `apps/business` ([ADR 0015](../../../../docs/adr/0015-separate-business-and-admin-apps.md)). Both need the session handling that today lives inside `apps/web`: the gateway client, the token refresh proxy, the `HttpOnly` cookies and the open-redirect check. Copying it would mean three versions of security-sensitive code, so it moves to a shared package before the second app exists.
 
 ## What Changes
 
