@@ -37,7 +37,7 @@
 
 ## 7. Docs and checks
 
-- [ ] 7.1 Update the Auth section and endpoint table in `README.md`, and the Auth row in `docs/architecture.md` (roles, new events). Verify `pnpm format:check` passes.
+- [x] 7.1 Update the Auth section and endpoint table in `README.md`, and the Auth row in `docs/architecture.md` (roles, new events). Verify `pnpm format:check` passes.
 - [ ] 7.2 Run `pnpm turbo run lint typecheck test build`, the integration suites of `@reservo/auth`, `@reservo/gateway`, `@reservo/notifications` and `@reservo/web`, and `pnpm format:check`. Verify all exit 0.
 - [ ] 7.3 Manual run on the real stack through the gateway: migrate and seed, log in as the superadmin, create a moderator, change the temporary password, register an owner, block and unblock them. Record what ran in this task.
 

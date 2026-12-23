@@ -131,7 +131,7 @@ The database init script runs only on an empty volume. After changing `infra/pos
 
 ### Auth service
 
-Sign-up, login, rotating refresh tokens with reuse detection, logout and `GET /auth/me`. Design notes are in [ADR 0002](docs/adr/0002-auth-tokens.md) and [ADR 0003](docs/adr/0003-outbox-relay.md).
+Sign-up, login, password change, rotating refresh tokens with reuse detection, logout, `GET /auth/me`, staff accounts and user blocking. Design notes are in [ADR 0002](docs/adr/0002-auth-tokens.md), [ADR 0003](docs/adr/0003-outbox-relay.md) and [ADR 0017](docs/adr/0017-staff-roles.md).
 
 First run, after the setup above:
 
@@ -148,17 +148,26 @@ pnpm --filter @reservo/auth db:seed
 pnpm --filter @reservo/auth dev
 ```
 
-The service listens on `http://localhost:3001`. The seed creates `client@reservo.local`, `owner@reservo.local` and `operator@reservo.local`, with passwords from the `SEED_*_PASSWORD` variables in `.env`.
+The service listens on `http://localhost:3001`. The seed creates `client@reservo.local`, `owner@reservo.local`, `operator@reservo.local` and `superadmin@reservo.local`, with passwords from the `SEED_*_PASSWORD` variables in `.env`.
 
-| Endpoint              | Body                    | Result                                                      |
-| --------------------- | ----------------------- | ----------------------------------------------------------- |
-| `POST /auth/register` | `{ email, password }`   | `201` user (always role `client`)                           |
-| `POST /auth/login`    | `{ email, password }`   | `200` `{ accessToken, refreshToken, tokenType, expiresIn }` |
-| `POST /auth/refresh`  | `{ refreshToken }`      | `200` new pair; reusing an old token revokes its family     |
-| `POST /auth/logout`   | `{ refreshToken }`      | `204`                                                       |
-| `GET /auth/me`        | `Authorization: Bearer` | `200` current user                                          |
+| Endpoint                           | Body or query                             | Result                                                      |
+| ---------------------------------- | ----------------------------------------- | ----------------------------------------------------------- |
+| `POST /auth/register`              | `{ email, password, accountType? }`       | `201` user; `accountType` is `client` (default) or `owner`  |
+| `POST /auth/login`                 | `{ email, password }`                     | `200` `{ accessToken, refreshToken, tokenType, expiresIn }` |
+| `POST /auth/change-password`       | `{ email, currentPassword, newPassword }` | `200` new pair; every earlier session ends                  |
+| `POST /auth/refresh`               | `{ refreshToken }`                        | `200` new pair; reusing an old token revokes its family     |
+| `POST /auth/logout`                | `{ refreshToken }`                        | `204`                                                       |
+| `GET /auth/me`                     | `Authorization: Bearer`                   | `200` current user                                          |
+| `POST /admin/staff`                | `{ email, password, role }`               | `201` staff account with a temporary password               |
+| `GET /admin/staff`                 |                                           | `200` `{ items }`                                           |
+| `POST /admin/staff/:id/deactivate` |                                           | `200` staff account                                         |
+| `GET /admin/users`                 | `role`, `email`, `limit`, `cursor`        | `200` `{ items, nextCursor }` of non-staff accounts         |
+| `POST /admin/users/:id/block`      |                                           | `200` user                                                  |
+| `POST /admin/users/:id/unblock`    |                                           | `200` user                                                  |
 
-Each registration publishes `user.registered` to the `reservo.events` exchange in RabbitMQ.
+The `/admin/*` endpoints need a `superadmin` or `admin` token. A superadmin creates admins and moderators, an admin creates moderators. A blocked or deactivated account gets `403` `account-blocked` at login; a temporary password gets `403` `password-change-required` until it is changed.
+
+Each client or owner registration publishes `user.registered` to the `reservo.events` exchange in RabbitMQ; blocking and unblocking publish `user.blocked` and `user.unblocked`.
 
 After changing `services/auth/src/db/schema.ts`, generate a migration with `pnpm --filter @reservo/auth db:generate` and commit the SQL file.
 
