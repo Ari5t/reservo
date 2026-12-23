@@ -32,7 +32,7 @@
 
 ## 7. Public site
 
-- [ ] 7.1 Show who cancelled and why in `/bookings` and `/bookings/[id]`. Verify end-to-end tests for every scenario of "Cancelled by the venue or by Reservo" and an axe check.
+- [x] 7.1 Show who cancelled and why in `/bookings` and `/bookings/[id]`. Verify end-to-end tests for every scenario of "Cancelled by the venue or by Reservo" and an axe check.
 
 ## 8. Integration checks
 
