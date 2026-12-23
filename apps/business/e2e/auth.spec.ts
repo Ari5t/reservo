@@ -119,7 +119,7 @@ test.describe('owners only', () => {
 
   test('a client gets 403, a link to the public site and Sign out', async ({ page }) => {
     await signIn(page, undefined, 'client');
-    for (const path of ['/venues', '/']) {
+    for (const path of ['/venues', '/venues/new', '/']) {
       expect((await page.goto(path))?.status()).toBe(403);
       await expect(
         page.getByRole('heading', { name: 'This app is for venue owners' }),

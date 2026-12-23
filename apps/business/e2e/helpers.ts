@@ -21,9 +21,11 @@ export async function setStub(patch: Record<string, unknown>): Promise<void> {
   await fetch(`${STUB}/__stub/state`, { method: 'POST', body: JSON.stringify(patch) });
 }
 
-export async function requestsTo(method: string, path: string): Promise<LogEntry[]> {
+export async function requestsTo(method: string, path: string | RegExp): Promise<LogEntry[]> {
   const log = (await (await fetch(`${STUB}/__stub/log`)).json()) as LogEntry[];
-  return log.filter((e) => e.method === method && e.path === path);
+  return log.filter(
+    (e) => e.method === method && (typeof path === 'string' ? e.path === path : path.test(e.path)),
+  );
 }
 
 /** The venues as the stub holds them now. */

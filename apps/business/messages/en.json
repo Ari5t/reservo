@@ -1,5 +1,7 @@
 {
-  "meta": { "title": "Reservo for business" },
+  "meta": {
+    "title": "Reservo for business"
+  },
   "header": {
     "navigation": "Main",
     "brand": "Reservo for business",
@@ -42,5 +44,75 @@
     "body": "We cannot reach the server right now. Try again in a moment.",
     "retry": "Try again"
   },
-  "venues": { "title": "Your venues" }
+  "venues": {
+    "title": "Your venues",
+    "new": "New venue",
+    "empty": "You have no venues yet."
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "refusal": {
+    "not-allowed": "You are not allowed to do this.",
+    "changed": "This has changed in the meantime. The page now shows the current state.",
+    "invalid": "The server refused the request. Check the marked fields.",
+    "unavailable": "We cannot reach the server right now, so your change was not saved. Try again in a moment.",
+    "overlap": "This window overlaps another peak price on the same day.",
+    "exists": "There is already an exception for that date and target.",
+    "saved": "Saved."
+  },
+  "status": {
+    "pending": "In review",
+    "active": "Active",
+    "rejected": "Rejected",
+    "suspended": "Suspended",
+    "archived": "Archived"
+  },
+  "sections": {
+    "label": "Venue",
+    "overview": "Overview",
+    "courts": "Courts",
+    "services": "Services",
+    "schedule": "Schedule",
+    "bookings": "Bookings"
+  },
+  "venueForm": {
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "category": "Category",
+    "categories": {
+      "padel": "Padel",
+      "tennis": "Tennis"
+    },
+    "city": "City",
+    "timeZone": "Time zone",
+    "currency": "Currency",
+    "fixedLater": "The time zone and the currency cannot be changed later.",
+    "create": "Create venue",
+    "save": "Save"
+  },
+  "venue": {
+    "status": {
+      "pending": "We are reviewing this venue. Clients cannot see it yet.",
+      "active": "Clients can find and book this venue.",
+      "rejected": "Clients cannot see this venue. Fix what is described below and send it for review again.",
+      "suspended": "This venue was taken down. Clients cannot see or book it."
+    },
+    "archived": "This venue is archived. Clients cannot see it, and it cannot be changed.",
+    "reason": "Reason:",
+    "ownerBlocked": "Your account was blocked, so this venue was taken down.",
+    "resubmit": "Send for review again",
+    "missing": "Before clients can book",
+    "add": {
+      "courts": "Add a court",
+      "services": "Add a service on a court",
+      "hours": "Set the opening hours"
+    },
+    "details": "Details",
+    "city": "City",
+    "archive": "Archive",
+    "archiveTitle": "Archive this venue?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive venue"
+  }
 }

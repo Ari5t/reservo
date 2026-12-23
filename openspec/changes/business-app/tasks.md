@@ -13,10 +13,10 @@
 
 ## 3. Venues
 
-- [ ] 3.1 Add `parseMoney`, `formatMoney` and the currency list (D4). Verify a unit test with whole, one- and two-decimal amounts, a comma, and refused input: three decimals, a sign, letters, an empty string, an amount above the contract's limit.
-- [ ] 3.2 Add `/venues` and `/venues/new` with the redirect from `/` (D3, D5). Verify end-to-end tests for every scenario of "Venue list" and "Create a venue", the preselected browser time zone, and axe checks.
-- [ ] 3.3 Add the venue layout and page: status, reason, resubmit and what is missing. Verify end-to-end tests for every scenario of "Moderation status", "What is missing" and "Someone else's venue" with a malformed id, a unit test of the missing items (including a service whose only court is archived), and an axe check.
-- [ ] 3.4 Add editing and archiving. Verify end-to-end tests for every scenario of "Edit and archive a venue", with the exact `PATCH` body, and an axe check of the open confirmation. Later groups check that their pages offer no change for an archived venue.
+- [x] 3.1 Add `parseMoney`, `formatMoney` and the currency list (D4). Verify a unit test with whole, one- and two-decimal amounts, a comma, and refused input: three decimals, a sign, letters, an empty string, an amount above the contract's limit.
+- [x] 3.2 Add `/venues` and `/venues/new` with the redirect from `/` (D3, D5). Verify end-to-end tests for every scenario of "Venue list" and "Create a venue", the preselected browser time zone, and axe checks.
+- [x] 3.3 Add the venue layout and page: status, reason, resubmit and what is missing. Verify end-to-end tests for every scenario of "Moderation status", "What is missing" and "Someone else's venue" with a malformed id, a unit test of the missing items (including a service whose only court is archived), and an axe check.
+- [x] 3.4 Add editing and archiving. Verify end-to-end tests for every scenario of "Edit and archive a venue", with the exact `PATCH` body, and an axe check of the open confirmation. Later groups check that their pages offer no change for an archived venue.
 
 ## 4. Courts, services and prices
 
