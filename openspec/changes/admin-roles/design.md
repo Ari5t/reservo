@@ -70,7 +70,7 @@ A wrong password always gives the existing `401`, so the states are visible only
 
 Block, unblock and deactivate lock the user row with `SELECT … FOR UPDATE`, and do nothing if the state is already the requested one. The state change, the token revocation and the event share one transaction.
 
-A login that read the row before the block can still insert a refresh token after the revocation. `refresh` therefore also refuses a user with `blocked_at` set, which makes that token useless.
+Login and refresh insert a refresh token, so they first take a `FOR SHARE` lock on the user row and check it again: login compares the password hash and `blocked_at`, refresh checks `blocked_at` and then the token. They wait for a running block or password change, and its revocation cannot miss a token they insert. Everything locks the user row before token rows, so these requests do not deadlock. `unblock` also revokes tokens again, as a second line of defence.
 
 ### D6. Staff endpoints in Auth
 

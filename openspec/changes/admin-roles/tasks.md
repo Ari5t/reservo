@@ -39,7 +39,9 @@
 
 - [x] 7.1 Update the Auth section and endpoint table in `README.md`, and the Auth row in `docs/architecture.md` (roles, new events). Verify `pnpm format:check` passes.
 - [x] 7.2 Run `pnpm turbo run lint typecheck test build`, the integration suites of `@reservo/auth`, `@reservo/gateway`, `@reservo/notifications` and `@reservo/web`, and `pnpm format:check`. Verify all exit 0.
-- [ ] 7.3 Manual run on the real stack through the gateway: migrate and seed, log in as the superadmin, create a moderator, change the temporary password, register an owner, block and unblock them. Record what ran in this task.
+- [x] 7.3 Manual run on the real stack through the gateway: migrate and seed, log in as the superadmin, create a moderator, change the temporary password, register an owner, block and unblock them. Record what ran in this task.
+
+  Ran on 2026-12-23: local Postgres, RabbitMQ and Redis, the built Auth and gateway. The migration was applied to the existing database and the seed added only the superadmin. Through the gateway: the superadmin created a moderator, the temporary password got `password-change-required`, the change gave a session, and the moderator got `403` on `/admin/users`. A new owner was found by email, blocked (`account-blocked` on login, `401` on refresh), unblocked and signed in again. The moderator was then deactivated and could not log in. RabbitMQ received `user.registered`, `user.blocked` and `user.unblocked`. One test owner and one deactivated moderator stay in the local database.
 
 ## Workflow follow-up
 
