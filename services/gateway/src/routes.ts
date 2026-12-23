@@ -1,5 +1,8 @@
 import {
   adminUser,
+  adminVenueJson,
+  adminVenueListJson,
+  adminVenueListQuery,
   adminUserList,
   adminUserListQuery,
   changePasswordDto,
@@ -39,6 +42,7 @@ import {
   venueJson,
   venueListJson,
   venueListQuery,
+  venueReasonDto,
   venueUpdateDto,
 } from '@reservo/contracts';
 import type { z } from 'zod';
@@ -261,6 +265,10 @@ const catalogRoutes: Route[] = [
     { 200: { description: 'The venue', schema: venueJson } },
     venueUpdateDto,
   ),
+  owner('POST', '/venues/:venueId/resubmit', 'Send a rejected venue back for review', {
+    200: { description: 'The pending venue', schema: venueJson },
+    409: { description: 'The venue is not rejected' },
+  }),
   owner('POST', '/venues/:venueId/archive', 'Archive a venue', {
     200: { description: 'The archived venue', schema: venueJson },
   }),
@@ -337,13 +345,16 @@ const catalogRoutes: Route[] = [
 ];
 
 const ADMINS = ['superadmin', 'admin'] as const;
-/** A staff-only Auth route. Only the create takes `Idempotency-Key`; no response has credentials. */
+/**
+ * A staff-only route, to Auth for admins unless overridden. Only the staff create takes
+ * `Idempotency-Key`; no response has credentials.
+ */
 const admin = (
   method: HttpMethod,
   path: string,
   summary: string,
   responses: Route['responses'],
-  extra: Partial<Pick<Route, 'request' | 'query' | 'idempotent'>> = {},
+  extra: Partial<Pick<Route, 'upstream' | 'access' | 'request' | 'query' | 'idempotent'>> = {},
 ): Route => ({
   method,
   path,
@@ -356,6 +367,27 @@ const admin = (
 });
 const noStaff = { description: 'No such staff account' };
 const noUser = { description: 'No such user' };
+
+const MODERATORS = [...ADMINS, 'moderator'] as const;
+/** A staff decision on a venue, in Catalog. */
+const decision = (
+  action: string,
+  summary: string,
+  access: readonly UserRole[],
+  request?: z.ZodType,
+): Route => {
+  const responses: Route['responses'] = {
+    200: { description: 'The venue', schema: adminVenueJson },
+    404: { description: 'No such venue' },
+    409: { description: "The venue's status does not allow it" },
+  };
+  if (request) responses[400] = { description: 'Invalid reason' };
+  return admin('POST', `/admin/venues/:venueId/${action}`, summary, responses, {
+    upstream: 'catalog',
+    access,
+    ...(request && { request }),
+  });
+};
 
 const adminRoutes: Route[] = [
   admin(
@@ -393,6 +425,30 @@ const adminRoutes: Route[] = [
     200: { description: 'The unblocked account', schema: adminUser },
     404: noUser,
   }),
+  admin(
+    'GET',
+    '/admin/venues',
+    'Venues of any status, oldest first',
+    {
+      200: { description: 'A page of venues', schema: adminVenueListJson },
+      400: { description: 'Invalid query' },
+    },
+    { upstream: 'catalog', access: MODERATORS, query: adminVenueListQuery },
+  ),
+  admin(
+    'GET',
+    '/admin/venues/:venueId',
+    'A venue of any status',
+    {
+      200: { description: 'The venue', schema: adminVenueJson },
+      404: { description: 'No such venue' },
+    },
+    { upstream: 'catalog', access: MODERATORS },
+  ),
+  decision('approve', 'Make a pending venue public', MODERATORS),
+  decision('reject', 'Reject a pending venue', MODERATORS, venueReasonDto),
+  decision('suspend', 'Take an active venue down', ADMINS, venueReasonDto),
+  decision('restore', 'Make a suspended venue public again', ADMINS),
 ];
 
 /** Every public route. Anything not listed here is 404 at the gateway. */

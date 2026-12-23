@@ -27,12 +27,12 @@
 
 ## 5. Gateway and clients
 
-- [ ] 5.1 Add the routes (D7), regenerate `openapi.json` and the API client, and add the new fields to the `apps/web` stub fixtures. Verify:
+- [x] 5.1 Add the routes (D7), regenerate `openapi.json` and the API client, and add the new fields to the `apps/web` stub fixtures. Verify:
   - the route table test covers upstream, access and idempotency of every new route;
   - the OpenAPI and client sync tests pass;
   - `@reservo/web` typechecks and its end-to-end tests pass.
-- [ ] 5.2 Extend the gateway end-to-end tests against real services: `openSlot` has the seeded superadmin approve the venue; a moderator gets `403` on suspend; a hold at a suspended venue is `422` while an earlier booking there stays unchanged and its owner can still list it; blocking the owner through Auth takes the venue out of `GET /venues`.
-- [ ] 5.3 Add the endpoints, the statuses and the queue to the Catalog section of `README.md`. Verify the documented paths match the route table.
+- [x] 5.2 Extend the gateway end-to-end tests against real services: `openSlot` has the seeded superadmin approve the venue; a moderator gets `403` on suspend; a hold at a suspended venue is `422` while an earlier booking there stays unchanged and its owner can still list it; blocking the owner through Auth takes the venue out of `GET /venues`.
+- [x] 5.3 Add the endpoints, the statuses and the queue to the Catalog section of `README.md`. Verify the documented paths match the route table.
 
 ## 6. Integration checks
 

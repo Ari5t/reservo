@@ -104,3 +104,21 @@ test('staff routes go to Auth for superadmin and admin; only creating takes Idem
   }
   expect(matchRoute(routes, 'POST', '/auth/change-password')?.access).toBe('public');
 });
+
+test('venue moderation goes to Catalog; only admins suspend and restore; nothing is idempotent', () => {
+  const moderators = ['superadmin', 'admin', 'moderator'];
+  const admins = ['superadmin', 'admin'];
+  for (const [method, path, access] of [
+    ['GET', '/admin/venues', moderators],
+    ['GET', '/admin/venues/v1', moderators],
+    ['POST', '/admin/venues/v1/approve', moderators],
+    ['POST', '/admin/venues/v1/reject', moderators],
+    ['POST', '/admin/venues/v1/suspend', admins],
+    ['POST', '/admin/venues/v1/restore', admins],
+    ['POST', '/venues/v1/resubmit', ['owner']],
+  ] as const) {
+    const found = matchRoute(routes, method, path);
+    expect(found).toMatchObject({ upstream: 'catalog', access });
+    expect(found?.idempotent).toBeFalsy();
+  }
+});

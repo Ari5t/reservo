@@ -45,6 +45,8 @@ function venue(
     currency: 'EUR',
     attributes: city ? { city } : {},
     revision: 1,
+    status: 'active',
+    statusReason: null,
     archivedAt: null,
     resources: courts.map((c) => ({ ...c, attributes: {}, archivedAt: null })),
     services: [
