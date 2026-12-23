@@ -70,7 +70,7 @@ test.each([
   ],
   [
     'with an unknown role',
-    async () => `Bearer ${await signToken(keys.privateKey, { role: 'admin' })}`,
+    async () => `Bearer ${await signToken(keys.privateKey, { role: 'root' })}`,
   ],
 ])('a %s token is 401', async (_name, header) => {
   const { context } = contextFor(await header());
