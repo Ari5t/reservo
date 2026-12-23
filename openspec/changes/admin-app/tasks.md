@@ -26,8 +26,8 @@
 
 ## 5. Users and staff
 
-- [ ] 5.1 Add `/users` with search, role filter, paging, block and unblock, and the owner link from a venue. Verify end-to-end tests for the scenarios of "Users screen", "From a venue to its owner" and "Deactivated while working", with an axe check of the page and the open confirmation.
-- [ ] 5.2 Add `/staff` with the list, the new account form and deactivation. Verify end-to-end tests for the scenarios of "Staff screen", a password that the gateway refuses, and an axe check.
+- [x] 5.1 Add `/users` with search, role filter, paging, block and unblock, and the owner link from a venue. Verify end-to-end tests for the scenarios of "Users screen", "From a venue to its owner" and "Deactivated while working", with an axe check of the page and the open confirmation.
+- [x] 5.2 Add `/staff` with the list, the new account form and deactivation. Verify end-to-end tests for the scenarios of "Staff screen", a password that the gateway refuses, and an axe check.
 - [ ] 5.3 Write `apps/admin/README.md` (run, environment, pages by role, tests), update the diagram, layout and run steps in the root `README.md`, and note in ADR 0015 that the admin app exists and what it shares. Verify `pnpm format:check` passes and the documented commands work.
 
 ## 6. Integration checks
