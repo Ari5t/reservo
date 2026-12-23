@@ -153,6 +153,17 @@ for (const [by, who] of [
   });
 }
 
+test('a long unbroken reason wraps on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setStub({ bookings: [cancelled('owner', 'x'.repeat(500))] });
+  await signIn(page, '/bookings');
+  for (const path of ['/bookings', `/bookings/${OLD}`]) {
+    await page.goto(path);
+    const box = await page.getByText('xxx').boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  }
+});
+
 test('markup in a reason is shown literally', async ({ page }) => {
   await setStub({ bookings: [cancelled('owner', '<b>Closed</b>')] });
   await signIn(page, `/bookings/${OLD}`);

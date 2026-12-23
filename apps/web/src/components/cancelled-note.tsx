@@ -7,9 +7,10 @@ export async function CancelledNote({ booking }: { booking: Booking }) {
   if (!cancelledBy || cancelledBy === 'client') return null;
   const t = await getTranslations('cancelled');
   return (
-    <p className="m-0 text-sm text-muted">
-      {t(cancelledBy)} {cancelReason && <span>{t('reason', { reason: cancelReason })} </span>}
-      {t('refund')}
+    <p className="m-0 text-sm text-muted wrap-anywhere">
+      {t(cancelledBy)}
+      {cancelReason && <span className="block">{t('reason', { reason: cancelReason })}</span>}
+      <span className="block">{t('refund')}</span>
     </p>
   );
 }

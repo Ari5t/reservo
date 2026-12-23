@@ -41,13 +41,13 @@ export default async function VenueBookingsPage({
 
   return (
     <CancellationResult>
-      <p className="mt-0">
+      <p className="mb-2 mt-0">
         <Link href={`/venues/${venueId}`}>{t('back')}</Link>
       </p>
       <h1 className="mb-2 mt-0 font-display text-4xl font-semibold">
         {t('heading', { venue: venue.name })}
       </h1>
-      <p className="mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
+      <p className="mb-4 mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
       {(items.length > 0 || cursor) && (
         <div className="mb-4">
           <CancelDialog
