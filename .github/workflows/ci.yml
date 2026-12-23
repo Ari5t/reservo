@@ -41,13 +41,14 @@ jobs:
       - name: Lint, typecheck, test (all workspaces)
         if: github.event_name == 'push'
         run: pnpm turbo run lint typecheck test
-      # Integration tests start their own containers through Testcontainers.
+      # Integration tests start their own containers through Testcontainers. Two suites at a time:
+      # more starve each other on a shared runner, and timeouts fail tests that are fine.
       - name: Integration tests (affected workspaces)
         if: github.event_name == 'pull_request'
-        run: pnpm turbo run test:integration --affected
+        run: pnpm turbo run test:integration --concurrency=2 --affected
       - name: Integration tests (all workspaces)
         if: github.event_name == 'push'
-        run: pnpm turbo run test:integration
+        run: pnpm turbo run test:integration --concurrency=2
 
   visual:
     name: Solune UI visual regression
