@@ -65,7 +65,7 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next: str
           {mode === 'login' ? t('signIn') : t('signUp')}
         </Button>
       </form>
-      <p className="text-sm text-muted">
+      <p className="mb-0 mt-4 text-sm text-muted">
         {mode === 'login' ? t('noAccount') : t('haveAccount')}{' '}
         <Link href={next === '/' ? `/${other}` : `/${other}?next=${encodeURIComponent(next)}`}>
           {mode === 'login' ? t('signUp') : t('signIn')}

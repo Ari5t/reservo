@@ -87,6 +87,7 @@
     },
     "city": "City",
     "timeZone": "Time zone",
+    "timeZoneError": "Choose a time zone from the list",
     "currency": "Currency",
     "fixedLater": "The time zone and the currency cannot be changed later.",
     "create": "Create venue",

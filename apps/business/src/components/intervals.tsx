@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { Interval } from '../lib/hours';
 import { Button, TextField } from './solune';
 
@@ -18,6 +18,7 @@ export function Intervals({
   error?: string | undefined;
 }) {
   const t = useTranslations('intervals');
+  const hint = useId();
   const add = useRef<HTMLSpanElement>(null);
   const set = (index: number, patch: Partial<Interval>) =>
     onChange(intervals.map((i, k) => (k === index ? { ...i, ...patch } : i)));
@@ -38,7 +39,7 @@ export function Intervals({
           <TextField
             label={t('until')}
             type="time"
-            description={t('midnight')}
+            aria-describedby={hint}
             value={interval.end}
             onChange={(end) => set(index, { end })}
             isInvalid={Boolean(error)}
@@ -56,6 +57,11 @@ export function Intervals({
           </Button>
         </div>
       ))}
+      {intervals.length > 0 && (
+        <p id={hint} className="m-0 text-sm text-muted">
+          {t('midnight')}
+        </p>
+      )}
       {error && (
         <p role="alert" className="m-0 text-danger">
           {legend}: {error}

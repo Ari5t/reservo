@@ -25,7 +25,7 @@ export default async function SchedulePage({ params }: { params: Promise<{ venue
     <>
       <section className="mb-8">
         <h2 className={heading}>{t('title')}</h2>
-        <p className="mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
+        <p className="mb-4 mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
         {archived ? (
           <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
             {[1, 2, 3, 4, 5, 6, 7].map((day) => (

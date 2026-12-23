@@ -19,7 +19,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ venue
       <h2 className="mb-3 mt-0 text-[1.0625rem] font-medium">{t('title')}</h2>
       {!venue.archivedAt &&
         (hasCourt ? (
-          <p>
+          <p className="mb-4 mt-0">
             <Link href={`${base}/new`}>{t('new')}</Link>
           </p>
         ) : (

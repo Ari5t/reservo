@@ -15,7 +15,7 @@ export default async function VenuesPage() {
   return (
     <>
       <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
-      <p className="mt-0">
+      <p className="mb-4 mt-0">
         <Link href="/venues/new">{t('new')}</Link>
       </p>
       {items.length === 0 ? (

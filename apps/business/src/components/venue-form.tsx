@@ -66,6 +66,11 @@ export function VenueForm({ venue, timeZones = [] }: VenueFormProps) {
             defaultSelectedKey={form.value('timeZone', browserZone)}
             options={zones.map((zone) => ({ key: zone, label: zone }))}
           />
+          {form.invalid('timeZone') && (
+            <p role="alert" className="m-0 text-danger">
+              {t('timeZoneError')}
+            </p>
+          )}
           <Select
             key={`currency-${form.n}`}
             label={t('currency')}

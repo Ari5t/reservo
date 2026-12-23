@@ -20,9 +20,9 @@ export default async function VenuePage({ params }: { params: Promise<{ venueId:
 
   return (
     <>
-      <p className="mt-0">{archived ? t('archived') : t(`status.${venue.status}`)}</p>
+      <p className="mb-3 mt-0">{archived ? t('archived') : t(`status.${venue.status}`)}</p>
       {venue.statusReason && (
-        <p>
+        <p className="mb-3 mt-0">
           {t('reason')}{' '}
           {venue.statusReason === OWNER_BLOCKED ? t('ownerBlocked') : venue.statusReason}
         </p>

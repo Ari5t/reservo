@@ -205,6 +205,23 @@ test.describe("someone else's venue", () => {
   });
 });
 
+test('a browser time zone the catalog does not know is refused with a message', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = Intl.DateTimeFormat.prototype.resolvedOptions;
+    Intl.DateTimeFormat.prototype.resolvedOptions = function () {
+      return { ...original.call(this), timeZone: 'Etc/Unknown' };
+    };
+  });
+  await signIn(page, '/venues/new');
+  await page.getByLabel('Name').fill('Somewhere');
+  await page.getByRole('button', { name: 'Create venue' }).click();
+  await expect(page.getByText('Choose a time zone from the list')).toBeVisible();
+  await expect(page.getByLabel('Name')).toHaveValue('Somewhere');
+  expect(await requestsTo('POST', '/venues')).toHaveLength(0);
+});
+
 test.describe('edit and archive', () => {
   test('other attributes survive an edit', async ({ page }) => {
     await signIn(page, `/venues/${ids.lisbon}`);
