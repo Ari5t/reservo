@@ -5,7 +5,7 @@
 - [x] 1.1 Add the `id` filter to `adminUserListQuery` and to `listUsers` in Auth, and regenerate `packages/api-client/openapi.json` (D6). Verify with contract tests (valid and malformed id) and Auth integration tests for the three new scenarios of `user-blocking`: an owner, a staff id, a malformed id. The gateway's OpenAPI test passes.
 - [x] 1.2 Give the `forbidden` outcome its problem type (D2). Verify unit tests with a typed body, without a body and with a non-string `type`.
 - [x] 1.3 Add `startSession` and `endSession` to `createGateway` (D1). Verify unit tests: both cookies are set with their options; ending a session calls logout and deletes both cookies; the cookies go also when the gateway is unreachable; without a refresh cookie the gateway is not called.
-- [ ] 1.4 Use them in `apps/web` and note the move in ADR 0011. Verify `lint`, `typecheck`, `test` and `test:integration` of `@reservo/web` pass with no change under `apps/web/e2e`.
+- [x] 1.4 Use them in `apps/web` and note the move in ADR 0011. Verify `lint`, `typecheck`, `test` and `test:integration` of `@reservo/web` pass with no change under `apps/web/e2e`.
 
 ## 2. App shell
 
