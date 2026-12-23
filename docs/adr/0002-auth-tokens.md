@@ -32,6 +32,6 @@ The Auth service issues the identity every other service trusts. The gateway and
 ## Consequences
 
 - A user's role change takes effect at the next login or refresh. A live access token keeps its old role for up to 15 minutes.
-- If a browser refreshes from two tabs at once, reuse detection logs that session out. The web app must serialize refreshes, for example with a single in-flight refresh promise.
+- If a browser refreshes from two tabs at once, reuse detection logs that session out. The web apps serialize refreshes in `packages/web-session`: requests with the same refresh token share one call, and its pair is reused for 10 seconds. This holds within one server process; an app running in several needs a shared store.
 - Key rotation is manual for now: replace the key pair in env and restart, and old access tokens stop verifying. A JWKS endpoint with key ids arrives with the gateway.
 - **Tooling:** NestJS 12 and `jose` are ESM-only, so `@reservo/auth` runs Jest in native ESM mode (`node --experimental-vm-modules`, `.ts` treated as ESM). Tests import `jest` from `@jest/globals` when they need it. The service itself builds and runs as ESM, so the CommonJS fallback considered in the design was not needed.
