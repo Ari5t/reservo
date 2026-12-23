@@ -18,12 +18,12 @@
 
 ## 4. Catalog: blocked owner
 
-- [ ] 4.1 Add `UserEventsService` with the `catalog.user-events` queue (D5). Verify integration tests through RabbitMQ:
+- [x] 4.1 Add `UserEventsService` with the `catalog.user-events` queue (D5). Verify integration tests through RabbitMQ:
   - every scenario of "Blocked owner's venues", with the race run in both commit orders;
   - one `venue.updated` per changed venue;
   - a cached availability answer becomes `404` after the block;
   - `user.unblocked` changes nothing.
-- [ ] 4.2 Add the `pending` to `rejected` rule for a blocked owner to ADR 0017, and `user.blocked` to Catalog's consumed events in `docs/architecture.md`. Verify `pnpm format:check` passes.
+- [x] 4.2 Add the `pending` to `rejected` rule for a blocked owner to ADR 0017, and `user.blocked` to Catalog's consumed events in `docs/architecture.md`. Verify `pnpm format:check` passes.
 
 ## 5. Gateway and clients
 
