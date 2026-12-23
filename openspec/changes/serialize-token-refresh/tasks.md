@@ -2,7 +2,7 @@
 
 ## 1. Shared refresh
 
-- [ ] 1.1 Add `refreshOnce` to `packages/web-session` (D1, D2, D3) and use it in the proxy. Verify unit tests with fake timers:
+- [x] 1.1 Add `refreshOnce` to `packages/web-session` (D1, D2, D3) and use it in the proxy. Verify unit tests with fake timers:
   - two overlapping calls with one token make one gateway call and get the same pair;
   - a call 5 seconds later gets the same refresh token, an `expiresIn` lower by 5, and makes no gateway call;
   - a call after 10 seconds goes to the gateway;

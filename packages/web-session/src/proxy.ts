@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server.js';
 import { forwardedIp } from './forwarded.js';
 import { loginHref } from './next-path.js';
-import { refreshTokens, sessionCookies, type SessionCookieNames } from './session.js';
+import { refreshOnce, sessionCookies, type SessionCookieNames } from './session.js';
 
 export interface SessionProxyOptions {
   cookies: SessionCookieNames;
@@ -29,7 +29,7 @@ export function createSessionProxy({
     let issued: ReturnType<typeof sessionCookies> | undefined;
     let cleared = false;
     if (!request.cookies.has(names.access) && refreshToken && !prefetch) {
-      const tokens = await refreshTokens(gatewayUrl(), refreshToken, forwardedIp(request.headers));
+      const tokens = await refreshOnce(gatewayUrl(), refreshToken, forwardedIp(request.headers));
       if (tokens) {
         issued = sessionCookies(names, tokens);
         for (const c of issued) request.cookies.set(c.name, c.value);

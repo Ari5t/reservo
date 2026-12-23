@@ -1,5 +1,6 @@
 import {
   REFRESH_MAX_AGE,
+  refreshOnce,
   refreshTokens,
   roleFromToken,
   sessionCookieNames,
@@ -67,6 +68,52 @@ describe('refreshTokens', () => {
       throw new TypeError('fetch failed');
     });
     await expect(refreshTokens('http://gw', 'old', undefined, down)).resolves.toBeUndefined();
+  });
+});
+
+describe('refreshOnce', () => {
+  const gateway = (status = 200) =>
+    jest.fn(async () => new Response(JSON.stringify(tokens), { status }));
+  const call = (token: string, fetchImpl: typeof fetch) =>
+    refreshOnce('http://gw', token, undefined, fetchImpl);
+
+  // The map outlives a test, so each one uses its own tokens.
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('makes one gateway call for overlapping calls', async () => {
+    const fetchImpl = gateway();
+    await expect(
+      Promise.all([call('overlap', fetchImpl), call('overlap', fetchImpl)]),
+    ).resolves.toEqual([tokens, tokens]);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+
+  it('reuses the pair with its remaining lifetime, then asks again after 10 seconds', async () => {
+    const fetchImpl = gateway();
+    await call('aging', fetchImpl);
+    await jest.advanceTimersByTimeAsync(5_000);
+    await expect(call('aging', fetchImpl)).resolves.toEqual({ ...tokens, expiresIn: 895 });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await jest.advanceTimersByTimeAsync(5_000);
+    await expect(call('aging', fetchImpl)).resolves.toEqual(tokens);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps tokens apart', async () => {
+    const fetchImpl = gateway();
+    await Promise.all([call('first', fetchImpl), call('second', fetchImpl)]);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares a failure with overlapping calls only', async () => {
+    const fetchImpl = gateway(503);
+    await expect(
+      Promise.all([call('failing', fetchImpl), call('failing', fetchImpl)]),
+    ).resolves.toEqual([undefined, undefined]);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    await call('failing', fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 });
 

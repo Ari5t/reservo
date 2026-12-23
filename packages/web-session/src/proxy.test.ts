@@ -43,8 +43,10 @@ describe('createSessionProxy', () => {
     ['/private', 'http://site.test/login?next=%2Fprivate'],
     ['/public', null],
   ])('a refused refresh on %s clears both cookies', async (path, location) => {
-    answer(401);
-    const response = await visit(path, 'x_rt=rt-1');
+    const fetchSpy = answer(401);
+    // Not `rt-1`: the pair it was rotated to above is still shared.
+    const response = await visit(path, 'x_rt=rt-refused');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(response.headers.get('location')).toBe(location);
     expect(response.cookies.get('x_at')?.value).toBe('');
     expect(response.cookies.get('x_rt')?.value).toBe('');
