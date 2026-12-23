@@ -86,6 +86,41 @@ export async function refreshTokens(
   }
 }
 
+/** How long a successful refresh answers requests still carrying the old cookie. */
+const REUSE_MS = 10_000;
+
+// shortcut: one map per server process; move it to a shared store when an app runs in several.
+const refreshes = new Map<string, Promise<{ tokens: TokenPair; at: number } | undefined>>();
+
+/**
+ * `refreshTokens`, shared by every request with the same refresh token: Auth treats a second use as
+ * theft and revokes the session. A failure is forgotten as soon as it settles.
+ */
+export async function refreshOnce(
+  gatewayUrl: string,
+  refreshToken: string,
+  ip: string | undefined,
+  fetchImpl: typeof fetch = fetch,
+): Promise<TokenPair | undefined> {
+  let entry = refreshes.get(refreshToken);
+  if (!entry) {
+    entry = refreshTokens(gatewayUrl, refreshToken, ip, fetchImpl).then((tokens) => {
+      if (!tokens) {
+        refreshes.delete(refreshToken);
+        return undefined;
+      }
+      setTimeout(() => refreshes.delete(refreshToken), REUSE_MS).unref();
+      return { tokens, at: Date.now() };
+    });
+    refreshes.set(refreshToken, entry);
+  }
+  const done = await entry;
+  if (!done) return undefined;
+  // Less the entry's age, so the access cookie does not outlive the token.
+  const age = Math.floor((Date.now() - done.at) / 1000);
+  return { ...done.tokens, expiresIn: done.tokens.expiresIn - age };
+}
+
 /**
  * The `role` claim of an access token, read without verifying it. Only for choosing links and
  * pages: the gateway checks the signature and the role on every call.

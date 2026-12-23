@@ -28,6 +28,7 @@ Decisions: ADR 0015 (separate apps), ADR 0016 (widgets), ADR 0017 (staff roles).
 - [x] `admin-roles`: roles `superadmin`, `admin`, `moderator`; seeded superadmin; staff creation and deactivation with a temporary password changed on first sign-in; `accountType` (`client` or `owner`) on register; user blocking with `user.blocked` and `user.unblocked`
 - [x] `venue-moderation`: venue status `pending`, `active`, `rejected`, `suspended` with reasons and events; search shows only `active`; existing venues migrate to `active`; blocked owner suspends their venues
 - [x] `web-session-package`: move the gateway client, token refresh proxy, cookies and `safeNext` into `packages/web-session`, no change in `apps/web` behavior
+- [x] `serialize-token-refresh`: simultaneous requests with one refresh token share a single refresh, so two tabs no longer end the session
 - [ ] `admin-app`: `apps/admin` for staff: sign-in, moderation queue, venues, users, staff management
 - [ ] `business-app`: `apps/business` for owners: move `/dashboard` out of `apps/web`, manage venues, courts, services, pricing, hours and exceptions, resubmit after rejection
 - [ ] `owner-cancel`: owner and admin cancel a booking with a reason; full refund; email to the client; admin bulk cancel of a venue's future bookings
