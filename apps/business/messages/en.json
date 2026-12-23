@@ -184,5 +184,60 @@
     "add": "Add peak price",
     "rule": "{days}, {start}–{end}: {price}",
     "removeLabel": "Remove the peak price for {days}, {start}–{end}"
+  },
+  "intervals": {
+    "from": "From",
+    "until": "Until",
+    "midnight": "00:00 means midnight",
+    "add": "Add hours",
+    "addLabel": "Add hours: {name}",
+    "remove": "Remove",
+    "removeLabel": "Remove interval {number}: {name}",
+    "closed": "Closed"
+  },
+  "hours": {
+    "title": "Opening hours",
+    "timeZone": "Times are the venue's, in {zone}.",
+    "closed": "Closed",
+    "save": "Save hours",
+    "errors": {
+      "time": "Enter both times",
+      "order": "Each interval must end after it starts",
+      "overlap": "Intervals must not overlap"
+    }
+  },
+  "exceptions": {
+    "title": "Closures and special hours",
+    "empty": "Nothing planned.",
+    "newTitle": "New closure or special hours",
+    "date": "Date",
+    "dateError": "Enter a date",
+    "target": "Applies to",
+    "wholeVenue": "Whole venue",
+    "closed": "Closed",
+    "special": "Special hours",
+    "intervalsError": "Enter at least one interval that ends after it starts, without overlaps",
+    "add": "Add exception",
+    "removeLabel": "Remove the exception of {date} for {target}"
+  },
+  "bookingStatus": {
+    "held": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "venueBookings": {
+    "timeZone": "Dates and times are shown in {zone}.",
+    "from": "Bookings from this date",
+    "caption": "Bookings of {venue} from {date}",
+    "date": "Date",
+    "time": "Time",
+    "service": "Service",
+    "court": "Court",
+    "price": "Price",
+    "status": "Status",
+    "unknown": "Not available",
+    "empty": "No bookings from {date}.",
+    "loadMore": "Load more"
   }
 }

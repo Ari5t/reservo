@@ -26,9 +26,9 @@
 
 ## 5. Schedule and bookings
 
-- [ ] 5.1 Add the opening hours form (D6). Verify a unit test of the conversion to and from the API (midnight, order, errors mapped to weekdays), and end-to-end tests for both scenarios of "Opening hours" and for "Opening hours by keyboard", an archived venue, and an axe check.
-- [ ] 5.2 Add exceptions. Verify end-to-end tests for every scenario of "Closures and special hours", removing one, a past exception that is not listed, and axe checks.
-- [ ] 5.3 Move the bookings list from `apps/web`, with its date helpers and their tests. Verify the end-to-end tests of `apps/web/e2e/dashboard.spec.ts` for the list pass here at the new address: venue time, summer time, no bookings, someone else's venue, "Load more", the calendar.
+- [x] 5.1 Add the opening hours form (D6). Verify a unit test of the conversion to and from the API (midnight, order, errors mapped to weekdays), and end-to-end tests for both scenarios of "Opening hours" and for "Opening hours by keyboard", an archived venue, and an axe check.
+- [x] 5.2 Add exceptions. Verify end-to-end tests for every scenario of "Closures and special hours", removing one, a past exception that is not listed, and axe checks.
+- [x] 5.3 Move the bookings list from `apps/web`, with its date helpers and their tests. Verify the end-to-end tests of `apps/web/e2e/dashboard.spec.ts` for the list pass here at the new address: venue time, summer time, no bookings, someone else's venue, "Load more", the calendar.
 
 ## 6. Public site
 

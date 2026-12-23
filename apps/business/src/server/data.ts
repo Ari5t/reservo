@@ -28,3 +28,11 @@ export async function venueOf(venueId: string, path = `/venues/${venueId}`): Pro
   if (!z.guid().safeParse(venueId).success) notFound();
   return unwrap(await getVenue(venueId), path);
 }
+
+/** A venue's bookings that start at or after `from`, 20 a page. */
+export const listVenueBookings = (venueId: string, from: string, cursor: string | undefined) =>
+  callGateway((api) =>
+    api.GET('/owner/venues/{venueId}/bookings', {
+      params: { path: { venueId }, query: { from, ...(cursor && { cursor }) } },
+    }),
+  );
