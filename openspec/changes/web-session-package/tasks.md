@@ -16,7 +16,7 @@
 
 - [x] 2.1 Switch `apps/web` to the package as D3 describes: update every import, delete the moved files and their tests, and keep the tests of `homeFor`, `parseBookingNext` and the auth actions. Verify `lint`, `typecheck` and `test` of `@reservo/web` pass and no moved helper is still defined in `apps/web/src`.
 - [x] 2.2 Run `pnpm --filter @reservo/web test:integration`. Verify all end-to-end tests pass and `git diff main -- apps/web/e2e` is empty.
-- [ ] 2.3 Add the package to the repository tree in `docs/architecture.md` and to the layout in `README.md`, and note the new location of the code in ADR 0011. Verify `pnpm format:check` passes and the paths named there exist.
+- [x] 2.3 Add the package to the repository tree in `docs/architecture.md` and to the layout in `README.md`, and note the new location of the code in ADR 0011. Verify `pnpm format:check` passes and the paths named there exist.
 
 ## 3. Integration checks
 

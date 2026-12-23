@@ -15,6 +15,10 @@ The architecture document plans TanStack Query, React Hook Form and a generated 
 3. **URL-driven pages instead of TanStack Query and React Hook Form.** Search, venue and My bookings render on the server from the query string (`category`, `cursors`, `service`, `court`, `date`, `slot`); controls only replace the URL. The two forms (sign in, sign up) are server actions. Polling (booking status, payment preparation) is `router.refresh()` on a timer. Both libraries remain the answer if a screen ever needs client-side caching or a large form.
 4. **Stripe is tested by hand.** End-to-end tests run against a stub gateway with Stripe.js blocked and assert the page up to the Payment Element. Paying needs the developer's own test keys, so the card step is a documented manual run (`apps/web/README.md`). The app refuses any key that does not start with `pk_test_` when it starts.
 
+## Update: shared package (change `web-session-package`)
+
+The gateway client, the refresh proxy, the cookie helpers, the role read, the forwarded IP and the `next` path check now live in `packages/web-session` (`@reservo/web-session`), so the admin and business apps reuse them. `apps/web` keeps the wiring: `src/server/gateway.ts`, `src/server/session.ts` (cookie prefix `rs`) and `src/proxy.ts` (the pages that need a session). The decisions above do not change.
+
 ## Consequences
 
 - No client-side data layer: every navigation is a server render. Fine for a demo catalog; the `cursors` trail grows with each "Load more".
