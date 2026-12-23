@@ -36,7 +36,7 @@
 
 ## 8. Integration checks
 
-- [ ] 8.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for the changed services and the three apps, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
+- [x] 8.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for the changed services and the three apps, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
 - [ ] 8.2 Run the path on the real local stack with Stripe in test mode: a client pays for two bookings; the owner cancels one with a reason; an admin suspends the venue and cancels the rest. Verify that both payments end `refunded`, both emails are logged with their reasons, the client sees both reasons, and the first slot was offered again before the suspension. Use throwaway accounts and record in this task what ran and what was left behind. If the Stripe keys or the webhook listener are missing, record that instead of the refund check.
 
 ## Workflow follow-up
