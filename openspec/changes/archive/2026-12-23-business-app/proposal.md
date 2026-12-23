@@ -2,7 +2,7 @@
 
 ## Why
 
-An owner can list venues and read bookings in `apps/web`, but creating a venue, setting its hours or fixing a rejected one works only through raw gateway calls. Phase 2 needs owners who sign up and run their venues themselves, in an app apart from the public site ([ADR 0015](../../../docs/adr/0015-separate-business-and-admin-apps.md)).
+An owner can list venues and read bookings in `apps/web`, but creating a venue, setting its hours or fixing a rejected one works only through raw gateway calls. Phase 2 needs owners who sign up and run their venues themselves, in an app apart from the public site ([ADR 0015](../../../../docs/adr/0015-separate-business-and-admin-apps.md)).
 
 ## What Changes
 

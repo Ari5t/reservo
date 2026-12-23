@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for the motivation and [ADR 0015](../../../docs/adr/0015-separate-business-and-admin-apps.md) for the split into apps. What shapes the approach:
+See `proposal.md` for the motivation and [ADR 0015](../../../../docs/adr/0015-separate-business-and-admin-apps.md) for the split into apps. What shapes the approach:
 
 - Every call exists: Catalog's owner routes, `/auth/register` with `accountType`, and the owner's bookings list. Catalog validates every body and checks ownership; the DTOs are exported by `@reservo/contracts`.
 - `apps/admin` is the model: configuration, session wiring, `forbidden()` in a group layout, server actions with `useActionState`, `refusal()`, dialogs, a typed stub gateway for Playwright.
