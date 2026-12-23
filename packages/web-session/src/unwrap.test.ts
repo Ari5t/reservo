@@ -1,7 +1,7 @@
-import { redirect } from 'next/navigation';
-import { unwrap } from './unwrap';
+import { redirect } from 'next/navigation.js';
+import { unwrap } from './unwrap.js';
 
-jest.mock('next/navigation', () => ({
+jest.mock('next/navigation.js', () => ({
   forbidden: jest.fn(() => {
     throw new Error('FORBIDDEN');
   }),

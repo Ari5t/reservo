@@ -7,7 +7,7 @@ import { dateWindow, resolveDate } from '../../../lib/dates';
 import { formatDate, formatMoney, formatTime } from '../../../lib/format';
 import { groupByPartOfDay, isPeak, resolveChoice } from '../../../lib/picker';
 import { getAvailability, getVenue } from '../../../server/data';
-import { unwrap } from '../../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 
 type Params = { venueId: string };
 type Query = {

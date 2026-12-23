@@ -400,6 +400,9 @@ importers:
       '@reservo/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@reservo/web-session':
+        specifier: workspace:*
+        version: link:../../packages/web-session
       '@stripe/react-stripe-js':
         specifier: 'catalog:'
         version: 8.0.1(@stripe/stripe-js@10.5.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -815,6 +818,52 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/web-session:
+    dependencies:
+      '@reservo/api-client':
+        specifier: workspace:*
+        version: link:../api-client
+      '@reservo/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+    devDependencies:
+      '@playwright/test':
+        specifier: 'catalog:'
+        version: 1.66.0
+      '@reservo/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@reservo/jest-config':
+        specifier: workspace:*
+        version: link:../jest-config
+      '@reservo/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      '@types/jest':
+        specifier: 'catalog:'
+        version: 30.0.0
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      eslint:
+        specifier: 'catalog:'
+        version: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
+      jest:
+        specifier: 'catalog:'
+        version: 30.5.2(@types/node@24.19.4)(supports-color@8.1.1)
+      next:
+        specifier: 'catalog:'
+        version: 16.5.2(@babel/core@7.29.17(supports-color@8.1.1))(@playwright/test@1.66.0)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
 
   services/ai:
     devDependencies:

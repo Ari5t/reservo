@@ -1,7 +1,7 @@
 import { bookingCreateDto } from '@reservo/contracts';
 import { callGateway } from './gateway';
 import type { Booking } from './data';
-import type { Outcome } from './problem';
+import type { Outcome } from '@reservo/web-session';
 
 export interface SlotChoice {
   venueId: string;

@@ -347,6 +347,7 @@ apps/web               Next.js client app: search, slot picker, payment, My book
 apps/business, apps/admin  owner and staff apps (phase 2)
 services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
+packages/web-session   sign-in session shared by the Next.js apps: gateway client, refresh proxy, cookies
 packages/*             contracts, messaging, observability, api-client, mcp-server (shell)
 packages/tsconfig      shared TypeScript presets
 packages/eslint-config shared ESLint config, including the solune-ui import boundary

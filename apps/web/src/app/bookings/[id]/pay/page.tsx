@@ -7,7 +7,7 @@ import { PaymentForm } from '../../../../components/payment-form';
 import { PaymentPending } from '../../../../components/payment-pending';
 import { getConfig } from '../../../../config';
 import { getBooking, getPayment } from '../../../../server/data';
-import { unwrap } from '../../../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 import { venueOf } from '../../../../server/venue-lookup';
 
 export async function generateMetadata() {

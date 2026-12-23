@@ -8,7 +8,7 @@ Defines the shape of the Reservo monorepo: where code lives, how workspaces are 
 
 ### Requirement: Workspace layout
 
-The repository SHALL contain one workspace per folder listed in `docs/architecture.md`: `apps/web`; `services/{gateway,auth,catalog,booking,payments,notifications,reviews,ai}`; `packages/{ui,contracts,messaging,observability,api-client,mcp-server}`. Shared tooling SHALL live in workspaces under `packages/`.
+The repository SHALL contain one workspace per folder listed in `docs/architecture.md`: `apps/web`; `services/{gateway,auth,catalog,booking,payments,notifications,reviews,ai}`; `packages/{ui,contracts,messaging,observability,api-client,web-session,mcp-server}`. Shared tooling SHALL live in workspaces under `packages/`.
 
 #### Scenario: All architecture folders are workspaces
 

@@ -6,7 +6,7 @@ import { parseCursors, withParams } from '../../../../../lib/cursors';
 import { resolveFromDate, startOfLocalDay } from '../../../../../lib/dates';
 import { formatDate, formatMoney, formatTime } from '../../../../../lib/format';
 import { getOwnerVenue, listVenueBookings } from '../../../../../server/data';
-import { unwrap } from '../../../../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 
 type Params = { venueId: string };
 type Query = { date?: string; cursors?: string };

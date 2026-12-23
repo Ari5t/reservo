@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { Badge, Card } from '../../../components/solune';
 import { listOwnerVenues } from '../../../server/data';
-import { unwrap } from '../../../server/unwrap';
+import { unwrap } from '@reservo/web-session/server';
 
 export async function generateMetadata() {
   return { title: (await getTranslations('dashboard'))('title') };

@@ -1,23 +1,30 @@
 import {
-  ACCESS_COOKIE,
-  REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   refreshTokens,
   roleFromToken,
+  sessionCookieNames,
   sessionCookies,
-} from './session';
+} from './session.js';
 
 const tokens = { accessToken: 'at', refreshToken: 'rt', expiresIn: 900 };
+const names = sessionCookieNames('rs');
+
+describe('sessionCookieNames', () => {
+  it('gives each prefix its own cookies', () => {
+    expect(names).toEqual({ access: 'rs_at', refresh: 'rs_rt' });
+    expect(sessionCookieNames('rsa')).toEqual({ access: 'rsa_at', refresh: 'rsa_rt' });
+  });
+});
 
 describe('sessionCookies', () => {
   it('sets HttpOnly, SameSite=Lax cookies on /', () => {
-    const [access, refresh] = sessionCookies(tokens, 'development');
+    const [access, refresh] = sessionCookies(names, tokens, 'development');
     expect(access).toEqual({
-      name: ACCESS_COOKIE,
+      name: 'rs_at',
       value: 'at',
       options: { httpOnly: true, sameSite: 'lax', path: '/', secure: false, maxAge: 900 },
     });
-    expect(refresh.name).toBe(REFRESH_COOKIE);
+    expect(refresh.name).toBe('rs_rt');
     expect(refresh.options).toMatchObject({
       httpOnly: true,
       sameSite: 'lax',
@@ -26,8 +33,8 @@ describe('sessionCookies', () => {
   });
 
   it('is Secure only in production', () => {
-    expect(sessionCookies(tokens, 'production').every((c) => c.options.secure)).toBe(true);
-    expect(sessionCookies(tokens, 'test').some((c) => c.options.secure)).toBe(false);
+    expect(sessionCookies(names, tokens, 'production').every((c) => c.options.secure)).toBe(true);
+    expect(sessionCookies(names, tokens, 'test').some((c) => c.options.secure)).toBe(false);
   });
 });
 

@@ -272,6 +272,7 @@ reservo/
 │  ├─ messaging/           outbox, inbox, RabbitMQ client
 │  ├─ observability/       OpenTelemetry + pino
 │  ├─ api-client/          generated from OpenAPI
+│  ├─ web-session/         session code shared by the Next.js apps
 │  └─ mcp-server/          published to npm
 ├─ infra/
 │  ├─ docker-compose.yml

@@ -16,6 +16,7 @@
     "@internationalized/date": "catalog:",
     "@reservo/api-client": "workspace:*",
     "@reservo/contracts": "workspace:*",
+    "@reservo/web-session": "workspace:*",
     "@stripe/react-stripe-js": "catalog:",
     "@stripe/stripe-js": "catalog:",
     "next": "catalog:",
