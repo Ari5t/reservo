@@ -1,10 +1,4 @@
-import type { UserRole } from '@reservo/contracts';
 import { safeNext } from '@reservo/web-session';
-
-/** Where a person lands after signing in without a `next`: owners work in the dashboard. */
-export function homeFor(role: UserRole | undefined): string {
-  return role === 'owner' ? '/dashboard' : '/';
-}
 
 export interface BookingNext {
   venueId: string;

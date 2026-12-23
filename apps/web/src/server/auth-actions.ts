@@ -1,8 +1,8 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { roleFromToken, safeNext } from '@reservo/web-session';
-import { homeFor, parseBookingNext } from '../lib/next-path';
+import { safeNext } from '@reservo/web-session';
+import { parseBookingNext } from '../lib/next-path';
 import { callGateway, endSession, startSession } from './gateway';
 import { holdSlot } from './hold';
 
@@ -30,9 +30,9 @@ async function signIn(email: string, password: string) {
 
 /**
  * Where a person lands after signing in. A booking choice in `next` is held at once; otherwise
- * `next`, or the role's home when there is none.
+ * `next`.
  */
-async function landAfterSignIn(next: string, key: string, accessToken: string): Promise<never> {
+async function landAfterSignIn(next: string, key: string): Promise<never> {
   const choice = parseBookingNext(next);
   if (choice) {
     const hold = await holdSlot(
@@ -50,7 +50,7 @@ async function landAfterSignIn(next: string, key: string, accessToken: string): 
     if (hold.kind === 'forbidden') redirect(`${next}&notice=owner-cannot-book`);
     redirect(next);
   }
-  redirect(next === '/' ? homeFor(roleFromToken(accessToken)) : next);
+  redirect(next);
 }
 
 export async function loginAction(
@@ -63,8 +63,7 @@ export async function loginAction(
   if (!email || !password) return { error: 'credentials', email };
 
   const outcome = await signIn(email, password);
-  if (outcome.kind === 'ok')
-    return landAfterSignIn(next, text(data, 'idempotencyKey'), outcome.data.accessToken);
+  if (outcome.kind === 'ok') return landAfterSignIn(next, text(data, 'idempotencyKey'));
   if (outcome.kind === 'unavailable') return { error: 'unavailable', email };
   // 403: the password was right, but the account is blocked or belongs in another app.
   if (outcome.kind === 'forbidden') return { error: 'not-allowed', email };
@@ -95,8 +94,7 @@ export async function registerAction(
   }
 
   const outcome = await signIn(email, password);
-  if (outcome.kind === 'ok')
-    return landAfterSignIn(next, text(data, 'idempotencyKey'), outcome.data.accessToken);
+  if (outcome.kind === 'ok') return landAfterSignIn(next, text(data, 'idempotencyKey'));
   return { error: 'signed-up-sign-in-failed', email };
 }
 

@@ -14,17 +14,12 @@ test('an owner opening My bookings stays signed in and is told the page is for p
   expect(response?.status()).toBe(403);
   await expect(page).toHaveURL('/bookings');
   await expect(page.getByRole('heading', { name: 'This page is for players' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Go to dashboard' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go to Reservo for business' })).toHaveAttribute(
+    'href',
+    'http://business.test/',
+  );
   await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(2);
   await expectNoA11yViolations(page);
-});
-
-test('a client opening the dashboard is not redirected to sign-in', async ({ page }) => {
-  await signIn(page);
-  await page.goto('/dashboard');
-  await expect(page).toHaveURL('/dashboard');
-  await expect(page.getByRole('heading', { name: 'This page is for venue owners' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Find a court' })).toBeVisible();
 });
 
 test('an owner pressing Book is told owner accounts cannot book', async ({ page }) => {

@@ -24,8 +24,6 @@ interface State {
   /** Status the hold answers with; 201 creates a booking. */
   holdStatus: number;
   cancelStatus: number;
-  /** Status of the owner's venue bookings list; 404 is a venue that is not theirs. */
-  ownerBookingsStatus: number;
   registerStatus: number;
   /** 403: the gateway refuses the account even with the right password. */
   loginStatus: number;
@@ -50,7 +48,6 @@ const fresh = (): State => ({
   holdDelayMs: 0,
   holdStatus: 201,
   cancelStatus: 200,
-  ownerBookingsStatus: 200,
   registerStatus: 201,
   loginStatus: 200,
   paymentNotFoundCalls: 0,
@@ -262,39 +259,14 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     return send(res, 200, venue);
   }
 
-  // ---- booking, payments and owner pages need a session ----
-  if (path.startsWith('/bookings') || path.startsWith('/payments') || path.startsWith('/owner/')) {
+  // ---- booking and payments need a session ----
+  if (path.startsWith('/bookings') || path.startsWith('/payments')) {
     if (!authorized(req)) return problem(res, 401, 'Unauthorized');
   }
-  // Like the gateway, owner routes answer clients 403, and booking routes answer owners 403.
+  // Like the gateway, booking routes answer owners 403.
   const token = req.headers.authorization?.replace(/^Bearer /, '') ?? '';
   const role = JSON.parse(Buffer.from(token.split('.')[1] ?? 'e30', 'base64url').toString()).role;
-  if ((path.startsWith('/owner/') || path === '/owner') && role !== 'owner') {
-    return problem(res, 403, 'Forbidden');
-  }
   if (path.startsWith('/bookings') && role === 'owner') return problem(res, 403, 'Forbidden');
-  if (method === 'GET' && path === '/owner/venues') {
-    return send(res, 200, { items: state.venues });
-  }
-  const ownerMatch = /^\/owner\/venues\/([^/]+)(\/bookings)?$/.exec(path);
-  if (method === 'GET' && ownerMatch) {
-    const venueId = ownerMatch[1] as string;
-    const venue = state.venues.find((v) => v.id === venueId);
-    if (!venue) return problem(res, 404, 'Venue not found');
-    if (!ownerMatch[2]) return send(res, 200, venue);
-    if (state.ownerBookingsStatus !== 200) {
-      return problem(res, state.ownerBookingsStatus, 'Venue not found');
-    }
-    const from = url.searchParams.get('from') ?? '';
-    const upcoming = state.bookings
-      .filter((b) => b.venueId === venueId && Date.parse(b.startsAt) >= Date.parse(from))
-      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-    return send(
-      res,
-      200,
-      page(upcoming, state.bookingsPageSize, url.searchParams.get('cursor') ?? undefined),
-    );
-  }
   if (method === 'POST' && path === '/bookings') {
     const key = String(req.headers['idempotency-key'] ?? '');
     if (state.holdDelayMs) await new Promise((r) => setTimeout(r, state.holdDelayMs));

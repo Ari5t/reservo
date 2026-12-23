@@ -74,4 +74,40 @@ describe('createSessionProxy', () => {
     );
     expect(passes(await visit('/public'))).toBe(true);
   });
+
+  const submit = (cookie = '', headers: Record<string, string> = { 'next-action': 'abc' }) =>
+    proxy(
+      new NextRequest('http://site.test/private', {
+        method: 'POST',
+        headers: { ...headers, cookie },
+      }),
+    );
+
+  it('lets a signed-out server action run', async () => {
+    const response = await submit();
+    expect(passes(response)).toBe(true);
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('still refreshes once for a server action with an expired access token', async () => {
+    const fetchSpy = answer(200, pair);
+    const response = await submit('x_rt=rt-action');
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(passes(response)).toBe(true);
+    expect(pageCookies(response)).toContain('x_at=at-2');
+    expect(response.cookies.get('x_rt')).toMatchObject({ value: 'rt-2' });
+  });
+
+  it('clears the cookies of a server action whose refresh is refused, and lets it run', async () => {
+    answer(401);
+    const response = await submit('x_rt=rt-action-refused');
+    expect(passes(response)).toBe(true);
+    expect(response.cookies.get('x_at')?.value).toBe('');
+    expect(response.cookies.get('x_rt')?.value).toBe('');
+  });
+
+  it('still redirects a signed-out plain POST', async () => {
+    const response = await submit('', {});
+    expect(response.headers.get('location')).toBe('http://site.test/login?next=%2Fprivate');
+  });
 });

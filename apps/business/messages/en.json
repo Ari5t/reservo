@@ -1,0 +1,244 @@
+{
+  "meta": {
+    "title": "Reservo for business"
+  },
+  "header": {
+    "navigation": "Main",
+    "brand": "Reservo for business",
+    "venues": "Venues",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "signInTitle": "Sign in to manage your venues",
+    "signUpTitle": "Create an owner account",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 10 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "emailTaken": "This email is already registered",
+    "errors": {
+      "credentials": "Email or password is incorrect",
+      "not-allowed": "This account can't sign in",
+      "unavailable": "We cannot reach the server right now. Try again in a moment.",
+      "signed-up-sign-in-failed": "Your account was created, but signing in failed. Try signing in."
+    }
+  },
+  "forbidden": {
+    "title": "This app is for venue owners",
+    "body": "Your account has no access here.",
+    "site": "Go to Reservo",
+    "signOut": "Sign out"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist, or it is not yours to see.",
+    "home": "Go to your venues"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "We cannot reach the server right now. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "venues": {
+    "title": "Your venues",
+    "new": "New venue",
+    "empty": "You have no venues yet."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "remove": "Remove"
+  },
+  "refusal": {
+    "not-allowed": "You are not allowed to do this.",
+    "changed": "This has changed in the meantime. The page now shows the current state.",
+    "invalid": "The server refused the request. Check the marked fields.",
+    "unavailable": "We cannot reach the server right now, so your change was not saved. Try again in a moment.",
+    "overlap": "This window overlaps another peak price on the same day.",
+    "exists": "There is already an exception for that date and target.",
+    "saved": "Saved."
+  },
+  "status": {
+    "pending": "In review",
+    "active": "Active",
+    "rejected": "Rejected",
+    "suspended": "Suspended",
+    "archived": "Archived"
+  },
+  "sections": {
+    "label": "Venue",
+    "overview": "Overview",
+    "courts": "Courts",
+    "services": "Services",
+    "schedule": "Schedule",
+    "bookings": "Bookings"
+  },
+  "venueForm": {
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "category": "Category",
+    "categories": {
+      "padel": "Padel",
+      "tennis": "Tennis"
+    },
+    "city": "City",
+    "timeZone": "Time zone",
+    "timeZoneError": "Choose a time zone from the list",
+    "currency": "Currency",
+    "fixedLater": "The time zone and the currency cannot be changed later.",
+    "create": "Create venue",
+    "save": "Save"
+  },
+  "venue": {
+    "status": {
+      "pending": "We are reviewing this venue. Clients cannot see it yet.",
+      "active": "Clients can find and book this venue.",
+      "rejected": "Clients cannot see this venue. Fix what is described below and send it for review again.",
+      "suspended": "This venue was taken down. Clients cannot see or book it."
+    },
+    "archived": "This venue is archived. Clients cannot see it, and it cannot be changed.",
+    "reason": "Reason:",
+    "ownerBlocked": "Your account was blocked, so this venue was taken down.",
+    "resubmit": "Send for review again",
+    "missing": "Before clients can book",
+    "add": {
+      "courts": "Add a court",
+      "services": "Add a service on a court",
+      "hours": "Set the opening hours"
+    },
+    "details": "Details",
+    "city": "City",
+    "archive": "Archive",
+    "archiveTitle": "Archive this venue?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive venue"
+  },
+  "courts": {
+    "title": "Courts",
+    "empty": "No courts yet.",
+    "newTitle": "New court",
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "surface": "Surface",
+    "indoor": "Indoor",
+    "outdoor": "Outdoor",
+    "add": "Add court",
+    "edit": "Edit",
+    "editLabel": "Edit {name}",
+    "editTitle": "Edit {name}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "archive": "Archive",
+    "archiveLabel": "Archive {name}",
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive court"
+  },
+  "services": {
+    "title": "Services",
+    "empty": "No services yet.",
+    "new": "New service",
+    "noCourts": "A service runs on a court. Add one first.",
+    "courtsLink": "Go to courts",
+    "summary": "{minutes} min · {players, plural, one {# player} other {# players}} · {price}",
+    "courtList": "Courts: {courts}",
+    "none": "none",
+    "edit": "Details",
+    "archive": "Archive service",
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "This cannot be undone. Existing bookings stay.",
+    "archiveConfirm": "Archive",
+    "archived": "This service is archived and cannot be changed."
+  },
+  "serviceForm": {
+    "name": "Name",
+    "nameError": "Enter a name of up to 120 characters",
+    "duration": "Duration, minutes",
+    "step": "A slot can start every, minutes",
+    "minutesError": "Enter a whole number from 5 to 1440",
+    "capacity": "Players",
+    "capacityError": "Enter a whole number from 1 to 1000",
+    "price": "Base price, {currency}",
+    "priceError": "Enter a price such as 28.50",
+    "courts": "Courts",
+    "courtsError": "Choose at least one court",
+    "create": "Add service",
+    "save": "Save"
+  },
+  "prices": {
+    "title": "Peak prices",
+    "empty": "No peak prices. The base price applies at all times.",
+    "newTitle": "New peak price",
+    "days": "Days",
+    "daysError": "Choose at least one day",
+    "start": "From",
+    "startError": "Enter a time",
+    "end": "Until",
+    "endError": "Enter a time after the start",
+    "midnight": "00:00 means midnight",
+    "price": "Price, {currency}",
+    "priceError": "Enter a price such as 36",
+    "add": "Add peak price",
+    "rule": "{days}, {start}–{end}: {price}",
+    "removeLabel": "Remove the peak price for {days}, {start}–{end}"
+  },
+  "intervals": {
+    "from": "From",
+    "until": "Until",
+    "midnight": "00:00 means midnight",
+    "add": "Add hours",
+    "addLabel": "Add hours: {name}",
+    "remove": "Remove",
+    "removeLabel": "Remove interval {number}: {name}",
+    "closed": "Closed"
+  },
+  "hours": {
+    "title": "Opening hours",
+    "timeZone": "Times are the venue's, in {zone}.",
+    "closed": "Closed",
+    "save": "Save hours",
+    "errors": {
+      "time": "Enter both times",
+      "order": "Each interval must end after it starts",
+      "overlap": "Intervals must not overlap"
+    }
+  },
+  "exceptions": {
+    "title": "Closures and special hours",
+    "empty": "Nothing planned.",
+    "newTitle": "New closure or special hours",
+    "date": "Date",
+    "dateError": "Enter a date",
+    "target": "Applies to",
+    "wholeVenue": "Whole venue",
+    "closed": "Closed",
+    "special": "Special hours",
+    "intervalsError": "Enter at least one interval that ends after it starts, without overlaps",
+    "add": "Add exception",
+    "removeLabel": "Remove the exception of {date} for {target}"
+  },
+  "bookingStatus": {
+    "held": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "expired": "Expired"
+  },
+  "venueBookings": {
+    "timeZone": "Dates and times are shown in {zone}.",
+    "from": "Bookings from this date",
+    "caption": "Bookings of {venue} from {date}",
+    "date": "Date",
+    "time": "Time",
+    "service": "Service",
+    "court": "Court",
+    "price": "Price",
+    "status": "Status",
+    "unknown": "Not available",
+    "empty": "No bookings from {date}.",
+    "loadMore": "Load more"
+  }
+}

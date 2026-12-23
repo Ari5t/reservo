@@ -1,12 +1,4 @@
-import { homeFor, parseBookingNext } from './next-path';
-
-describe('homeFor', () => {
-  it('sends owners to the dashboard and everyone else to /', () => {
-    expect(homeFor('owner')).toBe('/dashboard');
-    expect(homeFor('client')).toBe('/');
-    expect(homeFor(undefined)).toBe('/');
-  });
-});
+import { parseBookingNext } from './next-path';
 
 describe('parseBookingNext', () => {
   const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

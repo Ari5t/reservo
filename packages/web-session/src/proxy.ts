@@ -7,7 +7,7 @@ export interface SessionProxyOptions {
   cookies: SessionCookieNames;
   /** A function: the environment is read on the first request, not when the module loads. */
   gatewayUrl: () => string;
-  /** Pages a signed-out visitor is sent to `/login` from. */
+  /** Pages a signed-out visitor is sent to `/login` from. Server actions are never redirected. */
   needsSession: (pathname: string) => boolean;
 }
 
@@ -41,8 +41,11 @@ export function createSessionProxy({
     }
 
     const signedIn = request.cookies.has(names.access);
+    // A redirect would break a server action: the browser cannot read it as an answer. The action
+    // runs instead, the gateway refuses it, and it redirects to sign-in itself.
+    const action = request.method === 'POST' && request.headers.has('next-action');
     const response =
-      needsSession(pathname) && !signedIn && !(prefetch && refreshToken)
+      !action && needsSession(pathname) && !signedIn && !(prefetch && refreshToken)
         ? NextResponse.redirect(new URL(loginHref(pathname + search), request.url))
         : NextResponse.next({ request: { headers: request.headers } });
 

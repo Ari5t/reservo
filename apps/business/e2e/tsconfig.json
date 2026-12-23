@@ -1,0 +1,9 @@
+{
+  "extends": "@reservo/tsconfig/nextjs.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["./**/*.ts", "../playwright.config.ts"]
+}

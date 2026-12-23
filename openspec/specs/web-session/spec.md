@@ -34,7 +34,7 @@ Lets a person sign up, sign in and sign out of the Reservo web app, and keeps th
 
 ### Requirement: Sign in
 
-The `/login` page SHALL sign a person in with email and password. After signing in, the person SHALL land on the page named by a same-site `next` parameter; without one, an owner SHALL land on `/dashboard` and anyone else on `/`. Wrong credentials SHALL show one generic message that does not say which field was wrong. A person who is already signed in SHALL be redirected from `/login` to where signing in would have taken them.
+The `/login` page SHALL sign a person in with email and password. After signing in, the person SHALL land on the page named by a same-site `next` parameter; without one, on `/`. Wrong credentials SHALL show one generic message that does not say which field was wrong. A person who is already signed in SHALL be redirected from `/login` to where signing in would have taken them.
 
 #### Scenario: Back to the page that needed sign-in
 
@@ -55,7 +55,7 @@ The `/login` page SHALL sign a person in with email and password. After signing 
 #### Scenario: Owner home
 
 - **WHEN** an owner signs in on `/login` without `next`
-- **THEN** they land on `/dashboard`
+- **THEN** they land on `/`, where the header links to the business app
 
 #### Scenario: Already signed in
 
@@ -138,22 +138,6 @@ When `next` is a venue page with a chosen slot, `/login` SHALL show that slot's 
 - **WHEN** a visitor opens `/login` without `next`
 - **THEN** no booking context is shown and the button reads "Sign in"
 
-### Requirement: Wrong role
-
-A gateway `403` SHALL NOT be treated as a lost session. A signed-in person who opens a page meant for another role SHALL stay signed in and see that the page is for that other role, with a link to their own home and a "Sign out" control.
-
-#### Scenario: Owner opens My bookings
-
-- **GIVEN** a signed-in owner
-- **WHEN** they open `/bookings`
-- **THEN** the page says it is for players and offers "Go to dashboard" and "Sign out", and the owner is not redirected to `/login`
-
-#### Scenario: Client opens the dashboard
-
-- **GIVEN** a signed-in client
-- **WHEN** they open `/dashboard`
-- **THEN** the page says it is for venue owners and offers "Find a court" and "Sign out"
-
 ### Requirement: Account that may not sign in
 
 When the gateway refuses a login with `403`, `/login` SHALL show that this account cannot sign in here, instead of the wrong-credentials message.
@@ -191,3 +175,29 @@ Requests that present the same refresh token to the web server at the same time,
 - **GIVEN** a refresh that failed because the gateway was unreachable
 - **WHEN** a later request presents the same refresh token and the gateway is back
 - **THEN** the token is sent to the gateway again
+
+### Requirement: Session lost before a form is submitted
+
+When a person submits a form after their session has ended, every Reservo app SHALL send them to its `/login` with the page they were on in `next`, and SHALL NOT show the error page or carry out the change.
+
+#### Scenario: Cancel after the session ended
+
+- **GIVEN** a client on `/bookings` with the cancel dialog open, whose session cookies are gone
+- **WHEN** they confirm the cancellation
+- **THEN** they land on `/login?next=%2Fbookings`, and the booking is not cancelled
+
+#### Scenario: Refresh still works
+
+- **GIVEN** the same dialog, an expired access token and a valid refresh token
+- **WHEN** the client confirms
+- **THEN** the session is refreshed once and the booking is cancelled
+
+### Requirement: Pages for players
+
+A gateway `403` SHALL NOT be treated as a lost session. A signed-in owner who opens a page meant for players SHALL stay signed in and see, with status `403`, that the page is for players, with a link to the business app and a "Sign out" control.
+
+#### Scenario: Owner opens My bookings
+
+- **GIVEN** a signed-in owner
+- **WHEN** they open `/bookings`
+- **THEN** the page says it is for players and offers "Go to Reservo for business" and "Sign out", and the owner is not redirected to `/login`

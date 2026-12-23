@@ -49,7 +49,8 @@ The core domain rule: one resource can never have two bookings that overlap in t
 flowchart TB
   subgraph Clients
     WEB["Web (Next.js)<br/>clients, SSR"]
-    DASH["Dashboard<br/>owner, operator"]
+    BIZ["Business app (Next.js)<br/>owners"]
+    ADM["Admin app (Next.js)<br/>platform staff"]
     MCP["Claude (MCP)<br/>npm package"]
     CHAT["Chat widget<br/>talks to the agent"]
   end
@@ -70,7 +71,8 @@ flowchart TB
     OBS["OpenTelemetry + Langfuse"]
   end
   WEB --> GW
-  DASH --> GW
+  BIZ --> GW
+  ADM --> GW
   MCP --> GW
   CHAT --> AI
   AI --> GW
@@ -196,10 +198,10 @@ The budget for a public demo is decided before the first deployment.
 
 ## Frontend
 
-Three Next.js apps (App Router) since phase 2 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md)): `apps/web` for clients and the embeddable widgets, `apps/business` for owners, `apps/admin` for platform staff. Each has its own sign-in and cookies; shared session code lives in `packages/web-session`. The text below describes `apps/web`; the `(dashboard)` group it mentions moved to `apps/business`. All are built on the Solune UI kit (see the next section). Tailwind CSS handles page layout, and its theme reads Solune's design tokens. Domain components (`BookingCard`, `VenueCard`, `ReviewSummary`) live in the app and are composed from Solune primitives.
+Three Next.js apps (App Router) since phase 2 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md)): `apps/web` for clients and the embeddable widgets, `apps/business` for owners, `apps/admin` for platform staff. Each has its own sign-in and cookies; shared session code lives in `packages/web-session`. The text below describes `apps/web` and `apps/business`. All are built on the Solune UI kit (see the next section). Tailwind CSS handles page layout, and its theme reads Solune's design tokens. Domain components (`BookingCard`, `VenueCard`, `ReviewSummary`) live in the app and are composed from Solune primitives.
 
 - **`(public)` route group** — client side: search, venue page (SSR for SEO), slot picker, payment, "My bookings", agent chat widget.
-- **`(dashboard)` route group** — for owners and operators: schedule, bookings, the queue of conversations after handoff, AI review analytics. Access is checked by role in middleware. One auth, one build, one deploy.
+- **`apps/business`** — for owners: venues, courts, services, prices, schedule and bookings. The handoff queue and AI review analytics are _(later)_. One role check in a layout; the gateway enforces access.
 
 **Languages:** i18n with `next-intl` from day one; English is the default, Ukrainian the second locale. Dates and times are localized through React Aria and `@internationalized/date`. Code, README, ADRs and commits are in English.
 

@@ -7,10 +7,10 @@
     "navigation": "Main",
     "brand": "Reservo",
     "myBookings": "My bookings",
-    "dashboard": "Dashboard",
     "signIn": "Sign in",
     "signUp": "Sign up",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "business": "For business"
   },
   "auth": {
     "signIn": "Sign in",
@@ -130,38 +130,10 @@
     "retry": "Try again"
   },
   "forbidden": {
-    "title": "Venue owners only",
-    "body": "The dashboard is for venue owners. Your account is a client account.",
-    "playersTitle": "This page is for players",
-    "playersBody": "Owner accounts have no bookings. Use the dashboard to manage your venues.",
-    "ownersTitle": "This page is for venue owners",
-    "ownersBody": "Your account is a client account. Find a court to book.",
-    "dashboard": "Go to dashboard",
-    "findCourt": "Find a court",
+    "title": "This page is for players",
+    "body": "Only player accounts have bookings. Venue owners manage their venues in Reservo for business.",
+    "business": "Go to Reservo for business",
     "signOut": "Sign out"
-  },
-  "dashboard": {
-    "title": "Dashboard",
-    "venues": "Your venues",
-    "noVenues": "You have no venues yet.",
-    "archived": "Archived",
-    "bookings": "Bookings"
-  },
-  "venueBookings": {
-    "title": "Bookings",
-    "back": "All venues",
-    "timeZone": "Dates and times are shown in {zone}.",
-    "from": "Bookings from this date",
-    "caption": "Bookings of {venue} from {date}",
-    "date": "Date",
-    "time": "Time",
-    "service": "Service",
-    "court": "Court",
-    "price": "Price",
-    "status": "Status",
-    "unknown": "Not available",
-    "empty": "No bookings from {date}.",
-    "loadMore": "Load more"
   },
   "notFound": {
     "title": "Page not found",

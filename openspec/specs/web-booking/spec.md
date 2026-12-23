@@ -199,3 +199,17 @@ Every price in the web app SHALL be shown in the venue's or booking's currency, 
 
 - **WHEN** a price of 5250 EUR minor units is shown
 - **THEN** it reads `€52.50`
+
+### Requirement: Link to the business app
+
+The header of every page SHALL have a "For business" link to the business app. The web app SHALL have no owner pages of its own.
+
+#### Scenario: Visitor with a venue
+
+- **WHEN** a signed-out visitor activates "For business" on `/`
+- **THEN** the business app opens
+
+#### Scenario: Old dashboard address
+
+- **WHEN** anyone opens `/dashboard`
+- **THEN** the status is `404` and the not-found page is shown

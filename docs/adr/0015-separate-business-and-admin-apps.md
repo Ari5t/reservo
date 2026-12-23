@@ -28,3 +28,11 @@ Phase 1 put the owner dashboard in a `(dashboard)` route group of `apps/web`: on
 ## Update: the admin app exists (change `admin-app`)
 
 `apps/admin` runs on port 3102 with the `ra` cookie prefix. From `@reservo/web-session` it takes the gateway client, the refresh proxy, `startSession` and `endSession`, `unwrap` and `safeNext`. It copies about 150 lines of boilerplate from `apps/web` (global styles, the Solune client boundary, the locale provider, instrumentation, the `next-intl` setup, `formatMoney`), which hold no security logic; `apps/business` will be the third copy and should decide whether they become a package. Its proxy does not redirect a server action, because the browser cannot follow that; the action redirects to sign-in itself. `apps/business` does not exist yet, so `/dashboard` is still in `apps/web`.
+
+## Update: the business app exists (change `business-app`)
+
+`apps/business` runs on port 3101 with the `rb` cookie prefix. `/dashboard` left `apps/web`, which links to the business app from every page.
+
+**Boilerplate stays copied.** Five files are identical in the three apps (`globals.css`, the locale provider, `instrumentation.ts`, the `next-intl` request setup, `error.tsx`), about 110 lines without logic. A package for them would need its own build, a client boundary, `next-intl` and Tailwind source paths, which is more to maintain than the copies.
+
+**Shared proxy rule.** The session proxy never redirects a server action (a `POST` with a `next-action` header), in any app: the browser cannot read a redirect as an action's answer. The token refresh still runs first; the action then gets `401` from the gateway and redirects to sign-in itself. So every server action must send a lost session to sign-in.

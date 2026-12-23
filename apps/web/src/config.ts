@@ -5,6 +5,10 @@ const schema = z.object({
   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z
     .string()
     .regex(/^pk_test_/, { error: 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY must be a pk_test_ key' }),
+  BUSINESS_URL: z.url({
+    protocol: /^https?$/,
+    error: 'BUSINESS_URL must be an absolute http(s) URL',
+  }),
 });
 
 export interface WebConfig {
@@ -12,6 +16,8 @@ export interface WebConfig {
   gatewayUrl: string;
   /** Stripe test-mode publishable key. */
   stripePublishableKey: string;
+  /** The owners' app, linked from the header and the page for players. */
+  businessUrl: string;
 }
 
 /** Validates the environment. The message names variables, never their values. */
@@ -24,6 +30,7 @@ export function parseConfig(env: Record<string, string | undefined>): WebConfig 
   return {
     gatewayUrl: result.data.GATEWAY_URL.replace(/\/+$/, ''),
     stripePublishableKey: result.data.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+    businessUrl: result.data.BUSINESS_URL,
   };
 }
 

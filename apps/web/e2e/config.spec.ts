@@ -36,3 +36,13 @@ test('a missing gateway URL stops the app at start', async () => {
   expect(code).toBe(1);
   expect(output).toContain('GATEWAY_URL');
 });
+
+test('a missing business URL stops the app at start', async () => {
+  const { code, output } = await startWith({
+    GATEWAY_URL: 'http://127.0.0.1:3190',
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: 'pk_test_placeholder',
+    BUSINESS_URL: '',
+  });
+  expect(code).toBe(1);
+  expect(output).toContain('BUSINESS_URL');
+});

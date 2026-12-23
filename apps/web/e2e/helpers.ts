@@ -33,6 +33,8 @@ export const requestsTo = async (method: string, path: string | RegExp) =>
 
 /** WCAG 2.1 A and AA, the level every page must meet. */
 export async function expectNoA11yViolations(page: Page): Promise<void> {
+  // A client navigation swaps the title a moment after the content.
+  await expect(page).toHaveTitle(/Reservo/);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     // React Aria's visually hidden live region: after a pending button it briefly holds an unlabeled

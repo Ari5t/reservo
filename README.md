@@ -17,6 +17,7 @@ It is a portfolio project built to production standards: microservices that own 
 ```mermaid
 flowchart TB
   WEB["apps/web<br/>Next.js, clients"]
+  BUSINESS["apps/business<br/>Next.js, venue owners"]
   ADMIN["apps/admin<br/>Next.js, platform staff"]
   GW["API gateway<br/>JWT, roles, rate limit,<br/>idempotency, OpenAPI"]
   subgraph Services["NestJS services, one PostgreSQL database each"]
@@ -30,6 +31,7 @@ flowchart TB
   STRIPE["Stripe<br/>test mode"]
   REDIS["Redis<br/>cache, rate limit, idempotency"]
   WEB --> GW
+  BUSINESS --> GW
   ADMIN --> GW
   GW --> AUTH & CAT & BOOK & PAY
   AUTH & CAT & BOOK & PAY <--> BUS
@@ -72,7 +74,7 @@ flowchart TB
 The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 - **Phase 1, booking core: done.** Auth, gateway, Catalog, Booking, Payments, Notifications, Solune UI on npm, the web booking flow, a read-only owner bookings list, and the k6 gate.
-- **Phase 2, platform admin, business app, widgets: next.**
+- **Phase 2, platform admin, business app, widgets: in progress.** Staff roles, the admin app and the business app are done.
   - Staff roles (`superadmin`, `admin`, `moderator`) and venue moderation: owners sign up themselves, new venues wait for approval, staff can suspend venues and block users ([ADR 0017](docs/adr/0017-staff-roles.md)).
   - Separate apps: `apps/business` for owners (venues, courts, pricing, schedules, bookings, cancellation with full refund) and `apps/admin` for staff ([ADR 0015](docs/adr/0015-separate-business-and-admin-apps.md)).
   - Statistics for the platform and for each owner: bookings, revenue, refunds, moderation queue, top venues.
@@ -83,7 +85,7 @@ The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 ## Running locally
 
-Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web and admin apps have their own guides in [apps/web/README.md](apps/web/README.md) and [apps/admin/README.md](apps/admin/README.md).
+Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web, business and admin apps have their own guides in [apps/web/README.md](apps/web/README.md), [apps/business/README.md](apps/business/README.md) and [apps/admin/README.md](apps/admin/README.md).
 
 ### Prerequisites
 
@@ -289,7 +291,7 @@ The single public entry point (port 3000). It forwards the routes listed in `ser
 - replays `POST` responses for a repeated `Idempotency-Key` for 24 hours, and forwards the key to the upstream on idempotent routes;
 - returns every error as `application/problem+json` with a `requestId`.
 
-Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md). Its clients are the servers of `apps/web` and `apps/admin`, not browsers; run the gateway with `GATEWAY_TRUST_PROXY=1` behind them (see [apps/web/README.md](apps/web/README.md)).
+Design notes are in [ADR 0004](docs/adr/0004-api-gateway.md). Its clients are the servers of the three web apps, not browsers; run the gateway with `GATEWAY_TRUST_PROXY=1` behind them (see [apps/web/README.md](apps/web/README.md)).
 
 With Auth, Catalog, Booking and Payments running (above), start Redis (`pnpm infra:up` already did) and the gateway:
 
@@ -347,7 +349,7 @@ Measured on an Apple M1 (8 cores, 8 GB), all services as host processes and Post
 ```text
 apps/web               Next.js client app: search, slot picker, payment, My bookings (see apps/web/README.md)
 apps/admin             Next.js staff app: venue moderation, user blocking, staff accounts (see apps/admin/README.md)
-apps/business          owner app (phase 2)
+apps/business          Next.js owner app: venues, courts, prices, schedule, bookings (see apps/business/README.md)
 services/*             NestJS services (auth, catalog, booking, payments, notifications and gateway implemented, others shells)
 packages/ui            Solune UI, published as solune-ui
 packages/web-session   sign-in session shared by the Next.js apps: gateway client, refresh proxy, cookies
