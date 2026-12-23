@@ -2,7 +2,7 @@
 
 ## Context
 
-See `proposal.md` for the motivation, [ADR 0015](../../../docs/adr/0015-separate-business-and-admin-apps.md) for the split into apps and [ADR 0017](../../../docs/adr/0017-staff-roles.md) for the permission table. What shapes the approach:
+See `proposal.md` for the motivation, [ADR 0015](../../../../docs/adr/0015-separate-business-and-admin-apps.md) for the split into apps and [ADR 0017](../../../../docs/adr/0017-staff-roles.md) for the permission table. What shapes the approach:
 
 - The gateway already has every route the screens need. Services enforce every permission; the app only decides what to show.
 - `@reservo/web-session` gives a new app its gateway client, refresh proxy and cookie names. Setting the cookies after a login and clearing them at sign-out still live in `apps/web/src/server/auth-actions.ts`.

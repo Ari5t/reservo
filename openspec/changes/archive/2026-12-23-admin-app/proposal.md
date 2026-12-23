@@ -2,7 +2,7 @@
 
 ## Why
 
-Staff accounts, user blocking and venue moderation exist only as gateway routes, so today a moderator needs `curl` to approve a venue. Until staff have screens, an owner who signs up can never get a venue published by a person. This change adds the staff app that [ADR 0015](../../../docs/adr/0015-separate-business-and-admin-apps.md) decided on.
+Staff accounts, user blocking and venue moderation exist only as gateway routes, so today a moderator needs `curl` to approve a venue. Until staff have screens, an owner who signs up can never get a venue published by a person. This change adds the staff app that [ADR 0015](../../../../docs/adr/0015-separate-business-and-admin-apps.md) decided on.
 
 ## What Changes
 
