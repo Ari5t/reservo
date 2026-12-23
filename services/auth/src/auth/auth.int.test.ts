@@ -218,6 +218,56 @@ describe('change password', () => {
   });
 });
 
+describe('a session request that races a password change', () => {
+  /** Holds the user row like a running change, commits it once `send` waits on the lock. */
+  async function duringChange(address: string, send: () => request.Test) {
+    const change = await infra.admin.connect();
+    try {
+      await change.query('BEGIN');
+      await change.query('SELECT 1 FROM users WHERE email = $1 FOR UPDATE', [address]);
+      const response = send().then((res) => res);
+      const waiting = async () =>
+        (
+          await infra.admin.query(
+            "SELECT 1 FROM pg_stat_activity WHERE datname = 'auth' AND wait_event_type = 'Lock'",
+          )
+        ).rowCount;
+      for (let i = 0; i < 100 && !(await waiting()); i += 1) await sleep(50);
+      expect(await waiting()).toBe(1);
+      await change.query(
+        `UPDATE refresh_tokens SET revoked_at = now()
+          WHERE user_id = (SELECT id FROM users WHERE email = $1)`,
+        [address],
+      );
+      await change.query("UPDATE users SET password_hash = 'changed' WHERE email = $1", [address]);
+      await change.query('COMMIT');
+      return await response;
+    } finally {
+      // Ends the transaction if an assertion failed; a no-op warning after COMMIT.
+      await change.query('ROLLBACK');
+      change.release();
+    }
+  }
+  const liveTokens = async () =>
+    (await infra.admin.query('SELECT 1 FROM refresh_tokens WHERE revoked_at IS NULL')).rowCount;
+
+  test('login with the old password gets 401 and leaves no session', async () => {
+    const { email: address } = await registerAndLogin();
+    const res = await duringChange(address, () =>
+      request(app.url).post('/auth/login').send({ email: address, password }),
+    );
+    expect(res.status).toBe(401);
+    expect(await liveTokens()).toBe(0);
+  });
+
+  test('refresh gets 401 and leaves no session', async () => {
+    const { email: address, refreshToken } = await registerAndLogin();
+    const res = await duringChange(address, () => refresh(refreshToken));
+    expect(res.status).toBe(401);
+    expect(await liveTokens()).toBe(0);
+  });
+});
+
 describe('login', () => {
   test('returns a bearer token pair', async () => {
     const address = email();

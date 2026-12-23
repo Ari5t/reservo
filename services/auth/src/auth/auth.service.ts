@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { ChangePasswordDto, TokenPair } from '@reservo/contracts';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { ProblemException } from '../common/problem.js';
 import { DB, type Database } from '../db/database.module.js';
 import { refreshTokens, type User, users } from '../db/schema.js';
@@ -41,11 +41,19 @@ export class AuthService {
     }
     // Each login starts a new token family (one per device/session).
     const refresh = this.tokens.newRefreshToken();
-    await this.db.insert(refreshTokens).values({
-      userId: user.id,
-      familyId: randomUUID(),
-      tokenHash: refresh.hash,
-      expiresAt: refresh.expiresAt,
+    await this.db.transaction(async (tx) => {
+      // Waits for a running block or password change, so its revocation cannot miss this token.
+      const [current] = await tx.select().from(users).where(eq(users.id, user.id)).for('share');
+      if (!current || current.passwordHash !== user.passwordHash) {
+        throw new UnauthorizedException(INVALID_CREDENTIALS);
+      }
+      if (current.blockedAt) throw accountBlocked();
+      await tx.insert(refreshTokens).values({
+        userId: user.id,
+        familyId: randomUUID(),
+        tokenHash: refresh.hash,
+        expiresAt: refresh.expiresAt,
+      });
     });
     return this.pair(user, refresh.token);
   }
@@ -83,12 +91,27 @@ export class AuthService {
   }
 
   async refresh(presented: string): Promise<TokenPair> {
+    const tokenHash = hashRefreshToken(presented);
     const outcome = await this.db.transaction(async (tx) => {
+      // User row first, as block and password change do: their revocation cannot miss the new token.
+      const [user] = await tx
+        .select()
+        .from(users)
+        .where(
+          inArray(
+            users.id,
+            tx
+              .select({ id: refreshTokens.userId })
+              .from(refreshTokens)
+              .where(eq(refreshTokens.tokenHash, tokenHash)),
+          ),
+        )
+        .for('share');
       // Row lock: two concurrent refreshes of one token serialize; the second sees usedAt.
       const [stored] = await tx
         .select()
         .from(refreshTokens)
-        .where(eq(refreshTokens.tokenHash, hashRefreshToken(presented)))
+        .where(eq(refreshTokens.tokenHash, tokenHash))
         .for('update');
       const decision = decideRefresh(stored);
       if (decision === 'reuse' && stored) {
@@ -99,8 +122,6 @@ export class AuthService {
       }
       if (decision !== 'rotate' || !stored) return { ok: false as const };
 
-      const [user] = await tx.select().from(users).where(eq(users.id, stored.userId));
-      // A login racing a block can insert a token after the revocation; it is useless here.
       if (!user || user.blockedAt) return { ok: false as const };
       const next = this.tokens.newRefreshToken();
       await tx
