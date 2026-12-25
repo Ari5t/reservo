@@ -1,10 +1,18 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { TimeSlotGrid } from './TimeSlotGrid';
+
+// It fills its container; the centered canvas would shrink it.
+const inContainer: Decorator = (Story) => (
+  <div style={{ width: '20.5rem' }}>
+    <Story />
+  </div>
+);
 
 const meta = {
   title: 'Components/TimeSlotGrid',
   component: TimeSlotGrid,
+  decorators: [inContainer],
   args: {
     'aria-label': 'Free slots',
     emptyMessage: 'No free slots this day',
