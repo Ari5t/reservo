@@ -43,19 +43,21 @@ export function ServiceForm({ venueId, currency, courts, service }: ServiceFormP
     />
   );
   return (
-    <form action={form.formAction} className="flex max-w-sm flex-col gap-4" noValidate>
+    <form action={form.formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="idempotencyKey" value={form.idempotencyKey} />
       <FormError error={form.error} />
       {field('name', service?.name ?? '', t('name'), t('nameError'))}
-      {field(
-        'durationMinutes',
-        String(service?.durationMinutes ?? 60),
-        t('duration'),
-        t('minutesError'),
-      )}
-      {field('stepMinutes', String(service?.stepMinutes ?? 30), t('step'), t('minutesError'))}
-      {field('capacity', String(service?.capacity ?? 4), t('capacity'), t('capacityError'))}
-      {field('basePrice', service?.price ?? '', t('price', { currency }), t('priceError'))}
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        {field(
+          'durationMinutes',
+          String(service?.durationMinutes ?? 60),
+          t('duration'),
+          t('minutesError'),
+        )}
+        {field('stepMinutes', String(service?.stepMinutes ?? 30), t('step'), t('minutesError'))}
+        {field('capacity', String(service?.capacity ?? 4), t('capacity'), t('capacityError'))}
+        {field('basePrice', service?.price ?? '', t('price', { currency }), t('priceError'))}
+      </div>
       <Choices
         legend={t('courts')}
         name="resourceIds"
@@ -64,10 +66,12 @@ export function ServiceForm({ venueId, currency, courts, service }: ServiceFormP
         selected={form.values('resourceIds', service?.resourceIds)}
         error={form.invalid('resourceIds') ? t('courtsError') : undefined}
       />
-      <Button type="submit" isPending={form.pending}>
-        {service ? t('save') : t('create')}
-      </Button>
-      {service && <Saved when={form.saved} />}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" isPending={form.pending}>
+          {service ? t('save') : t('create')}
+        </Button>
+        {service && <Saved when={form.saved} />}
+      </div>
     </form>
   );
 }

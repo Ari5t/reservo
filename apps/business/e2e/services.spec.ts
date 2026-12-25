@@ -1,11 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   expectNoA11yViolations,
+  expectSegments,
   requestsTo,
   resetStub,
+  segmented,
   setStub,
   signIn,
   storedVenue,
+  typeTime,
 } from './helpers.ts';
 import { ids, lisbon } from './stub/fixtures.ts';
 
@@ -14,7 +17,7 @@ test.beforeEach(resetStub);
 const base = `/venues/${ids.lisbon}/services`;
 const apiPath = `/venues/${ids.lisbon}/services`;
 const padel = `${base}/${ids.padel}`;
-const service = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
+const service = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name });
 
 const fillNew = async (page: Page, price: string) => {
   await page.getByLabel('Name').fill('Padel 90');
@@ -34,7 +37,7 @@ test.describe('services', () => {
     await page.getByRole('button', { name: 'Add service' }).click();
     await expect(page).toHaveURL(base);
     await expect(service(page, 'Padel 90')).toContainText('€28.50');
-    await expect(service(page, 'Padel 90')).toContainText('Courts: Court 1');
+    await expect(service(page, 'Padel 90').getByRole('cell').last()).toHaveText('Court 1');
     const [request] = await requestsTo('POST', apiPath);
     expect(request?.idempotencyKey).toBeTruthy();
     expect(request?.body).toEqual({
@@ -136,21 +139,35 @@ test.describe('peak prices', () => {
   const rules = `${apiPath}/${ids.padel}/pricing-rules`;
   const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
-  const fill = async (page: Page, start: string, end: string) => {
-    for (const day of weekdays) await page.getByText(day, { exact: true }).click();
-    await page.getByLabel('From').fill(start);
-    await page.getByLabel('Until').fill(end);
-    await page.getByLabel('Price, EUR').last().fill('36');
-  };
   const add = (page: Page) => page.getByRole('button', { name: 'Add peak price' });
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'New peak price' });
+  const submit = (page: Page) => dialog(page).getByRole('button', { name: 'Add peak price' });
+  const from = (page: Page) => segmented(dialog(page), 'From');
+  const until = (page: Page) => segmented(dialog(page), 'Until');
+  const price = (page: Page) => dialog(page).getByLabel('Price, EUR');
+  const open = async (page: Page) => {
+    await add(page).click();
+    await expect(dialog(page)).toBeVisible();
+  };
+  const fill = async (page: Page, start: string, end: string) => {
+    for (const day of weekdays) await dialog(page).getByText(day, { exact: true }).click();
+    await typeTime(from(page), start);
+    await typeTime(until(page), end);
+    await price(page).fill('36');
+  };
+  const rule = (page: Page) => page.getByRole('row').filter({ hasText: '€36' });
 
   test('adds and removes one', async ({ page }) => {
     await signIn(page, padel);
+    await open(page);
+    await expectNoA11yViolations(page);
     await fill(page, '18:00', '22:00');
-    await add(page).click();
-    const rule = page.getByRole('listitem').filter({ hasText: '€36' });
-    await expect(rule).toContainText('Mon, Tue, Wed, Thu, Fri, 18:00–22:00: €36');
-    await expect(page.getByLabel('From')).toHaveValue('');
+    await submit(page).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(rule(page)).toContainText('Mon, Tue, Wed, Thu, Fri');
+    await expect(rule(page)).toContainText('18:00–22:00');
+    await expect(page.getByText('Peak price added.')).toBeVisible();
+    await expect(add(page)).toBeFocused();
     const [request] = await requestsTo('POST', rules);
     expect(request?.body).toEqual({
       weekdays: [1, 2, 3, 4, 5],
@@ -160,43 +177,50 @@ test.describe('peak prices', () => {
     });
     await expectNoA11yViolations(page);
     await page.getByRole('button', { name: /Remove the peak price/ }).click();
-    await expect(rule).toHaveCount(0);
+    await expect(rule(page)).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Peak prices' })).toBeFocused();
   });
 
   test('a window can end at midnight', async ({ page }) => {
     await signIn(page, padel);
+    await open(page);
     await fill(page, '22:00', '00:00');
-    await add(page).click();
-    await expect(page.getByRole('listitem').filter({ hasText: '22:00–24:00' })).toBeVisible();
+    await submit(page).click();
+    await expect(page.getByRole('row').filter({ hasText: '22:00–24:00' })).toBeVisible();
   });
 
   test('an overlap is named and what was typed is kept', async ({ page }) => {
     await signIn(page, padel);
+    await open(page);
     await fill(page, '18:00', '22:00');
-    await add(page).click();
-    await expect(page.getByRole('listitem').filter({ hasText: '€36' })).toBeVisible();
+    await submit(page).click();
+    await expect(rule(page)).toBeVisible();
+    await open(page);
     await fill(page, '21:00', '23:00');
-    await add(page).click();
-    await expect(page.getByText('This window overlaps another peak price')).toBeVisible();
-    await expect(page.getByLabel('From')).toHaveValue('21:00');
-    await expect(page.getByLabel('Until')).toHaveValue('23:00');
-    await expect(page.getByLabel('Price, EUR').last()).toHaveValue('36');
-    await expect(page.getByRole('checkbox', { name: 'Fri' })).toBeChecked();
+    await submit(page).click();
+    await expect(dialog(page).getByText('This window overlaps another peak price')).toBeVisible();
+    await expectSegments(from(page), '21', '00');
+    await expectSegments(until(page), '23', '00');
+    await expect(price(page)).toHaveValue('36');
+    await expect(dialog(page).getByRole('checkbox', { name: 'Fri' })).toBeChecked();
     await expectNoA11yViolations(page);
   });
 
   test('an end before the start and no weekday are refused', async ({ page }) => {
     await signIn(page, padel);
-    await page.getByLabel('From').fill('20:00');
-    await page.getByLabel('Until').fill('19:00');
-    await page.getByLabel('Price, EUR').last().fill('36');
-    await add(page).click();
+    await open(page);
+    await typeTime(from(page), '20:00');
+    await typeTime(until(page), '19:00');
+    await price(page).fill('36');
+    await submit(page).click();
     await expect(page.getByText('Choose at least one day')).toBeVisible();
-    await page.getByText('Mon', { exact: true }).click();
-    await add(page).click();
+    await dialog(page).getByText('Mon', { exact: true }).click();
+    await submit(page).click();
     await expect(page.getByText('Enter a time after the start')).toBeVisible();
-    await expect(page.getByLabel('Until')).toHaveAttribute('aria-invalid', 'true');
+    await expect(until(page).getByRole('spinbutton').first()).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     expect(await requestsTo('POST', rules)).toHaveLength(0);
     await expectNoA11yViolations(page);
   });

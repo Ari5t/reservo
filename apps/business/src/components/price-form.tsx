@@ -1,39 +1,47 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useId } from 'react';
 import { weekdayName } from '../lib/format';
 import { addPriceAction } from '../server/service-actions';
+import { AddDialog, DialogActions } from './add-dialog';
 import { Choices } from './choices';
-import { FormError, Saved } from './messages';
-import { Button, TextField } from './solune';
+import { FormError } from './messages';
+import { TextField, toastQueue } from './solune';
+import { TimeInput } from './time-input';
 import { useForm } from './use-form';
 
-export function PriceForm({
-  venueId,
-  serviceId,
-  currency,
-}: {
+interface Props {
   venueId: string;
   serviceId: string;
   currency: string;
-}) {
+}
+
+function PriceForm({ venueId, serviceId, currency, close }: Props & { close: () => void }) {
   const t = useTranslations('prices');
-  const form = useForm(addPriceAction.bind(null, venueId, serviceId), { clear: true });
-  const field = (name: 'start' | 'end' | 'price', label: string, error: string) => (
-    <TextField
+  const hint = useId();
+  const form = useForm(async (data) => {
+    const answer = await addPriceAction(venueId, serviceId, data);
+    if (!answer.error && !answer.fields) {
+      close();
+      toastQueue.add({ title: t('added'), tone: 'success' });
+    }
+    return answer;
+  });
+  const time = (name: 'start' | 'end', label: string, error: string) => (
+    <TimeInput
       key={`${name}-${form.n}`}
       label={label}
       name={name}
-      type={name === 'price' ? 'text' : 'time'}
       defaultValue={form.value(name)}
       isRequired
       isInvalid={form.invalid(name)}
       errorMessage={error}
-      {...(name === 'end' && { description: t('midnight') })}
+      {...(name === 'end' && { 'aria-describedby': hint })}
     />
   );
   return (
-    <form action={form.formAction} className="flex max-w-sm flex-col gap-4" noValidate>
+    <form action={form.formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="idempotencyKey" value={form.idempotencyKey} />
       <FormError error={form.error} />
       <Choices
@@ -47,13 +55,34 @@ export function PriceForm({
         selected={form.values('weekdays')}
         error={form.invalid('weekdays') ? t('daysError') : undefined}
       />
-      {field('start', t('start'), t('startError'))}
-      {field('end', t('end'), t('endError'))}
-      {field('price', t('price', { currency }), t('priceError'))}
-      <Button type="submit" isPending={form.pending}>
-        {t('add')}
-      </Button>
-      <Saved when={form.saved} />
+      <div className="flex flex-col gap-1">
+        <div className="flex items-start gap-3">
+          {time('start', t('start'), t('startError'))}
+          {time('end', t('end'), t('endError'))}
+        </div>
+        <p id={hint} className="m-0 text-sm text-muted">
+          {t('midnight')}
+        </p>
+      </div>
+      <TextField
+        key={`price-${form.n}`}
+        label={t('price', { currency })}
+        name="price"
+        defaultValue={form.value('price')}
+        isRequired
+        isInvalid={form.invalid('price')}
+        errorMessage={t('priceError')}
+      />
+      <DialogActions close={close} submit={t('add')} pending={form.pending} />
     </form>
+  );
+}
+
+export function AddPrice(props: Props) {
+  const t = useTranslations('prices');
+  return (
+    <AddDialog label={t('add')} title={t('newTitle')}>
+      {(close) => <PriceForm {...props} close={close} />}
+    </AddDialog>
   );
 }

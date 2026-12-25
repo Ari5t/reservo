@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { NoCourts } from '../../../../../components/no-courts';
-import { Badge } from '../../../../../components/solune';
+import { SectionHeader } from '../../../../../components/page-header';
+import { Badge, EmptyState, Link, Table } from '../../../../../components/solune';
 import { formatMoney } from '../../../../../lib/money';
 import { venueOf } from '../../../../../server/data';
 
@@ -12,45 +12,57 @@ export default async function ServicesPage({ params }: { params: Promise<{ venue
   const status = await getTranslations('status');
   const courts = new Map(venue.resources.map((r) => [r.id, r.name]));
   const hasCourt = venue.resources.some((r) => !r.archivedAt);
+  const canAdd = !venue.archivedAt && hasCourt;
+  const needsCourt = !venue.archivedAt && !hasCourt;
   const base = `/venues/${venue.id}/services`;
+
+  const rows = venue.services.map((service) => ({
+    key: service.id,
+    cells: {
+      name: (
+        <span className="inline-flex items-center gap-2 whitespace-nowrap font-medium">
+          <Link href={`${base}/${service.id}`}>{service.name}</Link>
+          {service.archivedAt && <Badge tone="neutral">{status('archived')}</Badge>}
+        </span>
+      ),
+      duration: t('minutes', { minutes: service.durationMinutes }),
+      players: service.capacity,
+      price: formatMoney(service.basePrice, venue.currency),
+      courts: service.resourceIds.map((id) => courts.get(id) ?? id).join(', ') || t('none'),
+    },
+  }));
 
   return (
     <>
-      <h2 className="mb-3 mt-0 text-[1.0625rem] font-medium">{t('title')}</h2>
-      {!venue.archivedAt &&
-        (hasCourt ? (
-          <p className="mb-4 mt-0">
-            <Link href={`${base}/new`}>{t('new')}</Link>
-          </p>
-        ) : (
+      <SectionHeader
+        title={t('title')}
+        action={
+          canAdd && (
+            <Link href={`${base}/new`} appearance="button">
+              {t('new')}
+            </Link>
+          )
+        }
+      />
+      {needsCourt && (
+        <div className="mb-4">
           <NoCourts venueId={venue.id} />
-        ))}
-      {venue.services.length === 0 ? (
-        <p>{t('empty')}</p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {venue.services.map((service) => (
-            <li key={service.id}>
-              <Link href={`${base}/${service.id}`} className="font-medium">
-                {service.name}
-              </Link>{' '}
-              {service.archivedAt && <Badge tone="neutral">{status('archived')}</Badge>}
-              <span className="block">
-                {t('summary', {
-                  minutes: service.durationMinutes,
-                  players: service.capacity,
-                  price: formatMoney(service.basePrice, venue.currency),
-                })}
-              </span>
-              <span className="block text-sm text-muted">
-                {t('courtList', {
-                  courts:
-                    service.resourceIds.map((id) => courts.get(id) ?? id).join(', ') || t('none'),
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+        </div>
+      )}
+      {!(needsCourt && rows.length === 0) && (
+        <Table
+          caption={t('title')}
+          isCaptionHidden
+          columns={[
+            { key: 'name', header: t('name'), isRowHeader: true },
+            { key: 'duration', header: t('duration'), align: 'end' },
+            { key: 'players', header: t('players'), align: 'end' },
+            { key: 'price', header: t('price'), align: 'end' },
+            { key: 'courts', header: t('courts') },
+          ]}
+          rows={rows}
+          empty={<EmptyState title={t('empty')} />}
+        />
       )}
     </>
   );

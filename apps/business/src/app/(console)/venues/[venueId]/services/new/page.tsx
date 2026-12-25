@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { NoCourts } from '../../../../../../components/no-courts';
+import { SectionHeader } from '../../../../../../components/page-header';
 import { ServiceForm } from '../../../../../../components/service-form';
+import { Card } from '../../../../../../components/solune';
 import { venueOf } from '../../../../../../server/data';
 
 export default async function NewServicePage({ params }: { params: Promise<{ venueId: string }> }) {
@@ -12,15 +14,19 @@ export default async function NewServicePage({ params }: { params: Promise<{ ven
   const courts = venue.resources.filter((r) => !r.archivedAt);
   return (
     <>
-      <h2 className="mb-3 mt-0 text-[1.0625rem] font-medium">{t('new')}</h2>
+      <SectionHeader title={t('new')} />
       {courts.length === 0 ? (
         <NoCourts venueId={venue.id} />
       ) : (
-        <ServiceForm
-          venueId={venue.id}
-          currency={venue.currency}
-          courts={courts.map(({ id, name }) => ({ id, name }))}
-        />
+        <div className="max-w-2xl">
+          <Card>
+            <ServiceForm
+              venueId={venue.id}
+              currency={venue.currency}
+              courts={courts.map(({ id, name }) => ({ id, name }))}
+            />
+          </Card>
+        </div>
       )}
     </>
   );
