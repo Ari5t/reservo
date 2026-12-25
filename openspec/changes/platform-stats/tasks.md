@@ -28,8 +28,10 @@
 
 ## 6. Integration checks
 
-- [ ] 6.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for the changed services and both apps, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
-- [ ] 6.2 On the real local stack, compare `GET /admin/stats` and `GET /owner/stats` of the seed owner with counts taken by SQL from each database, then stop Payments and check that only its part is `null`. Read only; create no accounts beyond a throwaway admin if none is available, and record in this task what ran and what was left behind.
+- [x] 6.1 Run `pnpm turbo run lint typecheck test`, then `pnpm turbo run build`, `test:integration` for the changed services and both apps, `pnpm format:check` and `openspec validate --all --strict`. Verify all exit 0. Run the build after the type checks, not together with them: both write `.next`.
+- [x] 6.2 On the real local stack, compare `GET /admin/stats` and `GET /owner/stats` of the seed owner with counts taken by SQL from each database, then stop Payments and check that only its part is `null`. Read only; create no accounts beyond a throwaway admin if none is available, and record in this task what ran and what was left behind.
+
+  Ran on 2026-12-25: Auth, Catalog, Booking, Payments and the gateway from the fresh build against the running Docker infrastructure, after checking there were no unpublished outbox rows, queued messages or expired holds. Signed in as the seed superadmin and owner. For 7, 30 and 90 days every part of `GET /admin/stats` and all three venues of `GET /owner/stats` matched counts taken by SQL. With Payments stopped the answer was 200 with only `payments` `null`, and the gateway logged it. No account was created. Left behind: 4 revoked refresh tokens from the two runs and the gateway's rate-limit keys in Redis. The five processes were stopped; the containers keep running.
 
 ## Workflow follow-up
 
