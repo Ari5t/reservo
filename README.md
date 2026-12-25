@@ -74,7 +74,7 @@ flowchart TB
 The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 - **Phase 1, booking core: done.** Auth, gateway, Catalog, Booking, Payments, Notifications, Solune UI on npm, the web booking flow, a read-only owner bookings list, and the k6 gate.
-- **Phase 2, platform admin, business app, widgets: in progress.** Staff roles, the admin app and the business app are done.
+- **Phase 2, platform admin, business app, widgets: done.** Staff roles and venue moderation, the admin and business apps, cancellation by the venue, statistics and embeddable widgets. The gate run is described below.
   - Staff roles (`superadmin`, `admin`, `moderator`) and venue moderation: owners sign up themselves, new venues wait for approval, staff can suspend venues and block users ([ADR 0017](docs/adr/0017-staff-roles.md)).
   - Separate apps: `apps/business` for owners (venues, courts, pricing, schedules, bookings, cancellation with full refund) and `apps/admin` for staff ([ADR 0015](docs/adr/0015-separate-business-and-admin-apps.md)).
   - Statistics for the platform and for each owner: bookings, revenue, refunds, moderation queue, top venues.
