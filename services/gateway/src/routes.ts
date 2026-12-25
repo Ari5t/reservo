@@ -515,7 +515,6 @@ const adminRoutes: Route[] = [
   decision('restore', 'Make a suspended venue public again', ADMINS),
 ];
 
-/** Every public route. Anything not listed here is 404 at the gateway. */
 const statsRoutes: Route[] = [
   {
     method: 'GET',
@@ -546,6 +545,7 @@ const statsRoutes: Route[] = [
   },
 ];
 
+/** Every public route. Anything not listed here is 404 at the gateway. */
 export const routes: readonly Route[] = [
   {
     method: 'POST',

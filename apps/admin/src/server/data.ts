@@ -55,8 +55,6 @@ export const listUsers = (query: {
     }),
   );
 
-export type PlatformStats = Json<'/admin/stats', 'get', 200>;
-
 export const getStats = (days: '7' | '30' | '90') =>
   callGateway((api) => api.GET('/admin/stats', { params: { query: { days } } }));
 

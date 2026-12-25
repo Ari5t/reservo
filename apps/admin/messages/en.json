@@ -1,7 +1,5 @@
 {
-  "meta": {
-    "title": "Reservo Admin"
-  },
+  "meta": { "title": "Reservo Admin" },
   "header": {
     "navigation": "Main",
     "brand": "Reservo Admin",
@@ -163,11 +161,7 @@
     "emailFilter": "Email contains",
     "role": "Role",
     "anyRole": "Any role",
-    "roles": {
-      "client": "Client",
-      "owner": "Owner",
-      "operator": "Operator"
-    },
+    "roles": { "client": "Client", "owner": "Owner", "operator": "Operator" },
     "search": "Search",
     "showAll": "Show all users",
     "caption": "Newest first. Dates are in UTC.",
@@ -193,11 +187,7 @@
     "caption": "Oldest first. Dates are in UTC.",
     "email": "Email",
     "role": "Role",
-    "roles": {
-      "superadmin": "Superadmin",
-      "admin": "Admin",
-      "moderator": "Moderator"
-    },
+    "roles": { "superadmin": "Superadmin", "admin": "Admin", "moderator": "Moderator" },
     "createdOn": "Created",
     "status": "Status",
     "action": "Action",
