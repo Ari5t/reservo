@@ -7,7 +7,7 @@ Dec 3, 2026 · Yaroslav Burianov · updated with closed decisions · scope reduc
 Reduced on 11 Dec 2026 ([ADR 0007](adr/0007-reduce-scope.md)); phase 2 replanned on 18 Dec 2026 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md), [ADR 0016](adr/0016-embeddable-widgets.md), [ADR 0017](adr/0017-staff-roles.md)). This section wins where the rest of the document describes more.
 
 - **Phase 1, booking core (done):** Auth, gateway, Catalog; Booking with the saga, Payments, minimal Notifications (logged email), Solune UI with only the components the booking screens need, `apps/web` with the booking flow and a read-only owner bookings list, English only. Gate: k6, 500 concurrent attempts on one slot = exactly 1 booking.
-- **Phase 2, platform admin, business app, widgets:** staff roles (`superadmin`, `admin`, `moderator`) and venue moderation; owner self-sign-up; `apps/admin` for staff and `apps/business` for owners, split out of `apps/web`; owner and admin cancellation with full refund; platform and owner statistics aggregated by the gateway; embeddable widgets (anonymous iframe from `/embed`, booking in a popup on Reservo). Gate: a Playwright run from owner sign-up through moderation and an embedded booking to the stats.
+- **Phase 2, platform admin, business app, widgets:** staff roles (`superadmin`, `admin`, `moderator`) and venue moderation; owner self-sign-up; `apps/admin` for staff and `apps/business` for owners, split out of `apps/web`; owner and admin cancellation with full refund; platform statistics aggregated by the gateway and owner statistics from Booking ([ADR 0019](adr/0019-statistics-without-an-analytics-service.md)); embeddable widgets (anonymous iframe from `/embed`, booking in a popup on Reservo). Gate: a Playwright run from owner sign-up through moderation and an embedded booking to the stats.
 - **Phase 3, MCP + RAG:** the MCP server exposes the booking tools and `search_docs`; retrieval runs in the AI service. No in-house agent and no chat model in the runtime.
 - **Later, no dates:** two-factor sign-in for staff, staff accounts for a business, walk-in bookings, an analytics service with its own read model, the support agent and chat widget, handoff and the support operator role, natural-language search, Reviews and review analytics, the Ukrainian locale, restaurants and barbershops.
 
@@ -99,6 +99,8 @@ Six domain services, an AI service and a gateway. Each service owns its database
 | Reviews           | Post-visit reviews, ratings                                                              | `review.created`                                                                                 | `booking.completed`                                                                                                                                      | Later                 |
 
 The MCP server is not a service in the cluster but a separate npm package: it calls the same API Gateway with the user's token (phase 2).
+
+**Statistics** ([ADR 0019](adr/0019-statistics-without-an-analytics-service.md)): Auth, Catalog, Booking and Payments each count their own tables at `GET /admin/stats`, and the gateway serves the four answers as one; a service that is down leaves its part empty. Booking also answers `GET /owner/stats` for the owner's venues.
 
 ## Data
 
@@ -204,7 +206,7 @@ The budget for a public demo is decided before the first deployment.
 Three Next.js apps (App Router) since phase 2 ([ADR 0015](adr/0015-separate-business-and-admin-apps.md)): `apps/web` for clients and the embeddable widgets, `apps/business` for owners, `apps/admin` for platform staff. Each has its own sign-in and cookies; shared session code lives in `packages/web-session`. The text below describes `apps/web` and `apps/business`. All are built on the Solune UI kit (see the next section). Tailwind CSS handles page layout, and its theme reads Solune's design tokens. Domain components (`BookingCard`, `VenueCard`, `ReviewSummary`) live in the app and are composed from Solune primitives.
 
 - **`(public)` route group** — client side: search, venue page (SSR for SEO), slot picker, payment, "My bookings", agent chat widget.
-- **`apps/business`** — for owners: venues, courts, services, prices, schedule and bookings. The handoff queue and AI review analytics are _(later)_. One role check in a layout; the gateway enforces access.
+- **`apps/business`** — for owners: venues, courts, services, prices, schedule, bookings and statistics. The handoff queue and AI review analytics are _(later)_. One role check in a layout; the gateway enforces access.
 
 **Languages:** i18n with `next-intl` from day one; English is the default, Ukrainian the second locale. Dates and times are localized through React Aria and `@internationalized/date`. Code, README, ADRs and commits are in English.
 

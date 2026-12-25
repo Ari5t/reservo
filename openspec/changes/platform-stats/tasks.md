@@ -24,7 +24,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Write ADR 0019 (live queries instead of an analytics service, partial answers, owner revenue from Booking and the full-refund assumption) and update `docs/architecture.md`. Verify `pnpm format:check` passes.
+- [x] 5.1 Write ADR 0019 (live queries instead of an analytics service, partial answers, owner revenue from Booking and the full-refund assumption) and update `docs/architecture.md`. Verify `pnpm format:check` passes.
 
 ## 6. Integration checks
 
