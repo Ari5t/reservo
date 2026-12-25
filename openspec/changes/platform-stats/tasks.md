@@ -19,8 +19,8 @@
 
 ## 4. Apps
 
-- [ ] 4.1 Admin: the `/stats` page and its link (D7). Extend the stub gateway. Verify end-to-end tests for every scenario of "Platform statistics page" and "Moderator opens Statistics", an unknown `days` value, a lost session returning to `/stats?days=7` after sign-in, and axe checks with full data and with a missing part.
-- [ ] 4.2 Business: the `/stats` page and its link (D7). Extend the stub gateway. Verify end-to-end tests for every scenario of "Owner statistics page", a venue with two currencies, a lost session, and an axe check.
+- [x] 4.1 Admin: the `/stats` page and its link (D7). Extend the stub gateway. Verify end-to-end tests for every scenario of "Platform statistics page" and "Moderator opens Statistics", an unknown `days` value, a lost session returning to `/stats?days=7` after sign-in, and axe checks with full data and with a missing part.
+- [x] 4.2 Business: the `/stats` page and its link (D7). Extend the stub gateway. Verify end-to-end tests for every scenario of "Owner statistics page", a venue with two currencies, a lost session, and an axe check.
 
 ## 5. Docs
 

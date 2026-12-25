@@ -6,6 +6,7 @@
     "navigation": "Main",
     "brand": "Reservo for business",
     "venues": "Venues",
+    "stats": "Statistics",
     "signOut": "Sign out"
   },
   "auth": {
@@ -252,5 +253,18 @@
     "cancelConfirm": "Cancel booking",
     "done": "The booking was cancelled.",
     "gone": "The booking can no longer be cancelled."
+  },
+  "stats": {
+    "title": "Statistics",
+    "period": "Period",
+    "days": "Last {days} days",
+    "caption": "Bookings made in the last {days} days. Revenue is the price of the confirmed ones.",
+    "venue": "Venue",
+    "confirmed": "Confirmed",
+    "cancelled": "Cancelled",
+    "revenue": "Revenue",
+    "noRevenue": "No revenue",
+    "empty": "You have no venues yet.",
+    "new": "New venue"
   }
 }

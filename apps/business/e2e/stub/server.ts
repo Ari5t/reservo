@@ -44,6 +44,8 @@ interface State {
   delayMs: number;
   /** Reset every connection, as an unreachable gateway does. */
   down: boolean;
+  /** What the first venue earned in `/owner/stats`. */
+  statsRevenue: { currency: string; amount: number }[];
 }
 
 interface LogEntry {
@@ -65,6 +67,7 @@ const fresh = (): State => ({
   venueStatus: 200,
   delayMs: 0,
   down: false,
+  statsRevenue: [{ currency: 'EUR', amount: 8000 }],
 });
 
 let state = fresh();
@@ -269,10 +272,30 @@ function change(venue: StubVenue, method: string, parts: string[], body: unknown
   return [201, created];
 }
 
+/** Booking's owner statistics: the first venue earns, the rest have no bookings. */
+function stats(mine: StubVenue[], days: number): Reply {
+  return [
+    200,
+    {
+      venues: mine.map(({ id, name }, index) => {
+        const earned = index === 0;
+        return {
+          id,
+          name,
+          confirmed: earned ? (days === 30 ? 2 : days) : 0,
+          cancelled: earned ? 1 : 0,
+          revenue: earned ? state.statsRevenue : [],
+        };
+      }),
+    },
+  ];
+}
+
 function catalog(account: Account, method: string, url: URL, body: unknown): Reply {
   if (account.role !== 'owner') return problem(403, 'Forbidden');
   const mine = state.venues.filter((v) => v.ownerId === account.id);
   const path = url.pathname;
+  if (path === '/owner/stats') return stats(mine, Number(url.searchParams.get('days') ?? 30));
   if (path === '/owner/venues') return [200, { items: mine.map(toVenue) }];
   if (method === 'POST' && path === '/venues') {
     const dto = valid(venueCreateDto, body);
