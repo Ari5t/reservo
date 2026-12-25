@@ -19,6 +19,7 @@ Owners can only come from the seed, and a venue an owner creates is public at on
    | Create a moderator               | yes        | yes            | no        |
    | Approve or reject a venue        | yes        | yes            | yes       |
    | Suspend or restore a venue       | yes        | yes            | no        |
+   | Cancel bookings                  | yes        | yes            | no        |
    | Block or unblock a user          | yes        | yes            | no        |
    | Platform statistics              | yes        | yes            | yes       |
    | Deactivate an admin or moderator | yes        | moderator only | no        |

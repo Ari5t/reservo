@@ -131,3 +131,49 @@ test.describe('session lost before a form is submitted', () => {
     expect(await requestsTo('POST', `/bookings/${OLD}/cancel`)).toHaveLength(1);
   });
 });
+
+const cancelled = (cancelledBy: 'client' | 'owner' | 'staff', reason: string | null) =>
+  confirmedBooking(OLD, { status: 'cancelled', cancelledBy, cancelReason: reason });
+
+for (const [by, who] of [
+  ['owner', 'The venue cancelled this booking.'],
+  ['staff', 'Reservo cancelled this booking.'],
+] as const) {
+  test(`a booking cancelled by ${by} says who, why and that it is refunded`, async ({ page }) => {
+    await setStub({ bookings: [cancelled(by, 'Court flooded')] });
+    await signIn(page, '/bookings');
+    for (const path of ['/bookings', `/bookings/${OLD}`]) {
+      await page.goto(path);
+      const main = page.getByRole('main');
+      for (const text of ['Cancelled', who, 'Court flooded', 'refunded in full']) {
+        await expect(main).toContainText(text);
+      }
+      await expectNoA11yViolations(page);
+    }
+  });
+}
+
+test('a long unbroken reason wraps on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await setStub({ bookings: [cancelled('owner', 'x'.repeat(500))] });
+  await signIn(page, '/bookings');
+  for (const path of ['/bookings', `/bookings/${OLD}`]) {
+    await page.goto(path);
+    const box = await page.getByText('xxx').boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
+  }
+});
+
+test('markup in a reason is shown literally', async ({ page }) => {
+  await setStub({ bookings: [cancelled('owner', '<b>Closed</b>')] });
+  await signIn(page, `/bookings/${OLD}`);
+  await expect(page.getByRole('main')).toContainText('<b>Closed</b>');
+  await expect(page.locator('main b')).toHaveCount(0);
+});
+
+test('a booking the client cancelled shows only its status', async ({ page }) => {
+  await setStub({ bookings: [cancelled('client', null)] });
+  await signIn(page, '/bookings');
+  await expect(page.getByRole('main')).toContainText('Cancelled');
+  await expect(page.getByRole('main')).not.toContainText(/cancelled this booking|refunded|Reason/);
+});

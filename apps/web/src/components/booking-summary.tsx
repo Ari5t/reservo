@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { formatMoney, formatPeriod } from '../lib/format';
 import type { Booking, Venue } from '../server/data';
+import { CancelledNote } from './cancelled-note';
 import { StatusBadge } from './status-badge';
 
 /** Venue, service, time and price of a booking; names fall back when the venue is gone. */
@@ -30,6 +31,7 @@ export async function BookingSummary({
       <dt className="text-muted">{t('status')}</dt>
       <dd className="m-0">
         <StatusBadge status={booking.status} />
+        <CancelledNote booking={booking} />
       </dd>
     </dl>
   );

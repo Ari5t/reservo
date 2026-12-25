@@ -341,6 +341,16 @@ describe('booking ends', () => {
     expect(await outboxCount('payment.refunded', bookingId)).toBe(1);
   });
 
+  test('cancelled by the venue with a reason: one full refund', async () => {
+    const { bookingId, row } = await hold();
+    await webhook('payment_intent.succeeded', row.intent_id!).expect(200);
+    const data = { ...period(bookingId), cancelledBy: 'owner' as const, reason: 'Court flooded' };
+    await publishEvent(infra, newEvent('booking.cancelled', 1, data));
+    await waitFor(async () => (await payment(bookingId))?.status === 'refunded');
+    expect(infra.stripe.callsOf('refund')).toHaveLength(1);
+    expect(await outboxCount('payment.refunded', bookingId)).toBe(1);
+  });
+
   test('refund already done: a repeated end asks Stripe for nothing', async () => {
     const { bookingId, row } = await hold();
     await webhook('payment_intent.succeeded', row.intent_id!).expect(200);

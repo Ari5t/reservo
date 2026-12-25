@@ -148,7 +148,8 @@ describe('no overlapping active bookings', () => {
     );
     const statuses = results.map((r) => r.status);
     expect(statuses.filter((s) => s === 201)).toHaveLength(1);
-    expect(statuses.filter((s) => s === 409)).toHaveLength(99);
+    // Compared whole, so a failure shows what came instead of 409.
+    expect(statuses.filter((s) => s !== 201)).toEqual(Array(99).fill(409));
     expect(await rows("SELECT id FROM bookings WHERE status = 'held'")).toHaveLength(1);
     expect(await outboxTypes()).toEqual(['booking.held']);
   });

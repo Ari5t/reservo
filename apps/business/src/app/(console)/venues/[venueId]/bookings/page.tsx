@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { CancelBooking, CancellationResult } from '../../../../../components/cancel-booking';
 import { DateControl } from '../../../../../components/date-control';
 import { StatusBadge } from '../../../../../components/status-badge';
 import { parseCursors, withParams } from '../../../../../lib/cursors';
@@ -39,9 +40,10 @@ export default async function VenueBookingsPage({
   const services = new Map(venue.services.map((s) => [s.id, s.name]));
   const courts = new Map(venue.resources.map((r) => [r.id, r.name]));
   const dateText = formatDate(from, venue.timeZone);
+  const now = new Date().toISOString();
 
   return (
-    <>
+    <CancellationResult>
       <p className="mb-6 mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
       <div className="mb-6">
         <DateControl path={path} date={date} label={t('from')} />
@@ -61,24 +63,50 @@ export default async function VenueBookingsPage({
                     {t(key)}
                   </th>
                 ))}
+                <th scope="col" className="px-3 py-2">
+                  <span className="sr-only">{t('actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {bookings.map((booking) => (
-                <tr key={booking.id} className="border-b border-border">
-                  <td className="px-3 py-2">{formatDate(booking.startsAt, venue.timeZone)}</td>
-                  <td className="px-3 py-2">
-                    {formatTime(booking.startsAt, venue.timeZone)}–
-                    {formatTime(booking.endsAt, venue.timeZone)}
-                  </td>
-                  <td className="px-3 py-2">{services.get(booking.serviceId) ?? t('unknown')}</td>
-                  <td className="px-3 py-2">{courts.get(booking.resourceId) ?? t('unknown')}</td>
-                  <td className="px-3 py-2">{formatMoney(booking.price, booking.currency)}</td>
-                  <td className="px-3 py-2">
-                    <StatusBadge status={booking.status} />
-                  </td>
-                </tr>
-              ))}
+              {bookings.map((booking) => {
+                const day = formatDate(booking.startsAt, venue.timeZone);
+                const time = `${formatTime(booking.startsAt, venue.timeZone)}–${formatTime(booking.endsAt, venue.timeZone)}`;
+                const service = services.get(booking.serviceId) ?? t('unknown');
+                const court = courts.get(booking.resourceId) ?? t('unknown');
+                const cancellable =
+                  (booking.status === 'held' || booking.status === 'confirmed') &&
+                  booking.startsAt > now;
+                return (
+                  <tr key={booking.id} className="border-b border-border">
+                    <td className="px-3 py-2">{day}</td>
+                    <td className="px-3 py-2">{time}</td>
+                    <td className="px-3 py-2">{service}</td>
+                    <td className="px-3 py-2">{court}</td>
+                    <td className="px-3 py-2">{formatMoney(booking.price, booking.currency)}</td>
+                    <td className="px-3 py-2">
+                      <StatusBadge status={booking.status} />
+                      {booking.cancelledBy && (
+                        <span className="mt-1 block text-sm text-muted">
+                          {t('cancelledBy', { by: booking.cancelledBy })}
+                          {booking.cancelReason && (
+                            <span className="block">{booking.cancelReason}</span>
+                          )}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {cancellable && (
+                        <CancelBooking
+                          venueId={venueId}
+                          bookingId={booking.id}
+                          summary={`${service}, ${court}, ${day}, ${time}`}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -94,6 +122,6 @@ export default async function VenueBookingsPage({
           </Link>
         </p>
       )}
-    </>
+    </CancellationResult>
   );
 }

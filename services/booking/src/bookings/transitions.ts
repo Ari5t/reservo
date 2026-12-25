@@ -1,4 +1,4 @@
-import { type BookingStatus, type KnownEvent } from '@reservo/contracts';
+import { type BookingStatus, type Canceller, type KnownEvent } from '@reservo/contracts';
 import { newEvent, recordEvent } from '@reservo/messaging';
 import { and, eq, inArray, type SQL } from 'drizzle-orm';
 import type { Tx } from '../db/database.module.js';
@@ -29,7 +29,11 @@ function eventFor(row: BookingRow, to: BookingStatus): KnownEvent {
     case 'confirmed':
       return newEvent('booking.confirmed', 1, { ...period(row), userId: row.userId });
     case 'cancelled':
-      return newEvent('booking.cancelled', 1, period(row));
+      return newEvent('booking.cancelled', 1, {
+        ...period(row),
+        ...(row.cancelledBy && { cancelledBy: row.cancelledBy }),
+        ...(row.cancelReason && { reason: row.cancelReason }),
+      });
     case 'expired':
       return newEvent('booking.expired', 1, period(row));
     case 'held':
@@ -46,6 +50,7 @@ export const recordTransition = (tx: Tx, row: BookingRow, to: BookingStatus) =>
  * matching event in the same transaction. `undefined`: it was not in an allowed state, so
  * nothing changed and nothing was recorded; the caller decides the answer.
  * `scope` narrows the row further (for example to one user).
+ * `cancellation` is stored on the row, and the event is built from the row, so they agree.
  */
 export async function transition(
   tx: Tx,
@@ -54,13 +59,18 @@ export async function transition(
   to: BookingStatus,
   now: Date,
   scope?: SQL,
+  cancellation?: { by: Canceller; reason?: string },
 ): Promise<BookingRow | undefined> {
   if (!from.every((state) => canTransition(state, to))) {
     throw new Error(`transition to ${to} is not allowed from ${from.join(', ')}`);
   }
   const [row] = await tx
     .update(bookings)
-    .set({ status: to, updatedAt: now })
+    .set({
+      status: to,
+      updatedAt: now,
+      ...(cancellation && { cancelledBy: cancellation.by, cancelReason: cancellation.reason }),
+    })
     .where(and(eq(bookings.id, bookingId), inArray(bookings.status, [...from]), scope))
     .returning();
   if (row) await recordTransition(tx, row, to);

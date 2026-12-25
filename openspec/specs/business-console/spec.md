@@ -261,7 +261,7 @@ The schedule page SHALL list exceptions from today onward in the venue's time zo
 
 ### Requirement: Venue bookings list
 
-`/venues/[venueId]/bookings` SHALL list the venue's bookings from a chosen date, today by default, in the venue's time zone. Each row SHALL show date and time, service, court, price and a status badge. "Load more" SHALL fetch the next page. The page SHALL be read-only.
+`/venues/[venueId]/bookings` SHALL list the venue's bookings from a chosen date, today by default, in the venue's time zone. Each row SHALL show date and time, service, court, price and a status badge. A cancelled booking SHALL also show who cancelled it and the reason, when they are known. "Load more" SHALL fetch the next page.
 
 #### Scenario: Bookings in venue time
 
@@ -274,6 +274,12 @@ The schedule page SHALL list exceptions from today onward in the venue's time zo
 - **GIVEN** no bookings from the chosen date
 - **WHEN** the page renders
 - **THEN** it says there are no bookings from that date
+
+#### Scenario: Cancelled by the client
+
+- **GIVEN** a booking that its client cancelled
+- **WHEN** the page renders
+- **THEN** its row says that the client cancelled it
 
 ### Requirement: Someone else's venue
 
@@ -303,3 +309,41 @@ Every page SHALL pass an automated WCAG 2.1 AA check, open dialogs included, and
 
 - **WHEN** an owner adds an interval, fills it in, removes another and saves using only the keyboard
 - **THEN** the hours are saved, and the focus is never lost to the top of the page
+
+### Requirement: Cancel a client's booking
+
+Each `held` or `confirmed` booking in the list that has not started SHALL offer "Cancel". It SHALL open a dialog that names the booking, asks for a reason, and says that the client will see the reason and get a full refund. After confirming, the list SHALL show the new status with the reason. When the booking can no longer be cancelled, the page SHALL say so and show its current status.
+
+#### Scenario: Cancel with a reason
+
+- **GIVEN** a confirmed booking tomorrow at 18:00 on "Court 1"
+- **WHEN** the owner cancels it with the reason "Court flooded"
+- **THEN** the gateway receives that reason, and the row shows "Cancelled" and "Court flooded" with no "Cancel"
+
+#### Scenario: Empty reason
+
+- **WHEN** the owner confirms with an empty reason
+- **THEN** the dialog stays open with an error next to the reason, and no request is sent
+
+#### Scenario: Dialog dismissed
+
+- **WHEN** the owner opens the dialog and presses Escape
+- **THEN** no request is sent
+
+#### Scenario: Not cancellable
+
+- **GIVEN** a cancelled booking, an expired one, and a confirmed one that has started
+- **WHEN** the list renders
+- **THEN** none of them offers "Cancel"
+
+#### Scenario: Started meanwhile
+
+- **GIVEN** the gateway answers the cancellation with `409`
+- **WHEN** the owner confirms
+- **THEN** the page says that the booking can no longer be cancelled
+
+#### Scenario: Gateway down
+
+- **GIVEN** the gateway is unreachable
+- **WHEN** the owner confirms with a reason
+- **THEN** the dialog stays open with the typed reason and a message to try again

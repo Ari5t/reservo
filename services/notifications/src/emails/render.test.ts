@@ -38,3 +38,22 @@ test('without a venue the email has no venue name and uses UTC', () => {
   expect(email.body).toContain('Your booking is confirmed.');
   expect(email.body).toContain('18:00–19:00 UTC');
 });
+
+test.each([
+  ['owner', 'was cancelled by the venue.'],
+  ['staff', 'was cancelled by Reservo.'],
+] as const)('a cancellation by %s says so, why, and that it is refunded', (cancelledBy, text) => {
+  const email = render('cancelled', { ...booking, cancelledBy, reason: 'Court flooded' }, lisbon);
+  expect(email.body).toContain(text);
+  expect(email.body).toContain('Reason: Court flooded');
+  expect(email.body).toContain('If you have paid, the full amount will be refunded.');
+});
+
+test.each([{ cancelledBy: 'client' as const }, {}])(
+  'a cancellation with %j adds no canceller, reason or refund line',
+  (extra) => {
+    const email = render('cancelled', { ...booking, ...extra }, lisbon);
+    expect(email.body).toContain('was cancelled.\n');
+    expect(email.body).not.toMatch(/Reason|refunded/);
+  },
+);

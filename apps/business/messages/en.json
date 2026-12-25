@@ -239,6 +239,18 @@
     "status": "Status",
     "unknown": "Not available",
     "empty": "No bookings from {date}.",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "actions": "Actions",
+    "cancelledBy": "Cancelled by {by, select, client {the client} owner {your venue} other {Reservo}}",
+    "cancel": "Cancel",
+    "cancelLabel": "Cancel the booking: {booking}",
+    "cancelTitle": "Cancel this booking?",
+    "cancelBody": "{booking}. The client will see your reason and get a full refund.",
+    "reason": "Reason",
+    "reasonError": "Enter a reason of up to 500 characters",
+    "keep": "Keep booking",
+    "cancelConfirm": "Cancel booking",
+    "done": "The booking was cancelled.",
+    "gone": "The booking can no longer be cancelled."
   }
 }

@@ -301,6 +301,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     if (method === 'POST' && bookingMatch[2]) {
       if (state.cancelStatus !== 200) return problem(res, state.cancelStatus, 'Cannot cancel');
       booking.status = 'cancelled';
+      booking.cancelledBy = 'client';
       booking.holdExpiresAt = null;
       return send(res, 200, booking);
     }

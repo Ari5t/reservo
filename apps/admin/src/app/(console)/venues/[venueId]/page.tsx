@@ -9,7 +9,7 @@ import { Badge } from '../../../../components/solune';
 import { VenueDecisions } from '../../../../components/venue-decisions';
 import { VenueStatusBadge } from '../../../../components/venue-status-badge';
 import { formatMoney, weekdayName } from '../../../../lib/format';
-import { manageableRoles, venueDecisions } from '../../../../lib/permissions';
+import { manageableRoles, managesBookings, venueDecisions } from '../../../../lib/permissions';
 import { getVenue } from '../../../../server/data';
 import { currentRole } from '../../../../server/gateway';
 
@@ -62,6 +62,11 @@ export default async function VenuePage(props: Props) {
       {manageableRoles(role).length > 0 && (
         <p className="my-3">
           <Link href={`/users?id=${venue.ownerId}`}>{t('owner')}</Link>
+        </p>
+      )}
+      {managesBookings(role) && (
+        <p className="my-3">
+          <Link href={`/venues/${venue.id}/bookings`}>{t('bookings')}</Link>
         </p>
       )}
       <VenueDecisions venueId={venue.id} decisions={venueDecisions(role, venue.status)} />

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { userRoles } from '@reservo/contracts';
 import request from 'supertest';
 import { type Route, routes } from './routes.js';
 import { signToken } from './test-support/keys.js';
@@ -101,6 +102,27 @@ test('an owner token on it is forwarded to Booking with the query string', async
     url: `/owner/venues/${venueId}/bookings?limit=5`,
     headers: { authorization: `Bearer ${token}` },
   });
+});
+
+const OWNER_CANCEL = ['post', '/owner/venues/v1/bookings/b1/cancel'] as const;
+const STAFF_ROUTES = [
+  ['get', '/admin/venues/v1/bookings'],
+  ['post', '/admin/venues/v1/bookings/b1/cancel'],
+  ['post', '/admin/venues/v1/bookings/cancel'],
+] as const;
+
+test.each(userRoles)('%s reaches exactly the cancellation routes of its role', async (role) => {
+  const token = await signToken(gateway.privateKey, { role });
+  for (const [method, path] of [OWNER_CANCEL, ...STAFF_ROUTES]) {
+    const allowed =
+      path === OWNER_CANCEL[1] ? role === 'owner' : role === 'superadmin' || role === 'admin';
+    stub.received.length = 0;
+    await request(gateway.url)
+      [method](path)
+      .set('authorization', `Bearer ${token}`)
+      .expect(allowed ? 200 : 403);
+    expect(stub.received.map((r) => r.url)).toEqual(allowed ? [path] : []);
+  }
 });
 
 test('public catalog reads are forwarded with the query string', async () => {

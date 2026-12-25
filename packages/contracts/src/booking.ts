@@ -19,6 +19,10 @@ const periodError = { message: 'endsAt must be after startsAt', path: ['endsAt']
 export const bookingStatuses = ['held', 'confirmed', 'cancelled', 'expired'] as const;
 export type BookingStatus = (typeof bookingStatuses)[number];
 
+/** Who cancelled a booking: its client, the venue's owner, or platform staff. */
+export const cancellers = ['client', 'owner', 'staff'] as const;
+export type Canceller = (typeof cancellers)[number];
+
 /** booking.held v1: a slot is held until `holdExpiresAt` while the client pays. */
 export const bookingHeldV1 = eventEnvelope(
   'booking.held',
@@ -44,7 +48,14 @@ export const bookingConfirmedV1 = eventEnvelope(
 export const bookingCancelledV1 = eventEnvelope(
   'booking.cancelled',
   1,
-  z.strictObject(period).refine(endsAfterStarts, periodError),
+  z
+    .strictObject({
+      ...period,
+      /** Both absent when a failed payment cancelled it. */
+      cancelledBy: z.enum(cancellers).optional(),
+      reason: z.string().min(1).max(500).optional(),
+    })
+    .refine(endsAfterStarts, periodError),
 );
 /** booking.expired v1: the hold ran out unpaid. */
 export const bookingExpiredV1 = eventEnvelope(

@@ -66,6 +66,25 @@ test('a client who cancels gets a cancellation email', async () => {
   ]);
 });
 
+test.each([
+  ['owner', 'Court flooded', 'cancelled by the venue'],
+  ['staff', 'Venue closed', 'cancelled by Reservo'],
+] as const)(
+  'a cancellation by %s gives the reason and the refund',
+  async (cancelledBy, reason, text) => {
+    const [userId, bookingId] = [randomUUID(), randomUUID()];
+    await register(userId);
+    await publishAndWait(infra, makeEvent('booking.held', { userId, bookingId }));
+    await publishAndWait(infra, makeEvent('booking.cancelled', { bookingId, cancelledBy, reason }));
+
+    const [row, ...more] = await emailsOf(bookingId);
+    expect(more).toHaveLength(0);
+    expect(row.body).toContain(text);
+    expect(row.body).toContain(reason);
+    expect(row.body).toContain('full amount will be refunded');
+  },
+);
+
 test('a redelivered confirmation (same id or a new event) yields one email', async () => {
   const [userId, bookingId] = [randomUUID(), randomUUID()];
   await register(userId);
@@ -110,7 +129,24 @@ test('with Catalog down the event is retried and the email follows once it answe
   await waitFor(() => Promise.resolve(app.logs.where('email sent').length === 1));
 });
 
-test('an archived venue (404) still gets an email, in UTC without a venue name', async () => {
+test('a venue suspended after the confirmation keeps its name and local time', async () => {
+  const [userId, bookingId, venueId] = [randomUUID(), randomUUID(), randomUUID()];
+  await register(userId);
+  await publishAndWait(infra, makeEvent('booking.held', { userId, bookingId, venueId }));
+  await publishAndWait(infra, makeEvent('booking.confirmed', { userId, bookingId, venueId }));
+  infra.catalog.respond({ status: 404 });
+  await publishAndWait(
+    infra,
+    makeEvent('booking.cancelled', { bookingId, venueId, cancelledBy: 'staff', reason: 'Closed' }),
+  );
+
+  const [cancelled] = await emailsOf(bookingId);
+  expect(cancelled.kind).toBe('cancelled');
+  expect(cancelled.body).toContain('Padel Club Lisboa');
+  expect(cancelled.body).toContain('18:00–19:00 Europe/Lisbon');
+});
+
+test('a venue never seen (404) still gets an email, in UTC without a venue name', async () => {
   const [userId, bookingId] = [randomUUID(), randomUUID()];
   await register(userId);
   infra.catalog.respond({ status: 404 });

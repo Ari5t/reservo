@@ -117,7 +117,7 @@ export async function startApp(
 
 /** Empties all notifications tables between tests and resets the stub Catalog. */
 export async function resetDb(infra: Infra): Promise<void> {
-  await infra.admin.query('TRUNCATE users, bookings, emails, inbox');
+  await infra.admin.query('TRUNCATE users, bookings, venues, emails, inbox');
   infra.catalog.respond({ status: 404 });
 }
 

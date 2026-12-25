@@ -17,6 +17,10 @@ export function venueDecisions(role: UserRole | undefined, status: VenueStatus):
   return status === 'suspended' ? ['restore'] : [];
 }
 
+/** Whether a role may see and cancel a venue's bookings. */
+export const managesBookings = (role: UserRole | undefined): boolean =>
+  role === 'superadmin' || role === 'admin';
+
 /** The staff roles a role may create and deactivate. Empty also means no Users or Staff page. */
 export function manageableRoles(role: UserRole | undefined): ManagedRole[] {
   if (role === 'superadmin') return ['admin', 'moderator'];

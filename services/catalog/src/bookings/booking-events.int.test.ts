@@ -140,7 +140,9 @@ describe('availability cache', () => {
     expect(offers(slots, c1.id, '2027-01-15T19:30:00+00:00')).toBe(true);
     expect(offers(slots, c2.id, SLOT_START)).toBe(true);
 
-    await bus.publish(newEvent('booking.cancelled', 1, b));
+    await bus.publish(
+      newEvent('booking.cancelled', 1, { ...b, cancelledBy: 'owner', reason: 'Court flooded' }),
+    );
     await waitFor(
       async () => offers(await slotsOf(venue.id, service.id), c1.id, SLOT_START),
       5_000,

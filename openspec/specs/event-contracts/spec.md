@@ -68,7 +68,7 @@ The `venue.updated` version 1 payload SHALL contain `venueId` (UUID) and `revisi
 
 ### Requirement: Booking lifecycle events v1
 
-The version 1 payloads of `booking.held`, `booking.confirmed`, `booking.cancelled` and `booking.expired` SHALL each contain `bookingId`, `venueId` and `resourceId` (UUIDs) and `startsAt` and `endsAt` (ISO 8601 UTC timestamps, `endsAt` after `startsAt`). `booking.held` and `booking.confirmed` SHALL also contain `userId` (UUID). `booking.held` SHALL also contain `holdExpiresAt` (ISO 8601 UTC timestamp) and the price fields of "booking.held carries the price". No payload SHALL contain other fields.
+The version 1 payloads of `booking.held`, `booking.confirmed`, `booking.cancelled` and `booking.expired` SHALL each contain `bookingId`, `venueId` and `resourceId` (UUIDs) and `startsAt` and `endsAt` (ISO 8601 UTC timestamps, `endsAt` after `startsAt`). `booking.held` and `booking.confirmed` SHALL also contain `userId` (UUID). `booking.held` SHALL also contain `holdExpiresAt` (ISO 8601 UTC timestamp). Other fields SHALL be refused, except those that another requirement here adds to an event.
 
 #### Scenario: Held event parses
 
@@ -136,3 +136,22 @@ The version 1 payloads of `user.blocked` and `user.unblocked` SHALL each contain
 
 - **WHEN** a `user.unblocked` v1 event's data contains `email`
 - **THEN** parsing fails
+
+### Requirement: booking.cancelled says who and why
+
+`booking.cancelled` v1 MAY contain `cancelledBy` (`client`, `owner` or `staff`) and `reason` (string, 1 to 500 characters). Both SHALL be optional, so events recorded before they existed stay valid.
+
+#### Scenario: Cancelled by the owner
+
+- **WHEN** a `booking.cancelled` v1 event with `cancelledBy` `owner` and `reason` "Court flooded" is parsed
+- **THEN** parsing succeeds
+
+#### Scenario: Cancelled event from before the new fields
+
+- **WHEN** a `booking.cancelled` v1 event has neither `cancelledBy` nor `reason`
+- **THEN** parsing succeeds
+
+#### Scenario: Unknown canceller
+
+- **WHEN** a `booking.cancelled` v1 event has `cancelledBy` `robot`
+- **THEN** parsing fails naming `cancelledBy`

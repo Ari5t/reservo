@@ -109,6 +109,8 @@ export function bookingFixture(over: Partial<Booking> & Pick<Booking, 'id'>): Bo
     price: 2400,
     currency: 'EUR',
     createdAt: '2026-12-01T10:00:00.000Z',
+    cancelledBy: null,
+    cancelReason: null,
     ...over,
   };
 }

@@ -1,4 +1,4 @@
-import { bookingStatuses } from '@reservo/contracts';
+import { bookingStatuses, cancellers } from '@reservo/contracts';
 import { inbox, outbox } from '@reservo/messaging';
 import { sql } from 'drizzle-orm';
 import {
@@ -28,6 +28,9 @@ export const bookings = pgTable(
     period: tstzrange('period').notNull(),
     status: text('status', { enum: bookingStatuses }).notNull(),
     holdExpiresAt: timestamp('hold_expires_at', { withTimezone: true }),
+    /** Who cancelled and why; null when a failed payment did, or before this was recorded. */
+    cancelledBy: text('cancelled_by', { enum: cancellers }),
+    cancelReason: text('cancel_reason'),
     /** Minor currency units for the whole booking, as Catalog offered it. */
     price: integer('price').notNull(),
     currency: char('currency', { length: 3 }).notNull(),

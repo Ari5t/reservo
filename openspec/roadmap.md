@@ -31,7 +31,7 @@ Decisions: ADR 0015 (separate apps), ADR 0016 (widgets), ADR 0017 (staff roles).
 - [x] `serialize-token-refresh`: simultaneous requests with one refresh token share a single refresh, so two tabs no longer end the session
 - [x] `admin-app`: `apps/admin` for staff: sign-in, moderation queue, venues, users, staff management
 - [x] `business-app`: `apps/business` for owners: move `/dashboard` out of `apps/web`, manage venues, courts, services, pricing, hours and exceptions, resubmit after rejection
-- [ ] `owner-cancel`: owner and admin cancel a booking with a reason; full refund; email to the client; admin bulk cancel of a venue's future bookings
+- [x] `owner-cancel`: owner and admin cancel a booking with a reason; full refund; email to the client; admin bulk cancel of a venue's future bookings
 - [ ] `platform-stats`: `GET /admin/stats` in Auth, Catalog, Booking and Payments, aggregated by the gateway; dashboards in the admin and business apps (owner sees only their venues)
 - [ ] `embed-widgets`: `/embed` in `apps/web`, `embed.js` loader, `booking`, `availability` and `button` blocks, booking in a popup on Reservo, domain allowlist with `frame-ancestors`, theme settings and snippet builder in the business app
 

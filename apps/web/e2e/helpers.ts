@@ -70,5 +70,7 @@ export const confirmedBooking = (id: string, over: Partial<Booking> = {}): Booki
   price: 2400,
   currency: 'EUR',
   createdAt: '2026-12-01T10:00:00.000Z',
+  cancelledBy: null,
+  cancelReason: null,
   ...over,
 });

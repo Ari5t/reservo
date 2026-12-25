@@ -120,6 +120,12 @@
     "cannotCancel": "This booking can no longer be cancelled.",
     "unavailable": "We could not cancel right now. Try again."
   },
+  "cancelled": {
+    "owner": "The venue cancelled this booking.",
+    "staff": "Reservo cancelled this booking.",
+    "reason": "Reason: {reason}",
+    "refund": "Any payment is refunded in full."
+  },
   "toast": {
     "region": "Notifications",
     "close": "Close"

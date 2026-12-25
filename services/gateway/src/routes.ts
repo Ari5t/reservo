@@ -10,10 +10,12 @@ import {
   staffAccount,
   staffList,
   availabilityJson,
+  bookingCancelDto,
   bookingCreateDto,
   bookingJson,
   bookingListJson,
   bookingListQuery,
+  bulkCancelJson,
   ownerBookingListQuery,
   availabilityQuery,
   exceptionCreateDto,
@@ -170,6 +172,64 @@ const bookingRoutes: Route[] = [
       400: { description: 'Invalid query' },
       404: notFound,
       503: { description: 'Ownership could not be checked' },
+    },
+  },
+];
+
+const ADMINS = ['superadmin', 'admin'] as const;
+const cancelled: Route['responses'] = {
+  200: { description: 'The cancelled booking', schema: bookingJson },
+  400: { description: 'Invalid reason' },
+  404: { description: 'No such booking of this venue' },
+  409: { description: 'Problem type `booking-expired` or `booking-started`' },
+};
+
+/** Cancellation by the venue or staff, and the staff view of a venue's bookings. */
+const venueCancelRoutes: Route[] = [
+  {
+    method: 'POST',
+    path: '/owner/venues/:venueId/bookings/:bookingId/cancel',
+    upstream: 'booking',
+    access: OWNER,
+    summary: 'Cancel a booking of your venue, with a full refund',
+    tag: 'booking',
+    request: bookingCancelDto,
+    responses: { ...cancelled, 503: { description: 'Ownership could not be checked' } },
+  },
+  {
+    method: 'GET',
+    path: '/admin/venues/:venueId/bookings',
+    upstream: 'booking',
+    access: ADMINS,
+    summary: "Any venue's bookings from a date, by start time",
+    tag: 'admin',
+    query: ownerBookingListQuery,
+    responses: {
+      200: { description: 'A page of bookings', schema: bookingListJson },
+      400: { description: 'Invalid query' },
+    },
+  },
+  {
+    method: 'POST',
+    path: '/admin/venues/:venueId/bookings/:bookingId/cancel',
+    upstream: 'booking',
+    access: ADMINS,
+    summary: 'Cancel a booking of any venue, with a full refund',
+    tag: 'admin',
+    request: bookingCancelDto,
+    responses: cancelled,
+  },
+  {
+    method: 'POST',
+    path: '/admin/venues/:venueId/bookings/cancel',
+    upstream: 'booking',
+    access: ADMINS,
+    summary: "Cancel all of a venue's future bookings; safe to repeat",
+    tag: 'admin',
+    request: bookingCancelDto,
+    responses: {
+      200: { description: 'How many were cancelled', schema: bulkCancelJson },
+      400: { description: 'Invalid reason' },
     },
   },
 ];
@@ -344,7 +404,6 @@ const catalogRoutes: Route[] = [
   ),
 ];
 
-const ADMINS = ['superadmin', 'admin'] as const;
 /**
  * A staff-only route, to Auth for admins unless overridden. Only the staff create takes
  * `Idempotency-Key`; no response has credentials.
@@ -526,6 +585,7 @@ export const routes: readonly Route[] = [
   ...adminRoutes,
   ...catalogRoutes,
   ...bookingRoutes,
+  ...venueCancelRoutes,
   ...paymentRoutes,
 ];
 

@@ -122,3 +122,20 @@ test('venue moderation goes to Catalog; only admins suspend and restore; nothing
     expect(found?.idempotent).toBeFalsy();
   }
 });
+
+test('cancellation routes go to Booking: the owner one for owners, staff ones for admins', () => {
+  expect(matchRoute(routes, 'POST', '/owner/venues/v1/bookings/b1/cancel')).toMatchObject({
+    upstream: 'booking',
+    access: ['owner'],
+  });
+  for (const [method, path] of [
+    ['GET', '/admin/venues/v1/bookings'],
+    ['POST', '/admin/venues/v1/bookings/b1/cancel'],
+    ['POST', '/admin/venues/v1/bookings/cancel'],
+  ] as const) {
+    const found = matchRoute(routes, method, path);
+    expect(found).toMatchObject({ upstream: 'booking', access: ['superadmin', 'admin'] });
+    expect(found?.idempotent).toBeFalsy();
+  }
+  expect(matchRoute(routes, 'GET', '/admin/venues/v1')?.upstream).toBe('catalog');
+});

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { CancelBooking } from '../../components/cancel-booking';
+import { CancelledNote } from '../../components/cancelled-note';
 import { Card } from '../../components/solune';
 import { StatusBadge } from '../../components/status-badge';
 import { parseCursors, withParams } from '../../lib/cursors';
@@ -62,6 +63,7 @@ export default async function BookingsPage({
                           {formatMoney(booking.price, booking.currency)}
                         </span>
                       </p>
+                      <CancelledNote booking={booking} />
                     </div>
                     <div className="flex items-center gap-3">
                       <StatusBadge status={booking.status} />

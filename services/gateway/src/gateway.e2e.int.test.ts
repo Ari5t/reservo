@@ -420,6 +420,13 @@ test('a suspended venue takes no new holds and keeps the bookings it has', async
     .set(bearer(owner.accessToken))
     .expect(200);
   expect(owned.body.items).toEqual([expect.objectContaining({ id: held.body.id })]);
+
+  const cancelled = await request(gateway.url)
+    .post(`/owner/venues/${venue.id}/bookings/${held.body.id}/cancel`)
+    .set(bearer(owner.accessToken))
+    .send({ reason: 'Court flooded' })
+    .expect(200);
+  expect(cancelled.body).toMatchObject({ status: 'cancelled', cancelledBy: 'owner' });
 });
 
 test('blocking an owner takes their venue out of the public list', async () => {
