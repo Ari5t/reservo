@@ -9,7 +9,7 @@
 - The kit's own icons live in `src/icons.tsx`, are decorative and are not exported. No icon package.
 - Parts that server components render (`Table`, `Pagination`, `Stat`, `EmptyState`, `NavTabs`, `Link`, `Alert`) take no function props: elements and plain data only.
 - A story that needs a viewport uses `src/viewport.ts`; a phone-width one also writes `tags: ['narrow']` so the visual suite shoots it at that width.
-- Popups render outside the canvas: query them through `within(document.body)`.
+- Popups render outside the canvas: query them through `within(document.body)`. React Aria keeps an overlay transparent for its first frame, so check that it is visible inside `waitFor`.
 - Calendar and date stories rely on the `en-US` locale decorator.
 - A visible change (tokens, CSS, markup) needs updated visual baselines: run `visual/docker.sh update` and commit the images. Never generate baselines outside the Docker image.
 - A user-facing change needs a changeset (`pnpm changeset` at the root).

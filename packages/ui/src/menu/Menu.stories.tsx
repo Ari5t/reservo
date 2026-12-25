@@ -22,7 +22,7 @@ export const ChooseByKeyboard: Story = {
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
     const body = within(document.body);
-    expect(await body.findByRole('menu', { name: 'Actions' })).toBeVisible();
+    await waitFor(() => expect(body.getByRole('menu', { name: 'Actions' })).toBeVisible());
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{Enter}');
     expect(args.onAction).toHaveBeenCalledTimes(1);
@@ -46,6 +46,6 @@ export const DisabledAction: Story = {
 export const Open: Story = {
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button'));
-    expect(await within(document.body).findByRole('menu')).toBeVisible();
+    await waitFor(() => expect(within(document.body).getByRole('menu')).toBeVisible());
   },
 };

@@ -65,7 +65,7 @@ export const Narrow: Story = {
     const button = root.getByRole('button', { name: 'Menu' });
     await userEvent.click(button);
     const panel = await body.findByRole('dialog', { name: 'Sections' });
-    expect(within(panel).getByRole('link', { name: 'Venues' })).toBeVisible();
+    await waitFor(() => expect(within(panel).getByRole('link', { name: 'Venues' })).toBeVisible());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(button).toHaveFocus());
@@ -82,6 +82,6 @@ export const NarrowOpen: Story = {
   tags: ['narrow'],
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
-    expect(await within(document.body).findByRole('dialog')).toBeVisible();
+    await waitFor(() => expect(within(document.body).getByRole('dialog')).toBeVisible());
   },
 };

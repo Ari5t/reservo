@@ -28,6 +28,6 @@ export const ShownOnFocus: Story = {
 export const Open: Story = {
   play: async () => {
     await userEvent.tab();
-    expect(await within(document.body).findByRole('tooltip')).toBeVisible();
+    await waitFor(() => expect(within(document.body).getByRole('tooltip')).toBeVisible());
   },
 };

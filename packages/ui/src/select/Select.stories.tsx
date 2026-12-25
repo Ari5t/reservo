@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Select } from './Select';
 
 const options = [
@@ -22,7 +22,7 @@ export const Default: Story = {
     expect(trigger).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     const body = within(document.body);
-    expect(await body.findByRole('listbox')).toBeVisible();
+    await waitFor(() => expect(body.getByRole('listbox')).toBeVisible());
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{Enter}');
     expect(args.onSelectionChange).toHaveBeenCalledWith('tennis');
