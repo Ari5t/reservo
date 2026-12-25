@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { availabilityJson } from '@reservo/contracts';
+import { z } from 'zod';
 import { ProblemException } from '../common/problem.js';
 
 /** What Catalog offers for one exact slot. */
@@ -10,6 +11,7 @@ export interface OfferedSlot {
 }
 
 const DAY_MS = 86_400_000;
+const ownedList = z.object({ items: z.array(z.object({ id: z.uuid(), name: z.string() })) });
 const utcDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 /**
@@ -89,6 +91,24 @@ export class CatalogClient {
     if (response.ok) return;
     if (response.status === 404 || response.status === 403) throw new NotFoundException();
     throw unavailable();
+  }
+
+  /** The caller's venues, archived ones included; 503 when Catalog gives no usable list. */
+  async ownedVenues(authorization: string): Promise<{ id: string; name: string }[]> {
+    let body: unknown;
+    try {
+      const response = await this.fetchFn(`${this.baseUrl}/owner/venues`, {
+        headers: { accept: 'application/json', authorization },
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (!response.ok) await response.body?.cancel();
+      else body = await response.json();
+    } catch {
+      throw unavailable();
+    }
+    const parsed = ownedList.safeParse(body);
+    if (!parsed.success) throw unavailable();
+    return parsed.data.items;
   }
 }
 
