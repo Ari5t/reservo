@@ -35,6 +35,7 @@ Decisions: ADR 0015 (separate apps), ADR 0016 (widgets), ADR 0017 (staff roles).
 - [x] `platform-stats`: `GET /admin/stats` in Auth, Catalog, Booking and Payments, aggregated by the gateway; dashboards in the admin and business apps (owner sees only their venues)
 - [x] `embed-widgets`: `/embed` in `apps/web`, `embed.js` loader, `booking`, `availability` and `button` blocks, booking in a popup on Reservo, domain allowlist with `frame-ancestors`, theme settings and snippet builder in the business app
 - [x] `solune-ui-components`: the shared components the apps still hand-build (tables, navigation, date and time fields, alerts), with MUI as the reference; kit only, no screen changes
+- [ ] `business-console-ui`: the owner app rebuilt on those components: side navigation, tabs, compact weekly hours, tables, adding in dialogs
 
 Gate: a Playwright run of the whole path. An owner signs up and creates a venue, a moderator approves it, the owner embeds the widget on a page from another origin, a client books and pays through the popup, and the booking shows in the admin and owner stats.
 
