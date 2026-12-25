@@ -57,6 +57,7 @@ export const SkipToContent: Story = {
 
 export const Narrow: Story = {
   ...narrow,
+  tags: ['narrow'],
   play: async ({ canvasElement }) => {
     const root = within(canvasElement);
     const body = within(document.body);
@@ -78,6 +79,7 @@ export const Narrow: Story = {
 
 export const NarrowOpen: Story = {
   ...narrow,
+  tags: ['narrow'],
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Menu' }));
     expect(await within(document.body).findByRole('dialog')).toBeVisible();

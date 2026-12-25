@@ -9,9 +9,11 @@ export const wide = {
   parameters: { viewport: { options } },
 };
 
-/** The `narrow` tag also makes the visual suite shoot the story at this width. */
+/**
+ * Also tag the story `tags: ['narrow']`, which makes the visual suite shoot it at this width.
+ * The tag must be written in the story: Storybook's index does not see one that is spread in.
+ */
 export const narrow = {
-  tags: ['narrow'],
   globals: { viewport: { value: 'phone' } },
   parameters: { viewport: { options } },
 };

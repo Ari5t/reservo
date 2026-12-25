@@ -123,6 +123,7 @@ export const Wide: Story = {
 
 export const Narrow: Story = {
   ...narrow,
+  tags: ['narrow'],
   play: async ({ canvasElement }) => {
     const root = within(canvasElement);
     expect(root.getByRole('button', { name: 'Menu' })).toBeVisible();
