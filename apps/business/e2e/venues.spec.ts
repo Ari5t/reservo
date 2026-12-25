@@ -27,6 +27,7 @@ test.describe('venue list', () => {
     await expect(card('Lisbon Padel Club')).toContainText('Active');
     await expect(card('Porto Tennis Center')).toContainText('In review');
     await expect(card('Old Hall')).toContainText('Archived');
+    await expect(card('Porto Tennis Center')).toContainText(/Tennis\s*In review/);
     await expect(page.getByRole('link', { name: 'Porto Tennis Center' })).toHaveAttribute(
       'href',
       `/venues/${ids.porto}`,

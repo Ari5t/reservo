@@ -1,6 +1,7 @@
 import { unwrap } from '@reservo/web-session/server';
 import NextLink from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { CategoryName } from '../../../components/category-name';
 import { PageHeader } from '../../../components/page-header';
 import { Card, EmptyState, Link } from '../../../components/solune';
 import { VenueStatusBadge } from '../../../components/venue-status-badge';
@@ -36,7 +37,7 @@ export default async function VenuesPage() {
                   </NextLink>
                 </h2>
                 <p className="mb-0 mt-1 flex flex-wrap items-center gap-3 text-muted">
-                  {venue.category}
+                  <CategoryName category={venue.category} />
                   <VenueStatusBadge status={venue.status} archived={Boolean(venue.archivedAt)} />
                 </p>
               </Card>

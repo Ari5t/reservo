@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CategoryName } from '../../../../components/category-name';
 import { PageHeader } from '../../../../components/page-header';
 import { VenueNav } from '../../../../components/venue-nav';
 import { VenueStatusBadge } from '../../../../components/venue-status-badge';
@@ -20,7 +21,7 @@ export default async function VenueLayout({ params, children }: Props & { childr
           <>
             <VenueStatusBadge status={venue.status} archived={Boolean(venue.archivedAt)} />
             <span>
-              {venue.category} · {venue.timeZone} · {venue.currency}
+              <CategoryName category={venue.category} /> · {venue.timeZone} · {venue.currency}
             </span>
           </>
         }

@@ -37,17 +37,18 @@ export function HoursForm({ venueId, initial }: { venueId: string; initial: Week
         {week.map((intervals, index) => {
           const error = state.days?.[index + 1];
           return (
-            <Intervals
-              key={index}
-              hintId={hint}
-              legend={weekdayName(index + 1, 'long')}
-              intervals={intervals}
-              onChange={(next) => {
-                setCopied(false);
-                setWeek((w) => w.map((day, k) => (k === index ? next : day)));
-              }}
-              error={error && t(`errors.${error}`)}
-            />
+            <div key={index}>
+              <Intervals
+                hintId={hint}
+                legend={weekdayName(index + 1, 'long')}
+                intervals={intervals}
+                onChange={(next) => {
+                  setCopied(false);
+                  setWeek((w) => w.map((day, k) => (k === index ? next : day)));
+                }}
+                error={error && t(`errors.${error}`)}
+              />
+            </div>
           );
         })}
       </div>

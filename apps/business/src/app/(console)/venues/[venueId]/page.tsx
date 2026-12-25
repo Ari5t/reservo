@@ -66,7 +66,10 @@ export default async function VenuePage({ params }: { params: Promise<{ venueId:
 
       {!archived && (
         <section className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
-          <p className="m-0 text-muted">{t('archiveBody')}</p>
+          <div>
+            <h2 className="m-0 text-[1.0625rem] font-medium">{t('archiveConfirm')}</h2>
+            <p className="mb-0 mt-1 text-muted">{t('archiveBody')}</p>
+          </div>
           <ConfirmAction
             action={archiveVenueAction.bind(null, venue.id)}
             label={t('archive')}
