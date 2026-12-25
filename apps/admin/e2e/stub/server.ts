@@ -26,6 +26,8 @@ interface State {
   validRefresh: Record<string, string>;
   /** Accounts that Auth refuses although their access token is still valid. */
   deactivated: string[];
+  /** Replaces parts of the statistics, `null` for a service that is down. */
+  statsParts: Record<string, unknown>;
   /** Reset every connection, as an unreachable gateway does. */
   down: boolean;
 }
@@ -45,6 +47,7 @@ const fresh = (): State => ({
   pageSize: 20,
   validRefresh: {},
   deactivated: [],
+  statsParts: {},
   down: false,
 });
 
@@ -216,6 +219,23 @@ function venues(res: ServerResponse, url: URL, method: string, role: string, bod
   return send(res, 200, toVenue(venue));
 }
 
+/** The gateway's aggregated answer. The period shows in the confirmed and registered counts. */
+function stats(res: ServerResponse, url: URL) {
+  const days = Number(url.searchParams.get('days') ?? 30);
+  return send(res, 200, {
+    users: { clients: 12, owners: 3, blocked: 1, registered: days + 1 },
+    venues: { pending: 2, active: 5, rejected: 0, suspended: 1 },
+    bookings: { held: 0, confirmed: days, cancelled: 4, expired: 2 },
+    payments: {
+      currencies: [
+        { currency: 'EUR', paid: 8000, refunded: 3000 },
+        { currency: 'UAH', paid: 80000, refunded: 0 },
+      ],
+    },
+    ...state.statsParts,
+  });
+}
+
 /** Booking's staff routes; `bookingId` absent means the whole venue. */
 function bookings(res: ServerResponse, url: URL, method: string, role: string, body: unknown) {
   const [, venueId, bookingId, cancel] =
@@ -334,6 +354,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
   }
   if (path.startsWith('/admin/venues')) return venues(res, url, method, claims.role, body);
   // Auth also refuses a deactivated account whose token is still valid.
+  if (path === '/admin/stats' && !state.deactivated.includes(claims.sub)) return stats(res, url);
   if (!ADMINS.includes(claims.role) || state.deactivated.includes(claims.sub)) {
     return problem(res, 403, 'Forbidden');
   }

@@ -1,11 +1,14 @@
 {
-  "meta": { "title": "Reservo Admin" },
+  "meta": {
+    "title": "Reservo Admin"
+  },
   "header": {
     "navigation": "Main",
     "brand": "Reservo Admin",
     "venues": "Venues",
     "users": "Users",
     "staff": "Staff",
+    "stats": "Statistics",
     "signOut": "Sign out"
   },
   "auth": {
@@ -160,7 +163,11 @@
     "emailFilter": "Email contains",
     "role": "Role",
     "anyRole": "Any role",
-    "roles": { "client": "Client", "owner": "Owner", "operator": "Operator" },
+    "roles": {
+      "client": "Client",
+      "owner": "Owner",
+      "operator": "Operator"
+    },
     "search": "Search",
     "showAll": "Show all users",
     "caption": "Newest first. Dates are in UTC.",
@@ -186,7 +193,11 @@
     "caption": "Oldest first. Dates are in UTC.",
     "email": "Email",
     "role": "Role",
-    "roles": { "superadmin": "Superadmin", "admin": "Admin", "moderator": "Moderator" },
+    "roles": {
+      "superadmin": "Superadmin",
+      "admin": "Admin",
+      "moderator": "Moderator"
+    },
     "createdOn": "Created",
     "status": "Status",
     "action": "Action",
@@ -207,5 +218,27 @@
       "not-allowed": "You are not allowed to do this.",
       "unavailable": "We cannot reach the server right now. Try again in a moment."
     }
+  },
+  "stats": {
+    "title": "Statistics",
+    "period": "Period",
+    "days": "Last {days} days",
+    "unavailable": "These numbers are unavailable right now.",
+    "users": "Accounts",
+    "usersNote": "Current totals. Registrations are for the last {days} days.",
+    "clients": "Clients",
+    "owners": "Owners",
+    "blocked": "Blocked",
+    "registered": "Registered",
+    "venues": "Venues",
+    "venuesNote": "Current totals, without archived venues.",
+    "bookings": "Bookings",
+    "bookingsNote": "Made in the last {days} days, by their status now.",
+    "payments": "Payments",
+    "paymentsNote": "Payments started in the last {days} days. Paid includes what was refunded later.",
+    "currency": "Currency",
+    "paid": "Paid",
+    "refunded": "Refunded",
+    "noPayments": "There were no payments in this period."
   }
 }

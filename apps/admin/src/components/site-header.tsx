@@ -16,6 +16,7 @@ export async function SiteHeader() {
           { href: '/staff', label: t('staff') },
         ]
       : []),
+    { href: '/stats', label: t('stats') },
   ];
   return (
     <header className="border-b border-border">

@@ -161,10 +161,13 @@ test.describe('staff only', () => {
 });
 
 test.describe('pages by role', () => {
-  test('a moderator sees only Venues and gets 403 on Users and Staff', async ({ page }) => {
+  test('a moderator sees Venues and Statistics and gets 403 on Users and Staff', async ({
+    page,
+  }) => {
     await signIn(page, 'moderator');
     const nav = page.getByRole('navigation', { name: 'Main' });
     await expect(nav.getByRole('link', { name: 'Venues' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Statistics' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Users' })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Staff' })).toHaveCount(0);
     for (const path of ['/users', '/staff']) {
@@ -181,9 +184,9 @@ test.describe('pages by role', () => {
   });
 
   for (const who of ['admin', 'superadmin']) {
-    test(`a ${who} sees all three`, async ({ page }) => {
+    test(`a ${who} sees every page`, async ({ page }) => {
       await signIn(page, who);
-      for (const name of ['Venues', 'Users', 'Staff']) {
+      for (const name of ['Venues', 'Users', 'Staff', 'Statistics']) {
         await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
       }
     });
