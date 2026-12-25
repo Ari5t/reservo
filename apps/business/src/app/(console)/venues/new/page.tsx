@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server';
+import { PageHeader } from '../../../../components/page-header';
+import { Card } from '../../../../components/solune';
 import { VenueForm } from '../../../../components/venue-form';
 
 export async function generateMetadata() {
@@ -9,8 +11,12 @@ export default async function NewVenuePage() {
   const t = await getTranslations('venues');
   return (
     <>
-      <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('new')}</h1>
-      <VenueForm timeZones={Intl.supportedValuesOf('timeZone')} />
+      <PageHeader title={t('new')} />
+      <div className="max-w-md">
+        <Card>
+          <VenueForm timeZones={Intl.supportedValuesOf('timeZone')} />
+        </Card>
+      </div>
     </>
   );
 }

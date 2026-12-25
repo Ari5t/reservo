@@ -73,3 +73,24 @@ export async function tabTo(page: Page, target: Locator): Promise<void> {
   }
   throw new Error('Tab never reached the element');
 }
+
+/** A time or date field: a named group of segments, so `fill()` does not work on it. */
+export const segmented = (scope: Page | Locator, label: string) =>
+  scope.getByRole('group', { name: label, exact: true });
+
+/** Types `HH:mm` into a time field, one digit after another. */
+export async function typeTime(field: Locator, time: string): Promise<void> {
+  await field.getByRole('spinbutton').first().click();
+  await field.page().keyboard.type(time.replace(':', ''));
+}
+
+/** Types `YYYY-MM-DD` into a date field, in the order it shows: month, day, year. */
+export async function typeDate(field: Locator, date: string): Promise<void> {
+  const [year, month, day] = date.split('-');
+  await field.getByRole('spinbutton').first().click();
+  await field.page().keyboard.type(`${month}${day}${year}`);
+}
+
+/** What a time or date field shows, segment by segment; an empty one shows dashes. */
+export const expectSegments = (field: Locator, ...parts: string[]) =>
+  expect(field.getByRole('spinbutton')).toHaveText(parts);

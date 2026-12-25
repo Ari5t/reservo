@@ -18,7 +18,7 @@ export function Choices({ legend, name, options, selected, error, n }: ChoicesPr
   const id = useId();
   return (
     <fieldset
-      className="m-0 flex flex-wrap gap-4 border-0 p-0"
+      className="m-0 flex flex-wrap gap-x-3 gap-y-2 border-0 p-0"
       {...(error && { 'aria-describedby': id })}
     >
       <legend className="mb-2 p-0 font-medium">{legend}</legend>

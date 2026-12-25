@@ -22,10 +22,10 @@ export function RemoveButton({
     <form
       action={formAction}
       onSubmit={() => document.getElementById(focusId)?.focus()}
-      className="inline-flex items-center gap-3"
+      className="inline-flex items-center justify-end gap-3"
     >
       <FormError error={state.error} />
-      <Button type="submit" variant="secondary" aria-label={label} isPending={pending}>
+      <Button type="submit" variant="secondary" size="sm" aria-label={label} isPending={pending}>
         {t('remove')}
       </Button>
     </form>

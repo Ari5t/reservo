@@ -12,17 +12,28 @@ import { ids, lisbon } from './stub/fixtures.ts';
 test.beforeEach(resetStub);
 
 const path = `/venues/${ids.lisbon}/courts`;
-const court = (page: Page, name: string) => page.getByRole('listitem').filter({ hasText: name });
+const court = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name });
+const addButton = (page: Page) => page.getByRole('button', { name: 'Add court' });
+const newCourt = (page: Page) => page.getByRole('dialog', { name: 'New court' });
+const openNew = async (page: Page) => {
+  await addButton(page).click();
+  return newCourt(page);
+};
 
 test('adds a court with its surface and indoor', async ({ page }) => {
   await signIn(page, path);
   await expectNoA11yViolations(page);
-  await page.getByLabel('Name').fill('Court 3');
-  await page.getByLabel('Surface').fill('clay');
-  await page.getByText('Indoor', { exact: true }).last().click();
-  await page.getByRole('button', { name: 'Add court' }).click();
-  await expect(court(page, 'Court 3')).toContainText('clay, Indoor');
-  await expect(page.getByLabel('Name')).toHaveValue('');
+  const dialog = await openNew(page);
+  await dialog.getByLabel('Name').fill('Court 3');
+  await dialog.getByLabel('Surface').fill('clay');
+  await dialog.getByText('Indoor', { exact: true }).click();
+  await expectNoA11yViolations(page);
+  await dialog.getByRole('button', { name: 'Add court' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(court(page, 'Court 3')).toContainText('clay');
+  await expect(court(page, 'Court 3')).toContainText('Indoor');
+  await expect(page.getByText('Court added.')).toBeVisible();
+  await expect(addButton(page)).toBeFocused();
   const [request] = await requestsTo('POST', `/venues/${ids.lisbon}/resources`);
   expect(request?.body).toEqual({
     name: 'Court 3',
@@ -33,7 +44,7 @@ test('adds a court with its surface and indoor', async ({ page }) => {
 test('a double submit adds one court', async ({ page }) => {
   await signIn(page, path);
   await setStub({ delayMs: 500 });
-  await page.getByLabel('Name').fill('Court 3');
+  await (await openNew(page)).getByLabel('Name').fill('Court 3');
   await expect(page.locator('input[name="idempotencyKey"]')).not.toHaveValue('');
   await page.locator('form:has(input[name="surface"])').evaluate((form: HTMLFormElement) => {
     form.requestSubmit();
@@ -50,10 +61,20 @@ test('a double submit adds one court', async ({ page }) => {
 
 test('a blank name is refused next to the field', async ({ page }) => {
   await signIn(page, path);
-  await page.getByLabel('Surface').fill('clay');
-  await page.getByRole('button', { name: 'Add court' }).click();
-  await expect(page.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
-  await expect(page.getByLabel('Surface')).toHaveValue('clay');
+  const dialog = await openNew(page);
+  await dialog.getByLabel('Surface').fill('clay');
+  await dialog.getByRole('button', { name: 'Add court' }).click();
+  await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.getByLabel('Surface')).toHaveValue('clay');
+});
+
+test('a dismissed dialog sends nothing and opens empty again', async ({ page }) => {
+  await signIn(page, path);
+  await (await openNew(page)).getByLabel('Name').fill('Court 3');
+  await page.keyboard.press('Escape');
+  await expect(newCourt(page)).toHaveCount(0);
+  await expect((await openNew(page)).getByLabel('Name')).toHaveValue('');
+  expect(await requestsTo('POST', `/venues/${ids.lisbon}/resources`)).toHaveLength(0);
 });
 
 test('a rename keeps attributes the form does not own', async ({ page }) => {

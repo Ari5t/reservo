@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { AuthForm } from '../../components/auth-form';
+import { PlainPage } from '../../components/plain-page';
 import { signInNext } from '../../server/signed-in';
 
 export async function generateMetadata() {
@@ -11,5 +12,10 @@ export default async function RegisterPage({
 }: {
   searchParams: Promise<{ next?: string }>;
 }) {
-  return <AuthForm mode="register" next={await signInNext((await searchParams).next)} />;
+  const next = await signInNext((await searchParams).next);
+  return (
+    <PlainPage>
+      <AuthForm mode="register" next={next} />
+    </PlainPage>
+  );
 }

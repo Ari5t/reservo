@@ -49,6 +49,20 @@ test('shows each currency of a venue on its own', async ({ page }) => {
   await expect(cells(page, 'Lisbon Padel Club').last()).toHaveText('€20, UAH 800');
 });
 
+test('totals keep currencies apart', async ({ page }) => {
+  await setStub({
+    statsRevenue: [
+      { currency: 'EUR', amount: 8000 },
+      { currency: 'UAH', amount: 90000 },
+    ],
+  });
+  await signIn(page, '/stats');
+  const total = (label: string) => page.locator('dl').filter({ hasText: label }).locator('dd');
+  await expect(total('Confirmed')).toHaveText('2');
+  await expect(total('Cancelled')).toHaveText('1');
+  await expect(total('Revenue').locator('span')).toHaveText(['€80', 'UAH 900']);
+});
+
 test('an owner without venues is offered a new one', async ({ page }) => {
   await setStub({ venues: [] });
   await signIn(page, '/stats');

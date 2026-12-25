@@ -15,6 +15,8 @@ interface ConfirmActionProps {
   title: string;
   body: string;
   confirm: string;
+  /** `sm` in a table row. */
+  size?: 'sm' | 'md';
 }
 
 /** A button that asks before it archives something. */
@@ -25,6 +27,7 @@ export function ConfirmAction({
   title,
   body,
   confirm,
+  size = 'md',
 }: ConfirmActionProps) {
   const t = useTranslations('common');
   const [state, formAction, pending] = useActionState<FormState>(() => action(), {});
@@ -32,7 +35,7 @@ export function ConfirmAction({
     <Dialog
       title={title}
       trigger={
-        <Button variant="secondary" {...(ariaLabel && { 'aria-label': ariaLabel })}>
+        <Button variant="secondary" size={size} {...(ariaLabel && { 'aria-label': ariaLabel })}>
           {label}
         </Button>
       }

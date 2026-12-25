@@ -2,9 +2,11 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { ConfirmAction } from '../../../../../../components/confirm-action';
 import { NoCourts } from '../../../../../../components/no-courts';
-import { PriceForm } from '../../../../../../components/price-form';
+import { SectionHeader } from '../../../../../../components/page-header';
+import { AddPrice } from '../../../../../../components/price-form';
 import { RemoveButton } from '../../../../../../components/remove-button';
 import { ServiceForm } from '../../../../../../components/service-form';
+import { Card, EmptyState, Table } from '../../../../../../components/solune';
 import { weekdayName } from '../../../../../../lib/format';
 import { formatMoney, moneyText } from '../../../../../../lib/money';
 import { venueOf } from '../../../../../../server/data';
@@ -22,12 +24,37 @@ export default async function ServicePage({
   const prices = await getTranslations('prices');
   const courts = venue.resources.filter((r) => !r.archivedAt).map(({ id, name }) => ({ id, name }));
   const readOnly = Boolean(venue.archivedAt ?? service.archivedAt);
-  const heading = 'mb-3 mt-0 text-[1.0625rem] font-medium';
+  const rows = service.pricingRules.map((rule) => {
+    const window = {
+      days: rule.weekdays.map((day) => weekdayName(day)).join(', '),
+      start: rule.start,
+      end: rule.end,
+    };
+    return {
+      key: rule.id,
+      cells: {
+        days: window.days,
+        hours: (
+          <span className="whitespace-nowrap">
+            {rule.start}–{rule.end}
+          </span>
+        ),
+        price: formatMoney(rule.price, venue.currency),
+        actions: !readOnly && (
+          <RemoveButton
+            action={removePriceAction.bind(null, venue.id, service.id, rule.id)}
+            label={prices('removeLabel', window)}
+            focusId="prices"
+          />
+        ),
+      },
+    };
+  });
 
   return (
     <>
-      <section className="mb-6">
-        <h2 className={heading}>{service.name}</h2>
+      <section className="mb-8">
+        <SectionHeader title={service.name} />
         {readOnly ? (
           <>
             {service.archivedAt && <p>{t('archived')}</p>}
@@ -42,61 +69,50 @@ export default async function ServicePage({
         ) : courts.length === 0 ? (
           <NoCourts venueId={venue.id} />
         ) : (
-          <ServiceForm
-            venueId={venue.id}
-            currency={venue.currency}
-            courts={courts}
-            service={{
-              id: service.id,
-              name: service.name,
-              durationMinutes: service.durationMinutes,
-              stepMinutes: service.stepMinutes,
-              capacity: service.capacity,
-              price: moneyText(service.basePrice),
-              // An archived court drops out on the next save.
-              resourceIds: service.resourceIds.filter((id) => courts.some((c) => c.id === id)),
-            }}
-          />
+          <div className="max-w-2xl">
+            <Card>
+              <ServiceForm
+                venueId={venue.id}
+                currency={venue.currency}
+                courts={courts}
+                service={{
+                  id: service.id,
+                  name: service.name,
+                  durationMinutes: service.durationMinutes,
+                  stepMinutes: service.stepMinutes,
+                  capacity: service.capacity,
+                  price: moneyText(service.basePrice),
+                  // An archived court drops out on the next save.
+                  resourceIds: service.resourceIds.filter((id) => courts.some((c) => c.id === id)),
+                }}
+              />
+            </Card>
+          </div>
         )}
       </section>
 
-      <section className="mb-6">
-        <h2 id="prices" tabIndex={-1} className={heading}>
-          {prices('title')}
-        </h2>
-        {service.pricingRules.length === 0 ? (
-          <p>{prices('empty')}</p>
-        ) : (
-          <ul className="m-0 mb-4 flex list-none flex-col gap-3 p-0">
-            {service.pricingRules.map((rule) => {
-              const window = {
-                days: rule.weekdays.map((day) => weekdayName(day)).join(', '),
-                start: rule.start,
-                end: rule.end,
-              };
-              return (
-                <li key={rule.id} className="flex flex-wrap items-center gap-3">
-                  <span>
-                    {prices('rule', { ...window, price: formatMoney(rule.price, venue.currency) })}
-                  </span>
-                  {!readOnly && (
-                    <RemoveButton
-                      action={removePriceAction.bind(null, venue.id, service.id, rule.id)}
-                      label={prices('removeLabel', window)}
-                      focusId="prices"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {!readOnly && (
-          <>
-            <h3 className="mb-3 mt-4 text-base font-medium">{prices('newTitle')}</h3>
-            <PriceForm venueId={venue.id} serviceId={service.id} currency={venue.currency} />
-          </>
-        )}
+      <section className="mb-8">
+        <SectionHeader
+          id="prices"
+          title={prices('title')}
+          action={
+            !readOnly && (
+              <AddPrice venueId={venue.id} serviceId={service.id} currency={venue.currency} />
+            )
+          }
+        />
+        <Table
+          caption={prices('title')}
+          isCaptionHidden
+          columns={[
+            { key: 'days', header: prices('days'), isRowHeader: true },
+            { key: 'hours', header: prices('hours') },
+            { key: 'price', header: prices('priceColumn'), align: 'end' },
+            { key: 'actions', header: prices('actions'), isHeaderHidden: true, align: 'end' },
+          ]}
+          rows={rows}
+          empty={<EmptyState title={prices('empty')} />}
+        />
       </section>
 
       {!readOnly && (

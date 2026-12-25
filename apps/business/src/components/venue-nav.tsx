@@ -1,8 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useEffect, useRef } from 'react';
+import { NavTabs } from './solune';
 
 const sections = ['', 'courts', 'services', 'schedule', 'bookings', 'widget'] as const;
 
@@ -10,27 +11,27 @@ export function VenueNav({ venueId, archived }: { venueId: string; archived: boo
   const t = useTranslations('sections');
   const pathname = usePathname();
   const base = `/venues/${venueId}`;
+  const row = useRef<HTMLDivElement>(null);
+  // On a phone the tabs scroll sideways: the current one must not start out of view.
+  useEffect(() => {
+    const current = row.current?.querySelector('[aria-current="page"]');
+    current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [pathname]);
   return (
-    <nav aria-label={t('label')} className="mb-6 border-b border-border pb-3">
-      <ul className="m-0 flex list-none flex-wrap gap-4 p-0">
-        {sections
+    <div ref={row} className="mb-6">
+      <NavTabs
+        aria-label={t('label')}
+        items={sections
           .filter((s) => !archived || s !== 'widget')
           .map((section) => {
             const href = section ? `${base}/${section}` : base;
-            const current = section ? pathname.startsWith(href) : pathname === href;
-            return (
-              <li key={section}>
-                <Link
-                  href={href}
-                  aria-current={current ? 'page' : undefined}
-                  className={current ? 'font-semibold' : ''}
-                >
-                  {t(section || 'overview')}
-                </Link>
-              </li>
-            );
+            return {
+              href,
+              label: t(section || 'overview'),
+              isCurrent: section ? pathname.startsWith(href) : pathname === href,
+            };
           })}
-      </ul>
-    </nav>
+      />
+    </div>
   );
 }

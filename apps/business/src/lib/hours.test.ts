@@ -1,5 +1,5 @@
 import { openingHoursDto } from '@reservo/contracts';
-import { fromWeek, toWeek, weekErrors, type Week } from './hours';
+import { fromWeek, timeText, toTime, toWeek, weekErrors, type Week } from './hours';
 
 const empty = (): Week => [[], [], [], [], [], [], []];
 
@@ -8,6 +8,17 @@ const errorsOf = (week: Week) => {
   const result = openingHoursDto.safeParse({ hours });
   return result.success ? {} : weekErrors(result.error.issues, hours);
 };
+
+describe('toTime and timeText', () => {
+  it('reads and writes HH:mm', () => {
+    for (const text of ['00:00', '07:05', '23:59']) expect(timeText(toTime(text))).toBe(text);
+  });
+
+  it('has no time for an empty or unfinished field', () => {
+    for (const text of ['', '07:', '7:05', '24:00']) expect(toTime(text)).toBeNull();
+    expect(timeText(null)).toBe('');
+  });
+});
 
 describe('toWeek and fromWeek', () => {
   it('puts intervals on their days in order, midnight as 00:00 in the fields', () => {

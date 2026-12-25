@@ -32,6 +32,16 @@ export const ReadARow: Story = {
   },
 };
 
+export const HiddenCaption: Story = {
+  args: { caption: 'Courts', isCaptionHidden: true },
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement);
+    expect(root.getByRole('table', { name: 'Courts' })).toBeVisible();
+    // Clipped to a pixel, which `toBeVisible` still counts as visible.
+    expect(root.getByText('Courts').getBoundingClientRect().width).toBe(1);
+  },
+};
+
 export const NoRows: Story = {
   args: { rows: [] },
   play: async ({ canvasElement }) => {

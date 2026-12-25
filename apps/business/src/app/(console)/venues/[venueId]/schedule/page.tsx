@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { ExceptionForm } from '../../../../../components/exception-form';
+import { AddException } from '../../../../../components/exception-form';
 import { HoursForm } from '../../../../../components/hours-form';
+import { SectionHeader } from '../../../../../components/page-header';
 import { RemoveButton } from '../../../../../components/remove-button';
+import { EmptyState, Table } from '../../../../../components/solune';
 import { resolveFromDate } from '../../../../../lib/dates';
 import { formatDate, weekdayName } from '../../../../../lib/format';
 import { toWeek } from '../../../../../lib/hours';
@@ -19,13 +21,33 @@ export default async function SchedulePage({ params }: { params: Promise<{ venue
   const today = resolveFromDate(undefined, venue.timeZone);
   const upcoming = venue.exceptions.filter((e) => e.date >= today);
   const span = (i: { start: string; end: string }) => `${i.start}–${i.end}`;
-  const heading = 'mb-3 mt-0 text-[1.0625rem] font-medium';
+  const rows = upcoming.map((exception) => {
+    const date = formatDate(`${exception.date}T00:00:00Z`, 'UTC');
+    const target = exception.resourceId
+      ? (courts.get(exception.resourceId) ?? exception.resourceId)
+      : exceptions('wholeVenue');
+    return {
+      key: exception.id,
+      cells: {
+        date: <span className="whitespace-nowrap">{date}</span>,
+        target,
+        hours: exception.closed ? exceptions('closed') : exception.intervals.map(span).join(', '),
+        actions: !archived && (
+          <RemoveButton
+            action={removeExceptionAction.bind(null, venue.id, exception.id)}
+            label={exceptions('removeLabel', { date, target })}
+            focusId="exceptions"
+          />
+        ),
+      },
+    };
+  });
 
   return (
     <>
       <section className="mb-8">
-        <h2 className={heading}>{t('title')}</h2>
-        <p className="mb-4 mt-0 text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
+        <SectionHeader title={t('title')} />
+        <p className="mb-1 mt-0 text-sm text-muted">{t('timeZone', { zone: venue.timeZone })}</p>
         {archived ? (
           <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1">
             {[1, 2, 3, 4, 5, 6, 7].map((day) => (
@@ -46,49 +68,32 @@ export default async function SchedulePage({ params }: { params: Promise<{ venue
       </section>
 
       <section>
-        <h2 id="exceptions" tabIndex={-1} className={heading}>
-          {exceptions('title')}
-        </h2>
-        {upcoming.length === 0 ? (
-          <p>{exceptions('empty')}</p>
-        ) : (
-          <ul className="m-0 mb-4 flex list-none flex-col gap-3 p-0">
-            {upcoming.map((exception) => {
-              const date = formatDate(`${exception.date}T00:00:00Z`, 'UTC');
-              const target = exception.resourceId
-                ? (courts.get(exception.resourceId) ?? exception.resourceId)
-                : exceptions('wholeVenue');
-              return (
-                <li key={exception.id} className="flex flex-wrap items-center gap-3">
-                  <span>
-                    {date} · {target} ·{' '}
-                    {exception.closed
-                      ? exceptions('closed')
-                      : exception.intervals.map(span).join(', ')}
-                  </span>
-                  {!archived && (
-                    <RemoveButton
-                      action={removeExceptionAction.bind(null, venue.id, exception.id)}
-                      label={exceptions('removeLabel', { date, target })}
-                      focusId="exceptions"
-                    />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {!archived && (
-          <>
-            <h3 className="mb-3 mt-4 text-base font-medium">{exceptions('newTitle')}</h3>
-            <ExceptionForm
-              venueId={venue.id}
-              courts={venue.resources
-                .filter((r) => !r.archivedAt)
-                .map(({ id, name }) => ({ id, name }))}
-            />
-          </>
-        )}
+        <SectionHeader
+          id="exceptions"
+          title={exceptions('title')}
+          action={
+            !archived && (
+              <AddException
+                venueId={venue.id}
+                courts={venue.resources
+                  .filter((r) => !r.archivedAt)
+                  .map(({ id, name }) => ({ id, name }))}
+              />
+            )
+          }
+        />
+        <Table
+          caption={exceptions('title')}
+          isCaptionHidden
+          columns={[
+            { key: 'date', header: exceptions('date'), isRowHeader: true },
+            { key: 'target', header: exceptions('target') },
+            { key: 'hours', header: exceptions('hours') },
+            { key: 'actions', header: exceptions('actions'), isHeaderHidden: true, align: 'end' },
+          ]}
+          rows={rows}
+          empty={<EmptyState title={exceptions('empty')} />}
+        />
       </section>
     </>
   );

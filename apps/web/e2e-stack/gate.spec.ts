@@ -25,6 +25,12 @@ const secret = (field: Locator, value: string) =>
     throw new Error('A password field could not be filled');
   });
 
+/** A time field is a group of segments, so `fill()` does not work: type into the first one. */
+async function typeTime(field: Locator, time: string) {
+  await field.getByRole('spinbutton').first().click();
+  await field.page().keyboard.type(time.replace(':', ''));
+}
+
 async function adminConfirmed(page: Page): Promise<number> {
   await page.goto(`${ADMIN}/stats?days=7`);
   const bookings = page.getByRole('region', { name: 'Bookings' });
@@ -79,8 +85,10 @@ ${snippet}</body>`);
     venueUrl = owner.url();
 
     await owner.goto(`${venueUrl}/courts`);
-    await owner.getByLabel('Name').fill('tmp- court');
     await owner.getByRole('button', { name: 'Add court' }).click();
+    const newCourt = owner.getByRole('dialog', { name: 'New court' });
+    await newCourt.getByLabel('Name').fill('tmp- court');
+    await newCourt.getByRole('button', { name: 'Add court' }).click();
     await expect(owner.getByRole('button', { name: 'Archive tmp- court' })).toBeVisible();
 
     await owner.goto(`${venueUrl}/services/new`);
@@ -93,10 +101,10 @@ ${snippet}</body>`);
     await owner.goto(`${venueUrl}/schedule`);
     const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     for (const day of days) {
-      const group = owner.getByRole('group', { name: day });
+      const group = owner.getByRole('group', { name: day, exact: true });
       await group.getByRole('button', { name: `Add hours: ${day}` }).click();
-      await group.getByLabel('From').fill('06:00');
-      await group.getByLabel('Until').fill('23:00');
+      await typeTime(group.getByRole('group', { name: 'From', exact: true }), '06:00');
+      await typeTime(group.getByRole('group', { name: 'Until', exact: true }), '23:00');
     }
     await owner.getByRole('button', { name: 'Save hours' }).click();
     await expect(owner.getByText('Saved')).toBeVisible();
