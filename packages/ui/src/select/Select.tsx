@@ -8,6 +8,7 @@ import {
   Select as AriaSelect,
   SelectValue,
 } from 'react-aria-components';
+import field from '../field/Field.module.css';
 import styles from './Select.module.css';
 
 export interface SelectOption {
@@ -33,10 +34,10 @@ export function Select({ label, options, placeholder, ...props }: SelectProps) {
       {...props}
       placeholder={placeholder}
       disabledKeys={options.filter((o) => o.isDisabled).map((o) => o.key)}
-      className={styles['select']}
+      className={`${field['field']} ${field['wide']}`}
     >
-      <Label className={styles['label']}>{label}</Label>
-      <Button className={styles['trigger']}>
+      <Label className={field['label']}>{label}</Label>
+      <Button className={`${field['box']} ${styles['trigger']}`}>
         <SelectValue />
         <span aria-hidden="true">▾</span>
       </Button>

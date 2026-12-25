@@ -8,6 +8,7 @@ import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
 } from 'react-aria-components';
+import field from '../field/Field.module.css';
 import styles from './TextField.module.css';
 
 export interface TextFieldProps extends Pick<
@@ -43,11 +44,14 @@ export function TextField({
   const [shown, setShown] = useState(false);
   const canReveal = props.type === 'password' && showPasswordLabel && hidePasswordLabel;
   const input = (
-    <Input className={styles['input']} type={canReveal && shown ? 'text' : undefined} />
+    <Input
+      className={`${field['box']} ${styles['input']}`}
+      type={canReveal && shown ? 'text' : undefined}
+    />
   );
   return (
-    <AriaTextField {...props} className={styles['field']}>
-      <Label className={styles['label']}>{label}</Label>
+    <AriaTextField {...props} className={`${field['field']} ${field['wide']}`}>
+      <Label className={field['label']}>{label}</Label>
       {canReveal ? (
         <div className={styles['control']}>
           {input}
@@ -76,11 +80,11 @@ export function TextField({
         input
       )}
       {description && (
-        <Text slot="description" className={styles['description']}>
+        <Text slot="description" className={field['description']}>
           {description}
         </Text>
       )}
-      <FieldError className={styles['error']}>{errorMessage}</FieldError>
+      <FieldError className={field['error']}>{errorMessage}</FieldError>
     </AriaTextField>
   );
 }

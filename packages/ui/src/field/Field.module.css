@@ -1,0 +1,53 @@
+/* Shared anatomy of the form fields: label, control box, description and error. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sol-space-1);
+}
+
+/* Text-like fields keep a comfortable width. A time field sizes to its content instead. */
+.wide {
+  min-width: 16rem;
+}
+
+.label {
+  font: 500 0.75rem/1rem var(--sol-font-family);
+  color: var(--sol-color-text-muted);
+}
+
+.box {
+  box-sizing: border-box;
+  height: 2.5rem;
+  padding: 0 var(--sol-space-3);
+  border: 1px solid var(--sol-color-border-strong);
+  border-radius: var(--sol-radius-md);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text);
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
+}
+
+.box[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.box[data-invalid] {
+  border-color: var(--sol-color-danger);
+}
+
+.box[data-disabled] {
+  background: var(--sol-color-surface-sunken);
+  color: var(--sol-color-text-muted);
+  cursor: not-allowed;
+}
+
+.description {
+  color: var(--sol-color-text-muted);
+  font: 400 0.75rem/1rem var(--sol-font-family);
+}
+
+.error {
+  color: var(--sol-color-danger);
+  font: 400 0.75rem/1rem var(--sol-font-family);
+}
