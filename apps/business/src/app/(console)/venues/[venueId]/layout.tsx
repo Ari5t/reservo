@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PageHeader } from '../../../../components/page-header';
 import { VenueNav } from '../../../../components/venue-nav';
 import { VenueStatusBadge } from '../../../../components/venue-status-badge';
 import { venueOf } from '../../../../server/data';
@@ -13,13 +14,17 @@ export default async function VenueLayout({ params, children }: Props & { childr
   const venue = await venueOf((await params).venueId);
   return (
     <>
-      <h1 className="mb-2 mt-0 font-display text-4xl font-semibold">{venue.name}</h1>
-      <p className="mb-3 mt-0 flex flex-wrap items-center gap-3">
-        <VenueStatusBadge status={venue.status} archived={Boolean(venue.archivedAt)} />
-        <span className="text-muted">
-          {venue.category} · {venue.timeZone} · {venue.currency}
-        </span>
-      </p>
+      <PageHeader
+        title={venue.name}
+        meta={
+          <>
+            <VenueStatusBadge status={venue.status} archived={Boolean(venue.archivedAt)} />
+            <span>
+              {venue.category} · {venue.timeZone} · {venue.currency}
+            </span>
+          </>
+        }
+      />
       <VenueNav venueId={venue.id} archived={Boolean(venue.archivedAt)} />
       {children}
     </>

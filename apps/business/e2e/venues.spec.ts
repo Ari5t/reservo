@@ -169,6 +169,23 @@ test.describe('moderation status', () => {
   });
 });
 
+test.describe('sections', () => {
+  const tab = (page: Page, name: string) =>
+    page.getByRole('navigation', { name: 'Venue' }).getByRole('link', { name });
+
+  test('the current one is marked', async ({ page }) => {
+    await signIn(page, `/venues/${ids.lisbon}/schedule`);
+    await expect(tab(page, 'Schedule')).toHaveAttribute('aria-current', 'page');
+    await expect(tab(page, 'Overview')).not.toHaveAttribute('aria-current');
+  });
+
+  test('an archived venue offers no widget', async ({ page }) => {
+    await signIn(page, `/venues/${ids.archived}`);
+    await expect(tab(page, 'Courts')).toBeVisible();
+    await expect(tab(page, 'Widget')).toHaveCount(0);
+  });
+});
+
 test.describe('what is missing', () => {
   test('a new venue lists all three with links', async ({ page }) => {
     await signIn(page, `/venues/${ids.porto}`);
@@ -180,13 +197,14 @@ test.describe('what is missing', () => {
     ] as const) {
       await expect(page.getByRole('link', { name })).toHaveAttribute('href', href);
     }
+    await expect(page.getByText('Before clients can book')).toBeVisible();
     await expectNoA11yViolations(page);
   });
 
   test('a complete venue lists nothing', async ({ page }) => {
     await signIn(page, `/venues/${ids.lisbon}`);
     await expect(page.getByRole('heading', { name: 'Details' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Before clients can book' })).toHaveCount(0);
+    await expect(page.getByText('Before clients can book')).toHaveCount(0);
   });
 });
 

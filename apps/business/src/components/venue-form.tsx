@@ -29,7 +29,7 @@ export function VenueForm({ venue, timeZones = [] }: VenueFormProps) {
     venue && !categories.includes(venue.category) ? [...categories, venue.category] : categories;
 
   return (
-    <form action={form.formAction} className="flex max-w-sm flex-col gap-4" noValidate>
+    <form action={form.formAction} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="idempotencyKey" value={form.idempotencyKey} />
       <FormError error={form.error} />
       <TextField
@@ -65,12 +65,9 @@ export function VenueForm({ venue, timeZones = [] }: VenueFormProps) {
             name="timeZone"
             defaultSelectedKey={form.value('timeZone', browserZone)}
             options={zones.map((zone) => ({ key: zone, label: zone }))}
+            isInvalid={form.invalid('timeZone')}
+            errorMessage={t('timeZoneError')}
           />
-          {form.invalid('timeZone') && (
-            <p role="alert" className="m-0 text-danger">
-              {t('timeZoneError')}
-            </p>
-          )}
           <Select
             key={`currency-${form.n}`}
             label={t('currency')}
@@ -81,10 +78,12 @@ export function VenueForm({ venue, timeZones = [] }: VenueFormProps) {
           <p className="m-0 text-sm text-muted">{t('fixedLater')}</p>
         </>
       )}
-      <Button type="submit" isPending={form.pending}>
-        {venue ? t('save') : t('create')}
-      </Button>
-      {venue && <Saved when={form.saved} />}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" isPending={form.pending}>
+          {venue ? t('save') : t('create')}
+        </Button>
+        {venue && <Saved when={form.saved} />}
+      </div>
     </form>
   );
 }

@@ -18,7 +18,7 @@ export function ResubmitVenue({ venueId, offered }: { venueId: string; offered: 
     {},
   );
   return (
-    <form action={formAction} className="mb-6 flex flex-col items-start gap-3">
+    <form action={formAction} className="flex flex-col items-start gap-3 empty:hidden">
       <FormError error={state.error} />
       {offered && (
         <Button type="submit" isPending={pending}>
