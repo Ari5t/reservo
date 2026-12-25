@@ -1,0 +1,9 @@
+.tooltip {
+  max-width: 16rem;
+  padding: var(--sol-space-1) var(--sol-space-2);
+  border-radius: var(--sol-radius-sm);
+  background: var(--sol-color-text);
+  color: var(--sol-color-bg);
+  box-shadow: var(--sol-shadow-sm);
+  font: 400 0.75rem/1rem var(--sol-font-family);
+}

@@ -35,3 +35,5 @@ export { Table, type TableColumn, type TableProps, type TableRow } from './table
 export { Pagination, type PageLink, type PaginationProps } from './pagination/Pagination';
 export { Stat, type StatProps } from './stat/Stat';
 export { EmptyState, type EmptyStateProps } from './empty-state/EmptyState';
+export { Alert, type AlertProps } from './alert/Alert';
+export { Tooltip, type TooltipProps } from './tooltip/Tooltip';
