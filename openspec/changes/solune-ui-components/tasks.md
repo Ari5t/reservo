@@ -12,12 +12,12 @@ Each component task means: `src/<name>/` with the component, its CSS Module and 
 
 ## 2. Inputs
 
-- [ ] 2.1 `TextArea` on RAC `TextField` and `TextArea`. Play step: Invalid text.
-- [ ] 2.2 `TimeField` with `hourCycle`, sized to its content. Play steps: Type a time, Two fields in a row; stories for the 12 and 24 hour clock, invalid and disabled.
-- [ ] 2.3 `DatePicker` with the kit's `Calendar` in the popup. Play steps: Pick from the popup, Typed date before the minimum.
-- [ ] 2.4 `Switch`. Play step: Toggle by keyboard; stories for on, off and disabled.
-- [ ] 2.5 `IconButton` with a required `label`. Play step: Named by its label; stories for each variant and size.
-- [ ] 2.6 A story with a `TextField`, a `Select` and a `DatePicker` in one row. Play step: Mixed row.
+- [x] 2.1 `TextArea` on RAC `TextField` and `TextArea`. Play step: Invalid text.
+- [x] 2.2 `TimeField` with `hourCycle`, sized to its content. Play steps: Type a time, Two fields in a row; stories for the 12 and 24 hour clock, invalid and disabled.
+- [x] 2.3 `DatePicker` with the kit's `Calendar` in the popup. Play steps: Pick from the popup, Typed date before the minimum.
+- [x] 2.4 `Switch`. Play step: Toggle by keyboard; stories for on, off and disabled.
+- [x] 2.5 `IconButton` with a required `label`. Play step: Named by its label; stories for each variant and size.
+- [x] 2.6 A story with a `TextField`, a `Select` and a `DatePicker` in one row. Play step: Mixed row.
 
 ## 3. Navigation
 

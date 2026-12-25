@@ -1,0 +1,51 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sol-space-2);
+  color: var(--sol-color-text);
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
+  cursor: pointer;
+}
+
+.track {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0 2px;
+  border: 1.5px solid var(--sol-color-border-strong);
+  border-radius: var(--sol-radius-full);
+  background: var(--sol-color-surface);
+}
+
+.thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--sol-radius-full);
+  background: var(--sol-color-border-strong);
+}
+
+.switch[data-selected] .track {
+  border-color: var(--sol-color-accent);
+  background: var(--sol-color-accent);
+}
+
+.switch[data-selected] .thumb {
+  margin-left: auto;
+  background: var(--sol-color-accent-text);
+}
+
+.switch[data-focus-visible] .track {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.switch[data-disabled] {
+  color: var(--sol-color-text-muted);
+  cursor: not-allowed;
+}
+
+.switch[data-disabled] .track {
+  opacity: 0.6;
+}

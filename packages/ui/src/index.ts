@@ -22,3 +22,8 @@ export {
   type ToastContentProps,
   type ToastRegionProps,
 } from './toast/Toast';
+export { TextArea, type TextAreaProps } from './text-area/TextArea';
+export { TimeField, type TimeFieldProps } from './time-field/TimeField';
+export { DatePicker, type DatePickerProps } from './date-picker/DatePicker';
+export { Switch, type SwitchProps } from './switch/Switch';
+export { IconButton, type IconButtonProps } from './icon-button/IconButton';

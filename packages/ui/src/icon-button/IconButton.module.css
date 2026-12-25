@@ -1,0 +1,9 @@
+/* Square: the height comes from the button size. */
+.icon {
+  aspect-ratio: 1;
+  padding: 0;
+}
+
+.glyph {
+  display: flex;
+}

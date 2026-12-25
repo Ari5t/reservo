@@ -52,3 +52,33 @@
   color: var(--sol-color-danger);
   font: 400 0.75rem/1rem var(--sol-font-family);
 }
+
+/* Segmented date and time inputs (TimeField, DatePicker). */
+.segments {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.box[data-focus-within] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.segment {
+  padding: 0 1px;
+  border-radius: var(--sol-radius-sm);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  caret-color: transparent;
+}
+
+.segment[data-placeholder] {
+  color: var(--sol-color-text-muted);
+}
+
+.segment[data-focused] {
+  background: var(--sol-color-accent);
+  color: var(--sol-color-accent-text);
+}
