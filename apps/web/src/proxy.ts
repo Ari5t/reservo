@@ -20,6 +20,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function embed(request: NextRequest): Promise<NextResponse> {
   const { pathname, searchParams } = request.nextUrl;
   const venueId = pathname.split('/')[2] ?? '';
+  // The session cookies come along when the framing site is on Reservo's own domain.
+  request.headers.delete('cookie');
   const origins = UUID.test(venueId) ? await embedOrigins(venueId, request.headers) : undefined;
   const { businessUrl } = getConfig();
 

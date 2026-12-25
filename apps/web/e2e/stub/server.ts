@@ -207,6 +207,7 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
 
   if (state.down) return req.socket.destroy();
   log.push({
+    ...(req.headers.authorization && { authorized: true as const }),
     method,
     path,
     query: Object.fromEntries(url.searchParams),

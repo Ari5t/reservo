@@ -5,6 +5,7 @@ import { HoldCountdown } from '../../../../components/hold-countdown';
 import { Card } from '../../../../components/solune';
 import { PaymentForm } from '../../../../components/payment-form';
 import { PaymentPending } from '../../../../components/payment-pending';
+import { WidgetHold } from '../../../../components/widget-hold';
 import { getConfig } from '../../../../config';
 import { getBooking, getPayment } from '../../../../server/data';
 import { unwrap } from '@reservo/web-session/server';
@@ -28,6 +29,7 @@ export default async function PayPage({ params }: { params: Promise<{ id: string
 
   return (
     <>
+      <WidgetHold venueId={booking.venueId} bookingId={id} />
       <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">{t('title')}</h1>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <Card>

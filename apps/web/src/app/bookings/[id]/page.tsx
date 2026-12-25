@@ -28,9 +28,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <Card>
         <BookingSummary booking={booking} venue={venue} />
       </Card>
-      {booking.status === 'confirmed' && (
-        <WidgetReturn venueId={booking.venueId} bookingId={booking.id} />
-      )}
+      {booking.status === 'confirmed' && <WidgetReturn bookingId={booking.id} />}
       {waiting && (
         <div className="mt-6" role="status">
           <p className="mt-0">{t('waiting')}</p>

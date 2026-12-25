@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoA11yViolations, requestsTo, resetStub, setStub, STUB } from './helpers.ts';
+import {
+  confirmedBooking,
+  expectNoA11yViolations,
+  requestsTo,
+  resetStub,
+  setStub,
+  STUB,
+} from './helpers.ts';
 import { defaultVenues, ids, lisbonInstant } from './stub/fixtures.ts';
 
 /** The business's website is on another site than the app. */
@@ -233,6 +240,18 @@ test.describe('return', () => {
     await expect.poll(() => booked(page)).toEqual([id]);
     await page.waitForTimeout(2000);
     expect(await booked(page)).toEqual([id]);
+  });
+
+  test('an older booking opened in the popup is not reported', async ({ page }) => {
+    const { popup } = await holdFromWidget(page);
+    const old = '99999999-9999-4999-8999-999999999999';
+    await setStub({ bookings: [confirmedBooking(old, { venueId: ids.lisbonPadel })] });
+    await popup.goto(`${app}/bookings/${old}`);
+    await expect(popup.getByText('Confirmed')).toBeVisible();
+    await popup.waitForTimeout(2000);
+    expect(popup.isClosed()).toBe(false);
+    await expect(popup.getByRole('link', { name: 'Back to the site' })).toHaveCount(0);
+    expect(await booked(page)).toEqual([]);
   });
 
   test('without the host page the popup stays and offers the way back', async ({ page }) => {

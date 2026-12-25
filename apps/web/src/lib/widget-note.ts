@@ -2,7 +2,7 @@
 export interface WidgetNote {
   venueId: string;
   origin: string;
-  /** The booking being returned, once there is one. */
+  /** The booking last taken to payment in this tab: the only one to report back. */
   bookingId?: string;
 }
 

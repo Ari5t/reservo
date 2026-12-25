@@ -10,6 +10,8 @@ export interface LogEntry {
   query: Record<string, string>;
   idempotencyKey?: string;
   forwardedFor?: string;
+  /** Present when the request carried a token. */
+  authorized?: true;
   body?: unknown;
 }
 

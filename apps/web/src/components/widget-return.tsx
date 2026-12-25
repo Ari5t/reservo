@@ -11,14 +11,14 @@ const ANSWER_MS = 1500;
  * On a confirmed booking of a tab that came from a widget: tell the widget and close. When nothing
  * answers (the host page is gone, or a payment page cut the link), offer the way back.
  */
-export function WidgetReturn({ venueId, bookingId }: { venueId: string; bookingId: string }) {
+export function WidgetReturn({ bookingId }: { bookingId: string }) {
   const t = useTranslations('widget');
   const [back, setBack] = useState<string>();
 
   useEffect(() => {
     const note = readNote();
-    if (note?.venueId !== venueId || (note.bookingId && note.bookingId !== bookingId)) return;
-    writeNote({ ...note, bookingId });
+    // An older booking opened in this tab is not the one the widget waits for.
+    if (note?.bookingId !== bookingId) return;
     const opener = window.opener as Window | null;
     const timer = setTimeout(() => setBack(note.origin), opener ? ANSWER_MS : 0);
     const receive = (event: MessageEvent) => {
@@ -35,7 +35,7 @@ export function WidgetReturn({ venueId, bookingId }: { venueId: string; bookingI
       clearTimeout(timer);
       window.removeEventListener('message', receive);
     };
-  }, [venueId, bookingId]);
+  }, [bookingId]);
 
   if (!back) return null;
   return (

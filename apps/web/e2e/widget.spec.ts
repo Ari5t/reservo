@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoA11yViolations, requestsTo, resetStub, setStub } from './helpers.ts';
+import { expectNoA11yViolations, requestsTo, resetStub, setStub, stubLog } from './helpers.ts';
 import { defaultVenues, ids, lisbonInstant } from './stub/fixtures.ts';
 
 test.beforeEach(resetStub);
@@ -43,13 +43,17 @@ test.describe('framing', () => {
     expect(await header(page, widget('booking'))).toBe(nobody);
   });
 
-  test('has no site header and refreshes no session', async ({ page, context }) => {
-    await context.addCookies([
-      { name: 'reservo_refresh', value: 'rt-seed', domain: 'localhost', path: '/' },
-    ]);
+  test('has no site header and uses no session', async ({ page, context, baseURL }) => {
+    const url = baseURL!;
+    await context.addCookies([{ name: 'rs_rt', value: 'rt-seed', url }]);
     await page.goto(widget('booking'));
     await expect(page.getByRole('navigation')).toHaveCount(0);
     expect(await requestsTo('POST', '/auth/refresh')).toHaveLength(0);
+
+    await context.addCookies([{ name: 'rs_at', value: 'at-seed', url }]);
+    await page.goto(widget('booking'));
+    await expect(page.getByRole('radio', { name: 'Court 1' })).toBeVisible();
+    expect((await stubLog()).filter((e) => e.authorized)).toEqual([]);
   });
 });
 
@@ -129,6 +133,13 @@ test.describe('booking block', () => {
     await expect(book).toBeEnabled();
     await expectNoA11yViolations(page);
     expect(await context.cookies()).toEqual([]);
+  });
+
+  test('fits a phone without scrolling sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(widget('booking'));
+    await expect(page.getByRole('option').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 
   test('works by keyboard alone', async ({ page }) => {
