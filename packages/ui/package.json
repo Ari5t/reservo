@@ -1,6 +1,6 @@
 {
   "name": "solune-ui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Accessible React components on React Aria Components, with light and dark themes.",
   "license": "MIT",
   "repository": {
