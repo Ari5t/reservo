@@ -34,6 +34,7 @@
 - [x] 6.2 Write the phase 2 gate run (D9) and run it on the real local stack after `db:migrate`, with Stripe in test mode. Verify that it passes, and record in this task what ran and what was left behind. If the Stripe keys or the webhook listener are missing, record how far it got instead.
   - Ran on 2026-12-25: `db:migrate` for Auth, Catalog, Booking, Payments and Notifications, then all six services, the three apps (`next start`) and `stripe listen` with the test keys from `.env`. `pnpm --filter @reservo/web test:stack` passed (1 test, 12 s), paid with Stripe's test card. `WEB_URL` is not in the local `.env`, so it was passed to the business and admin apps when starting them.
   - Left behind, including the runs made while writing the test: 7 `tmp-gate-` owners, 6 `tmp-gate-` clients, 6 active `tmp-gate-` venues, 1 confirmed booking and 5 held ones that expire when Booking next runs, and their test-mode Payment Intents in Stripe.
+  - Run again after the review fixes, on the same stack: passed (1 test, 14 s). It left one more `tmp-gate-` owner, client and active venue with a confirmed booking.
 
 ## Workflow follow-up
 
