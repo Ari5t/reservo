@@ -43,7 +43,7 @@ Each component task means: `src/<name>/` with the component, its CSS Module and 
 - [x] 6.1 `src/examples/Console.stories.tsx`: one page made of `AppShell`, `NavTabs`, `Alert`, `Stat`, `Table`, `Menu` and `Pagination` with neutral sample content, at a wide and a 375 px viewport, not exported. Verify both stories pass the a11y check.
 - [x] 6.2 Run `packages/ui/visual/docker.sh update`, look through the changed images and commit them alone. Existing baselines may change only for `Select` and `Calendar`. Verify `packages/ui/visual/docker.sh` passes.
 - [x] 6.3 Update the component list in `packages/ui/README.md` (it also misses `Tabs`), `packages/ui/CLAUDE.md` (shared field styles, internal icons, no function props in parts that server components render) and the kit scope in `docs/architecture.md`; add a minor changeset. Verify `pnpm format:check` passes.
-- [ ] 6.4 Verify the apps are unaffected: `pnpm turbo run lint typecheck test build` and `test:integration` for `@reservo/web`, `@reservo/business` and `@reservo/admin`.
+- [x] 6.4 Verify the apps are unaffected: `pnpm turbo run lint typecheck test build` and `test:integration` for `@reservo/web`, `@reservo/business` and `@reservo/admin`.
 
 ## Workflow follow-up
 
