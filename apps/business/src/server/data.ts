@@ -18,6 +18,9 @@ export type Booking = Json<'/owner/venues/{venueId}/bookings', 'get', 200>['item
 
 export const listVenues = () => callGateway((api) => api.GET('/owner/venues'));
 
+export const getEmbedOrigins = (venueId: string) =>
+  callGateway((api) => api.GET('/venues/{venueId}/embed', { params: { path: { venueId } } }));
+
 export const getStats = (days: '7' | '30' | '90') =>
   callGateway((api) => api.GET('/owner/stats', { params: { query: { days } } }));
 

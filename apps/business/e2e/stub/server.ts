@@ -3,6 +3,7 @@
 // the DTOs of @reservo/contracts to every body and refuses what Catalog refuses.
 import {
   bookingCancelDto,
+  embedOriginsDto,
   exceptionCreateDto,
   openingHoursDto,
   pricingRuleCreateDto,
@@ -172,7 +173,7 @@ function auth(path: string, body: unknown): Reply {
   return [200, issueTokens(account)];
 }
 
-const toVenue = ({ ownerId: _ownerId, ...venue }: StubVenue): Venue => venue;
+const toVenue = ({ ownerId: _ownerId, embedOrigins: _embed, ...venue }: StubVenue): Venue => venue;
 const now = () => new Date().toISOString();
 
 const byTime = (a: { start: string }, b: { start: string }) =>
@@ -194,6 +195,10 @@ function change(venue: StubVenue, method: string, parts: string[], body: unknown
     venue.status = 'pending';
     venue.statusReason = null;
     return [200, toVenue(venue)];
+  }
+  if (kind === 'embed') {
+    if (method === 'PUT') venue.embedOrigins = valid(embedOriginsDto, body).origins;
+    return [200, { origins: venue.embedOrigins ?? [] }];
   }
   if (kind === 'opening-hours') {
     const dto = valid(openingHoursDto, body);

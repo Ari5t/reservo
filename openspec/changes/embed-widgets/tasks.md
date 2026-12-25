@@ -21,8 +21,8 @@
 
 ## 4. Business app
 
-- [ ] 4.1 The "Widget" page with the list of websites (D8). Extend the stub gateway. Verify unit tests of turning lines into origins, and end-to-end tests for every scenario of "Websites for the widget", an archived venue, someone else's venue, and a session lost before saving.
-- [ ] 4.2 The builder with preview, snippet and "Copy" (D8). Verify end-to-end tests for every scenario of "Widget builder", and that the copied text is the snippet shown.
+- [x] 4.1 The "Widget" page with the list of websites (D8). Extend the stub gateway. Verify unit tests of turning lines into origins, and end-to-end tests for every scenario of "Websites for the widget", an archived venue, someone else's venue, and a session lost before saving.
+- [x] 4.2 The builder with preview, snippet and "Copy" (D8). Verify end-to-end tests for every scenario of "Widget builder", and that the copied text is the snippet shown.
 
 ## 5. Docs
 

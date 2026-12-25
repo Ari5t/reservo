@@ -10,7 +10,7 @@ type Body<P extends keyof paths, M extends keyof paths[P], S extends number> = p
 export type Venue = Body<'/owner/venues/{venueId}', 'get', 200>;
 export type Booking = Body<'/owner/venues/{venueId}/bookings', 'get', 200>['items'][number];
 export type Tokens = Body<'/auth/login', 'post', 200>;
-export type StubVenue = Venue & { ownerId: string };
+export type StubVenue = Venue & { ownerId: string; embedOrigins?: string[] };
 
 export interface Account {
   id: string;
