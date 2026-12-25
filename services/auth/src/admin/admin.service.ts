@@ -8,9 +8,11 @@ import {
   type StaffAccountJson,
   type StaffListJson,
   staffRoles,
+  type StatsQuery,
+  type UserStatsJson,
 } from '@reservo/contracts';
 import { newEvent, type PgExecutor } from '@reservo/messaging';
-import { and, asc, desc, eq, ilike, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, isNotNull, type SQL, sql } from 'drizzle-orm';
 import { revokeSessions } from '../auth/revoke-sessions.js';
 import { DB, type Database } from '../db/database.module.js';
 import { type User, users } from '../db/schema.js';
@@ -46,6 +48,22 @@ export class AdminService {
     private readonly users: UsersService,
     @Inject(EVENT_RECORDER) private readonly record: EventRecorder,
   ) {}
+
+  /** Client and owner accounts as of now; `registered` counts those created in the period. */
+  async stats({ days }: StatsQuery): Promise<UserStatsJson> {
+    const since = new Date(Date.now() - days * 86_400_000);
+    const count = (filter: SQL) => sql`count(*) filter (where ${filter})`.mapWith(Number);
+    const [row] = await this.db
+      .select({
+        clients: count(eq(users.role, 'client')),
+        owners: count(eq(users.role, 'owner')),
+        blocked: count(isNotNull(users.blockedAt)),
+        registered: count(gte(users.createdAt, since)),
+      })
+      .from(users)
+      .where(inArray(users.role, ['client', 'owner']));
+    return row!;
+  }
 
   async createStaff(
     actor: User,

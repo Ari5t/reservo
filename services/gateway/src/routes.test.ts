@@ -139,3 +139,17 @@ test('cancellation routes go to Booking: the owner one for owners, staff ones fo
   }
   expect(matchRoute(routes, 'GET', '/admin/venues/v1')?.upstream).toBe('catalog');
 });
+
+test('statistics: the platform ones come from four services, the owner ones from Booking', () => {
+  expect(matchRoute(routes, 'GET', '/admin/stats')).toMatchObject({
+    upstream: { users: 'auth', venues: 'catalog', bookings: 'booking', payments: 'payments' },
+    access: ['superadmin', 'admin', 'moderator'],
+  });
+  expect(matchRoute(routes, 'GET', '/owner/stats')).toMatchObject({
+    upstream: 'booking',
+    access: ['owner'],
+  });
+  expect(routes.filter((r) => typeof r.upstream !== 'string').map((r) => r.path)).toEqual([
+    '/admin/stats',
+  ]);
+});

@@ -25,6 +25,10 @@ import {
   paymentQuery,
   logoutDto,
   openingHoursDto,
+  ownerStatsJson,
+  platformStatsJson,
+  staffRoles,
+  statsQuery,
   ownerVenueListJson,
   pricingRuleCreateDto,
   pricingRuleJson,
@@ -61,7 +65,8 @@ export interface Route {
   method: HttpMethod;
   /** URLPattern pathname syntax, e.g. `/bookings/:id`. Forwarded to the upstream as is. */
   path: string;
-  upstream: Upstream;
+  /** A map names the parts of an aggregated answer and the service each comes from. */
+  upstream: Upstream | Readonly<Record<string, Upstream>>;
   /** `public`, or the roles allowed (a valid access token is then required). */
   access: 'public' | readonly UserRole[];
   /** Accepts `Idempotency-Key`. Never set on routes whose responses carry credentials. */
@@ -510,6 +515,36 @@ const adminRoutes: Route[] = [
   decision('restore', 'Make a suspended venue public again', ADMINS),
 ];
 
+const statsRoutes: Route[] = [
+  {
+    method: 'GET',
+    path: '/admin/stats',
+    upstream: { users: 'auth', venues: 'catalog', bookings: 'booking', payments: 'payments' },
+    access: staffRoles,
+    summary: 'Platform statistics; a part is null when its service cannot give it',
+    tag: 'admin',
+    query: statsQuery,
+    responses: {
+      200: { description: 'The statistics of each service', schema: platformStatsJson },
+      400: { description: 'Unsupported period' },
+    },
+  },
+  {
+    method: 'GET',
+    path: '/owner/stats',
+    upstream: 'booking',
+    access: OWNER,
+    summary: "Bookings and revenue of the owner's venues",
+    tag: 'booking',
+    query: statsQuery,
+    responses: {
+      200: { description: 'Every venue of the caller', schema: ownerStatsJson },
+      400: { description: 'Unsupported period' },
+      503: { description: 'Catalog could not list the venues' },
+    },
+  },
+];
+
 /** Every public route. Anything not listed here is 404 at the gateway. */
 export const routes: readonly Route[] = [
   {
@@ -587,6 +622,7 @@ export const routes: readonly Route[] = [
   ...bookingRoutes,
   ...venueCancelRoutes,
   ...paymentRoutes,
+  ...statsRoutes,
 ];
 
 /** Finds the route for a method and path (query string ignored). */

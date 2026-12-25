@@ -16,6 +16,7 @@ export async function SiteHeader() {
           { href: '/staff', label: t('staff') },
         ]
       : []),
+    { href: '/stats', label: t('stats') },
   ];
   return (
     <header className="border-b border-border">
@@ -26,7 +27,7 @@ export async function SiteHeader() {
         <span className="font-display text-2xl font-semibold">{t('brand')}</span>
         {/* Anyone else signs out from the forbidden page. */}
         {isStaff(role) && (
-          <ul className="m-0 flex list-none items-center gap-4 p-0">
+          <ul className="m-0 flex list-none flex-wrap items-center gap-4 p-0">
             {links.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-muted hover:text-text">

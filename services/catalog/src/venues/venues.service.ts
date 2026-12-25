@@ -25,9 +25,11 @@ import {
   type VenueJson,
   type VenueListJson,
   type VenueListQuery,
+  type VenueStatsJson,
+  venueStatuses,
   type VenueUpdateDto,
 } from '@reservo/contracts';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { EXCLUSION_VIOLATION, pgCode, UNIQUE_VIOLATION } from '../common/pg-errors.js';
 import { DB, type Database, type Tx } from '../db/database.module.js';
 import {
@@ -118,6 +120,18 @@ export class VenuesService {
     const venue = own && (await loadVenue(this.db, venueId, { public: false, now: this.clock() }));
     if (!venue) throw new NotFoundException();
     return venue;
+  }
+
+  /** Venues that are not archived, by moderation status. */
+  async statusCounts(): Promise<VenueStatsJson> {
+    const rows = await this.db
+      .select({ status: venues.status, n: count() })
+      .from(venues)
+      .where(isNull(venues.archivedAt))
+      .groupBy(venues.status);
+    const counts = Object.fromEntries(venueStatuses.map((status) => [status, 0]));
+    for (const { status, n } of rows) counts[status] = n;
+    return counts as VenueStatsJson;
   }
 
   async ownerVenues(ownerId: string): Promise<VenueJson[]> {

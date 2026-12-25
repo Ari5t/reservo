@@ -32,7 +32,7 @@ Decisions: ADR 0015 (separate apps), ADR 0016 (widgets), ADR 0017 (staff roles).
 - [x] `admin-app`: `apps/admin` for staff: sign-in, moderation queue, venues, users, staff management
 - [x] `business-app`: `apps/business` for owners: move `/dashboard` out of `apps/web`, manage venues, courts, services, pricing, hours and exceptions, resubmit after rejection
 - [x] `owner-cancel`: owner and admin cancel a booking with a reason; full refund; email to the client; admin bulk cancel of a venue's future bookings
-- [ ] `platform-stats`: `GET /admin/stats` in Auth, Catalog, Booking and Payments, aggregated by the gateway; dashboards in the admin and business apps (owner sees only their venues)
+- [x] `platform-stats`: `GET /admin/stats` in Auth, Catalog, Booking and Payments, aggregated by the gateway; dashboards in the admin and business apps (owner sees only their venues)
 - [ ] `embed-widgets`: `/embed` in `apps/web`, `embed.js` loader, `booking`, `availability` and `button` blocks, booking in a popup on Reservo, domain allowlist with `frame-ancestors`, theme settings and snippet builder in the business app
 
 Gate: a Playwright run of the whole path. An owner signs up and creates a venue, a moderator approves it, the owner embeds the widget on a page from another origin, a client books and pays through the popup, and the booking shows in the admin and owner stats.

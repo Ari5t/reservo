@@ -18,6 +18,8 @@ import { RateLimiter } from './rate-limit.js';
 import { matchRoute, type Route, type Upstream } from './routes.js';
 import { CONFIG, REDIS, ROUTES } from './tokens.js';
 
+const PART_TIMEOUT_MS = 5_000;
+
 /** The whole request path through the gateway, in order (see design.md, decision 1). */
 @Injectable()
 export class GatewayService {
@@ -59,17 +61,25 @@ export class GatewayService {
     const claims = await this.access.check(route, req.headers.authorization);
     if (claims) await this.limiter.hit('user', claims.sub);
 
-    const send = (idempotencyKey?: string) =>
-      this.upstreamLimits[route.upstream].run(() =>
+    const call = (upstream: Upstream, timeoutMs: number, idempotencyKey?: string) =>
+      this.upstreamLimits[upstream].run(() =>
         forward(
           req,
-          this.upstreams[route.upstream],
+          this.upstreams[upstream],
           correlation,
-          this.config.UPSTREAM_TIMEOUT_MS,
+          timeoutMs,
           idempotencyKey,
           route.forwardHeaders,
         ),
       );
+    const { upstream } = route;
+    if (typeof upstream !== 'string') {
+      // Shorter than a single upstream's, so one hanging service cannot use up the caller's time.
+      const timeoutMs = Math.min(PART_TIMEOUT_MS, this.config.UPSTREAM_TIMEOUT_MS);
+      return reply(res, await this.gather(upstream, (part) => call(part, timeoutMs)));
+    }
+    const send = (idempotencyKey?: string) =>
+      call(upstream, this.config.UPSTREAM_TIMEOUT_MS, idempotencyKey);
     const key = req.header('idempotency-key');
     if (!route.idempotent || req.method !== 'POST' || key === undefined) {
       return reply(res, await send());
@@ -113,6 +123,46 @@ export class GatewayService {
       () => undefined,
     );
     reply(res, response);
+  }
+
+  /**
+   * One object with every part's answer. A refusal (4xx) from any part wins; a part whose
+   * service is unreachable, slow, failing or not sending JSON is null.
+   */
+  private async gather(
+    parts: Readonly<Record<string, Upstream>>,
+    call: (upstream: Upstream) => Promise<ClientResponse>,
+  ): Promise<ClientResponse> {
+    const answers = await Promise.all(
+      Object.entries(parts).map(async ([part, upstream]) => {
+        let failure: string;
+        try {
+          const response = await call(upstream);
+          if (response.status >= 400 && response.status < 500) {
+            return { part, refusal: response, value: null };
+          }
+          if (response.status < 400) {
+            return { part, value: JSON.parse(response.body.toString('utf8')) as unknown };
+          }
+          failure = `status ${response.status}`;
+        } catch (error) {
+          if (!(error instanceof GatewayError || error instanceof SyntaxError)) throw error;
+          // The class only: a parse error quotes the body.
+          failure = error.name;
+        }
+        this.logger.warn(`no ${part} part from ${upstream}: ${failure}`);
+        return { part, value: null };
+      }),
+    );
+    const refused = answers.find((answer) => answer.refusal)?.refusal;
+    if (refused) return refused;
+    return {
+      status: HttpStatus.OK,
+      headers: { 'content-type': 'application/json; charset=utf-8' },
+      body: Buffer.from(
+        JSON.stringify(Object.fromEntries(answers.map(({ part, value }) => [part, value]))),
+      ),
+    };
   }
 
   /** Idempotency fails closed: without Redis a keyed request could run twice. */

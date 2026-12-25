@@ -169,7 +169,7 @@ The service listens on `http://localhost:3001`. The seed creates `client@reservo
 | `POST /admin/users/:id/block`      |                                           | `200` user                                                  |
 | `POST /admin/users/:id/unblock`    |                                           | `200` user                                                  |
 
-The `/admin/*` endpoints need a `superadmin` or `admin` token. A superadmin creates admins and moderators, an admin creates moderators. A blocked or deactivated account gets `403` `account-blocked` at login; a temporary password gets `403` `password-change-required` until it is changed.
+The `/admin/*` endpoints need a `superadmin` or `admin` token, except `GET /admin/stats`, which also takes a `moderator`. A superadmin creates admins and moderators, an admin creates moderators. A blocked or deactivated account gets `403` `account-blocked` at login; a temporary password gets `403` `password-change-required` until it is changed.
 
 Each client or owner registration publishes `user.registered` to the `reservo.events` exchange in RabbitMQ; blocking and unblocking publish `user.blocked` and `user.unblocked`.
 

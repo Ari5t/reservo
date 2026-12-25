@@ -5,7 +5,7 @@ import { AUTH_PUBLIC_KEY, BearerAuthGuard } from '@reservo/nest-auth';
 import { pinoHttpCorrelation } from '@reservo/observability';
 import { LoggerModule } from 'nestjs-pino';
 import { BookingEventsService } from './payments/booking-events.service.js';
-import { PaymentsController } from './payments/payments.controller.js';
+import { AdminStatsController, PaymentsController } from './payments/payments.controller.js';
 import { PaymentsService } from './payments/payments.service.js';
 import { ProblemFilter } from './common/problem.js';
 import type { PaymentsConfig } from './config.js';
@@ -74,7 +74,7 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [PaymentsController],
+      controllers: [PaymentsController, AdminStatsController],
       providers: [
         BearerAuthGuard,
         PaymentsService,

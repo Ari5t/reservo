@@ -20,12 +20,16 @@ import {
   createStaffDto,
   type StaffAccountJson,
   type StaffListJson,
+  staffRoles,
+  type StatsQuery,
+  statsQuery,
+  type UserStatsJson,
 } from '@reservo/contracts';
 import { z } from 'zod';
 import { BearerAuthGuard } from '../auth/bearer-auth.guard.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import { AdminService } from './admin.service.js';
-import { StaffGuard, type StaffRequest } from './staff.guard.js';
+import { StaffGuard, type StaffRequest, StaffRoles } from './staff.guard.js';
 
 /** A malformed id names nothing: 404, like an unknown one. */
 const uuid: PipeTransform<string, string> = {
@@ -39,6 +43,12 @@ const uuid: PipeTransform<string, string> = {
 @UseGuards(BearerAuthGuard, StaffGuard)
 export class AdminController {
   constructor(private readonly admin: AdminService) {}
+
+  @Get('stats')
+  @StaffRoles(staffRoles)
+  stats(@Query(new ZodValidationPipe(statsQuery)) query: StatsQuery): Promise<UserStatsJson> {
+    return this.admin.stats(query);
+  }
 
   @Post('staff')
   createStaff(

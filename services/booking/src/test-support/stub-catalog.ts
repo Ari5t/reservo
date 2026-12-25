@@ -15,11 +15,13 @@ export class StubCatalog {
   /** Every request path and query seen, newest last. */
   readonly requests: string[] = [];
   private answer: (req: IncomingMessage) => StubAnswer = () => ({ status: 200, body: slots([]) });
-  private readonly owners = new Map<string, string>();
+  private readonly owners = new Map<string, { ownerId: string; venue: object }>();
   private ownerOverride: StubAnswer | undefined;
   private readonly server: Server = createServer((req, res) => {
     this.requests.push(req.url ?? '');
-    const answer = req.url?.startsWith('/owner/venues/') ? this.ownerAnswer(req) : this.answer(req);
+    const answer = /^\/owner\/venues(\/|$)/.test(req.url ?? '')
+      ? this.ownerAnswer(req)
+      : this.answer(req);
     if (answer.hang) return;
     const reply = () => {
       res.writeHead(answer.status, { 'content-type': 'application/json' });
@@ -45,8 +47,8 @@ export class StubCatalog {
   }
 
   /** Venue `venueId` belongs to the user `ownerId`; any other caller gets 404, as Catalog does. */
-  own(venueId: string, ownerId: string): void {
-    this.owners.set(venueId, ownerId);
+  own(venueId: string, ownerId: string, name = 'Venue', extra: object = {}): void {
+    this.owners.set(venueId, { ownerId, venue: { id: venueId, name, ...extra } });
   }
 
   /** Answer every owner-venue call with this, whoever asks. Pass nothing to go back to `own`. */
@@ -72,7 +74,11 @@ export class StubCatalog {
         return undefined;
       }
     })();
-    return venueId && sub && this.owners.get(venueId) === sub
+    if (!venueId) {
+      const items = [...this.owners.values()].filter((o) => o.ownerId === sub).map((o) => o.venue);
+      return { status: 200, body: { items } };
+    }
+    return sub && this.owners.get(venueId)?.ownerId === sub
       ? { status: 200, body: { id: venueId } }
       : { status: 404 };
   }

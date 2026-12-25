@@ -23,6 +23,11 @@ export async function SiteHeader() {
               </Link>
             </li>
             <li>
+              <Link href="/stats" className="text-muted hover:text-text">
+                {t('stats')}
+              </Link>
+            </li>
+            <li>
               <form action={signOutAction}>
                 <Button type="submit" variant="secondary">
                   {t('signOut')}

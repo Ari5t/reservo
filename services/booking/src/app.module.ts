@@ -8,6 +8,8 @@ import { CatalogClient } from './catalog/catalog-client.js';
 import { BookingsController } from './bookings/bookings.controller.js';
 import { OwnerBookingsController } from './bookings/owner-bookings.controller.js';
 import { StaffBookingsController } from './bookings/staff-bookings.controller.js';
+import { OwnerStatsController, StaffStatsController } from './bookings/stats.controller.js';
+import { StatsService } from './bookings/stats.service.js';
 import { ExpiryWorker } from './bookings/expiry-worker.js';
 import { BookingsService } from './bookings/bookings.service.js';
 import { PaymentEventsService } from './bookings/payment-events.service.js';
@@ -72,10 +74,17 @@ export class AppModule {
         },
         DatabaseModule,
       ],
-      controllers: [BookingsController, OwnerBookingsController, StaffBookingsController],
+      controllers: [
+        BookingsController,
+        OwnerBookingsController,
+        StaffBookingsController,
+        OwnerStatsController,
+        StaffStatsController,
+      ],
       providers: [
         BearerAuthGuard,
         BookingsService,
+        StatsService,
         { provide: CatalogClient, useFactory: () => new CatalogClient(config.CATALOG_URL) },
         { provide: APP_FILTER, useClass: ProblemFilter },
         ...(background ? [OutboxRelayService, ExpiryWorker, PaymentEventsService] : []),

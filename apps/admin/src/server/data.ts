@@ -55,4 +55,7 @@ export const listUsers = (query: {
     }),
   );
 
+export const getStats = (days: '7' | '30' | '90') =>
+  callGateway((api) => api.GET('/admin/stats', { params: { query: { days } } }));
+
 export const listStaff = () => callGateway((api) => api.GET('/admin/staff'));
