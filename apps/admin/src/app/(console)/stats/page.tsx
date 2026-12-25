@@ -35,7 +35,7 @@ export default async function StatsPage({
           <p className="mb-0">{t('unavailable')}</p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">{t(`${id}Note`, { days })}</p>
+            <p className="mb-3 mt-1 text-sm text-muted">{t(`${id}Note`, { days })}</p>
             {body}
           </>
         )}
