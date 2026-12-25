@@ -2,7 +2,7 @@
 
 ## 1. Contracts
 
-- [ ] 1.1 Add the `days` query schema and the schemas of the four staff parts, the aggregated answer with nullable parts, and the owner answer (D2, D3, D4, D6). Verify unit tests: `days` missing gives 30, `7`, `30` and `90` parse to numbers, `365`, `0` and an unknown parameter fail naming the field.
+- [x] 1.1 Add the `days` query schema and the schemas of the four staff parts, the aggregated answer with nullable parts, and the owner answer (D2, D3, D4, D6). Verify unit tests: `days` missing gives 30, `7`, `30` and `90` parse to numbers, `365`, `0` and an unknown parameter fail naming the field.
 
 ## 2. Services
 
