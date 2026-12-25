@@ -14,8 +14,8 @@
 
 ## 3. Gateway
 
-- [ ] 3.1 Let a route name several upstreams and combine their answers (D4). Verify integration tests for every scenario of "Platform statistics route" and "Partial platform statistics", a part with a body that is not JSON, and that one request counts once against the user limit. Shorten the part timeout in the test of the hanging service rather than waiting 5 seconds.
-- [ ] 3.2 Add the two routes and regenerate the OpenAPI document and `packages/api-client`. Verify tests for both scenarios of "Owner statistics route", every role on both routes, that existing `/admin/*` routes keep their upstream, and that the committed-copy check passes.
+- [x] 3.1 Let a route name several upstreams and combine their answers (D4). Verify integration tests for every scenario of "Platform statistics route" and "Partial platform statistics", a part with a body that is not JSON, and that one request counts once against the user limit. Shorten the part timeout in the test of the hanging service rather than waiting 5 seconds.
+- [x] 3.2 Add the two routes and regenerate the OpenAPI document and `packages/api-client`. Verify tests for both scenarios of "Owner statistics route", every role on both routes, that existing `/admin/*` routes keep their upstream, and that the committed-copy check passes.
 
 ## 4. Apps
 
