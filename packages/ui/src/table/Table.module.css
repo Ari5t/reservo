@@ -1,0 +1,65 @@
+.frame {
+  position: relative;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--sol-color-border);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text);
+}
+
+.frame:focus-visible {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
+  text-align: left;
+}
+
+.caption {
+  padding: var(--sol-space-3);
+  color: var(--sol-color-text-muted);
+  text-align: left;
+}
+
+.header,
+.cell {
+  padding: var(--sol-space-2) var(--sol-space-3);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.header {
+  border-bottom: 1px solid var(--sol-color-border-strong);
+  color: var(--sol-color-text-muted);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+  white-space: nowrap;
+}
+
+.cell {
+  height: 2rem;
+  border-top: 1px solid var(--sol-color-border);
+  font-weight: 400;
+}
+
+.row:hover {
+  background: var(--sol-color-surface-sunken);
+}
+
+.end {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

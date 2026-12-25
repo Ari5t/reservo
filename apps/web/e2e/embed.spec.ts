@@ -228,7 +228,8 @@ test.describe('return', () => {
   /** As Stripe's return does: the booking page, where the stub confirms after one read. */
   async function pay(popup: Page, id: string) {
     await setStub({ confirmAfterReads: { [id]: 1 } });
-    await popup.goto(`${app}/bookings/${id}`);
+    // The page may close itself while it loads, and then `goto` has no response to return.
+    await popup.evaluate((url) => window.location.assign(url), `${app}/bookings/${id}`);
   }
 
   test('the popup closes, the widget says so and the host page hears once', async ({ page }) => {

@@ -1,0 +1,50 @@
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sol-space-2);
+  padding-right: var(--sol-space-1);
+}
+
+.input {
+  flex: 1;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sol-radius-sm);
+  background: transparent;
+  color: var(--sol-color-text-muted);
+  cursor: pointer;
+  outline: none;
+}
+
+.button[data-hovered] {
+  background: var(--sol-color-surface-sunken);
+  color: var(--sol-color-text);
+}
+
+.button[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}
+
+.button[data-disabled] {
+  cursor: not-allowed;
+}
+
+/* The calendar brings its own border and surface. */
+.popover {
+  border-radius: var(--sol-radius-lg);
+  box-shadow: var(--sol-shadow-md);
+}
+
+.dialog {
+  outline: none;
+}

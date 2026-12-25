@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Select } from './Select';
 
 const options = [
@@ -22,7 +22,7 @@ export const Default: Story = {
     expect(trigger).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     const body = within(document.body);
-    expect(await body.findByRole('listbox')).toBeVisible();
+    await waitFor(() => expect(body.getByRole('listbox')).toBeVisible());
     await userEvent.keyboard('{ArrowDown}');
     await userEvent.keyboard('{Enter}');
     expect(args.onSelectionChange).toHaveBeenCalledWith('tennis');
@@ -42,3 +42,21 @@ export const WithDisabledOption: Story = {
 };
 
 export const Disabled: Story = { args: { isDisabled: true } };
+
+export const WithDescription: Story = {
+  args: { description: 'Sets how the venue is listed' },
+  play: async ({ canvasElement }) => {
+    expect(within(canvasElement).getByRole('button')).toHaveAccessibleDescription(
+      'Sets how the venue is listed',
+    );
+  },
+};
+
+export const Invalid: Story = {
+  args: { isInvalid: true, isRequired: true, errorMessage: 'Choose a category' },
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement);
+    expect(root.getByText('Choose a category')).toBeVisible();
+    expect(root.getByRole('button')).toHaveAccessibleDescription(/Choose a category/);
+  },
+};

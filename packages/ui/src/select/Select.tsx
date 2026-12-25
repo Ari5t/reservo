@@ -1,13 +1,17 @@
 import type { Key } from 'react-aria-components';
 import {
   Button,
+  FieldError,
   Label,
   ListBox,
   ListBoxItem,
   Popover,
   Select as AriaSelect,
   SelectValue,
+  Text,
 } from 'react-aria-components';
+import { Check, ChevronDown } from '../icons';
+import field from '../field/Field.module.css';
 import styles from './Select.module.css';
 
 export interface SelectOption {
@@ -25,21 +29,39 @@ export interface SelectProps {
   onSelectionChange?: (key: Key | null) => void;
   isDisabled?: boolean;
   name?: string;
+  description?: string;
+  /** Shown, and linked to the control, when the field is invalid. */
+  errorMessage?: string;
+  isInvalid?: boolean;
+  isRequired?: boolean;
 }
 
-export function Select({ label, options, placeholder, ...props }: SelectProps) {
+export function Select({
+  label,
+  options,
+  placeholder,
+  description,
+  errorMessage,
+  ...props
+}: SelectProps) {
   return (
     <AriaSelect
       {...props}
       placeholder={placeholder}
       disabledKeys={options.filter((o) => o.isDisabled).map((o) => o.key)}
-      className={styles['select']}
+      className={`${field['field']} ${field['wide']}`}
     >
-      <Label className={styles['label']}>{label}</Label>
-      <Button className={styles['trigger']}>
+      <Label className={field['label']}>{label}</Label>
+      <Button className={`${field['box']} ${styles['trigger']}`}>
         <SelectValue />
-        <span aria-hidden="true">▾</span>
+        <ChevronDown />
       </Button>
+      {description && (
+        <Text slot="description" className={field['description']}>
+          {description}
+        </Text>
+      )}
+      <FieldError className={field['error']}>{errorMessage}</FieldError>
       <Popover className={styles['popover']}>
         <ListBox className={styles['list']}>
           {options.map((o) => (
@@ -47,7 +69,7 @@ export function Select({ label, options, placeholder, ...props }: SelectProps) {
               {({ isSelected }) => (
                 <>
                   {o.label}
-                  {isSelected && <span aria-hidden="true">✓</span>}
+                  {isSelected && <Check />}
                 </>
               )}
             </ListBoxItem>

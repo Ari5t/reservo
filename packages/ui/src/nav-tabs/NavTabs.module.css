@@ -1,0 +1,41 @@
+.nav {
+  min-width: 0;
+  border-bottom: 1px solid var(--sol-color-border);
+}
+
+.list {
+  display: flex;
+  gap: var(--sol-space-1);
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 var(--sol-space-3);
+  border-bottom: 2px solid transparent;
+  color: var(--sol-color-text-muted);
+  font: 500 0.875rem/1.25rem var(--sol-font-family);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tab[data-hovered] {
+  color: var(--sol-color-text);
+}
+
+.tab[aria-current='page'] {
+  border-bottom-color: var(--sol-color-accent);
+  color: var(--sol-color-text);
+}
+
+/* Inside the scrolling row an outer ring would be clipped. */
+.tab[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: calc(var(--sol-focus-ring-width) * -1);
+}

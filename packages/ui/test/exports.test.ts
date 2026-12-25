@@ -17,14 +17,30 @@ const components = [
   'Tabs',
   'Toast',
   'Skeleton',
+  'TextArea',
+  'TimeField',
+  'DatePicker',
+  'Switch',
+  'IconButton',
+  'Link',
+  'NavTabs',
+  'Menu',
+  'AppShell',
+  'Table',
+  'Pagination',
+  'Stat',
+  'EmptyState',
+  'Alert',
+  'Tooltip',
 ];
 // `Toast` is exported as the region component and the queue that feeds it.
 const names = [...components.filter((n) => n !== 'Toast'), 'ToastRegion', 'toastQueue'];
 
-test('built entry exports the fourteen components', async () => {
+// Exact equality also proves the drawn icons stay internal.
+test('built entry exports the twenty-nine components', async () => {
   const entry = await import('solune-ui');
   expect(Object.keys(entry).sort()).toEqual([...names].sort());
-  expect(components).toHaveLength(14);
+  expect(components).toHaveLength(29);
   expect(JSON.stringify(Object.keys(entry))).not.toContain('UNSTABLE_');
 });
 

@@ -1,0 +1,33 @@
+.link {
+  border-radius: var(--sol-radius-sm);
+  cursor: pointer;
+}
+
+.inline {
+  color: var(--sol-color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.inline[data-hovered] {
+  color: var(--sol-color-accent-hover);
+}
+
+.quiet {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+}
+
+.quiet[data-hovered] {
+  text-decoration: underline;
+}
+
+.button {
+  text-decoration: none;
+}
+
+.link[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: var(--sol-focus-ring-offset);
+}

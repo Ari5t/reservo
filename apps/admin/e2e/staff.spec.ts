@@ -79,7 +79,7 @@ test('an admin may deactivate and create moderators only', async ({ page }) => {
   await expect(row(page, 'admin@reservo.local').getByRole('button')).toHaveCount(0);
   await expect(row(page, 'gone@reservo.local').getByRole('button')).toHaveCount(0);
   await roleSelect(page).click();
-  await expect(page.getByRole('option')).toHaveText(['Moderator✓']);
+  await expect(page.getByRole('option')).toHaveText(['Moderator']);
 });
 
 test('an admin deactivates a moderator after confirming', async ({ page }) => {

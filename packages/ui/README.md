@@ -17,7 +17,14 @@ import 'solune-ui/styles.css';
 
 Apps import only the `solune-ui` entry and `solune-ui/styles.css`; deep imports are refused by the exports map. `react` and `react-dom` 19 are peer dependencies.
 
-Components: `Button`, `TextField`, `Select`, `Checkbox`, `ChipGroup`, `DateStrip`, `Calendar`, `TimeSlotGrid`, `Card`, `Badge`, `Dialog`, `ToastRegion` (with `toastQueue`) and `Skeleton`.
+Components:
+
+- Actions and navigation: `Button`, `IconButton`, `Link`, `Menu`, `NavTabs`, `Tabs`, `AppShell`.
+- Input: `TextField`, `TextArea`, `Select`, `Checkbox`, `Switch`, `ChipGroup`, `TimeField`, `DatePicker`, `DateStrip`, `Calendar`, `TimeSlotGrid`.
+- Data: `Table`, `Pagination`, `Stat`, `EmptyState`, `Card`, `Badge`.
+- Feedback: `Alert`, `Tooltip`, `Dialog`, `ToastRegion` (with `toastQueue`), `Skeleton`.
+
+`Link`, `NavTabs` and `AppShell` items are React Aria links: mount React Aria's `RouterProvider` for client-side navigation.
 
 ## Fonts
 

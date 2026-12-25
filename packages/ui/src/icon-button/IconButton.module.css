@@ -1,0 +1,11 @@
+/* Square: the height comes from the button size. */
+.icon {
+  aspect-ratio: 1;
+  padding: 0;
+  /* Only the kit's ring, on [data-focus-visible]; not the browser's after focus is restored. */
+  outline: none;
+}
+
+.glyph {
+  display: flex;
+}

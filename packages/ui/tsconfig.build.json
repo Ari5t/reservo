@@ -12,6 +12,7 @@
     "src/build-entry.ts",
     "src/tokens/TokenTable.tsx",
     "src/**/*.stories.tsx",
+    "src/viewport.ts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx"
   ]

@@ -1,0 +1,9 @@
+/* As wide as the time or the label; a longer description or error wraps inside that. */
+.time {
+  width: min-content;
+  min-width: 6rem;
+}
+
+.label {
+  white-space: nowrap;
+}

@@ -1,0 +1,7 @@
+/* The height follows `rows`, so it overrides the one control height. */
+.textarea {
+  height: auto;
+  padding-top: var(--sol-space-2);
+  padding-bottom: var(--sol-space-2);
+  resize: vertical;
+}
