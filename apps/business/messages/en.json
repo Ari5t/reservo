@@ -7,7 +7,10 @@
     "brand": "Reservo for business",
     "venues": "Venues",
     "stats": "Statistics",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "menu": "Menu",
+    "closeMenu": "Close",
+    "skip": "Skip to content"
   },
   "auth": {
     "signInTitle": "Sign in to manage your venues",
@@ -171,12 +174,15 @@
     "editLabel": "Edit {name}",
     "editTitle": "Edit {name}",
     "save": "Save",
-    "cancel": "Cancel",
     "archive": "Archive",
     "archiveLabel": "Archive {name}",
     "archiveTitle": "Archive {name}?",
     "archiveBody": "This cannot be undone. Existing bookings stay.",
-    "archiveConfirm": "Archive court"
+    "archiveConfirm": "Archive court",
+    "added": "Court added.",
+    "saved": "Court saved.",
+    "actions": "Actions",
+    "location": "Location"
   },
   "services": {
     "title": "Services",
@@ -185,14 +191,18 @@
     "noCourts": "A service runs on a court. Add one first.",
     "courtsLink": "Go to courts",
     "summary": "{minutes} min · {players, plural, one {# player} other {# players}} · {price}",
-    "courtList": "Courts: {courts}",
     "none": "none",
-    "edit": "Details",
     "archive": "Archive service",
     "archiveTitle": "Archive {name}?",
     "archiveBody": "This cannot be undone. Existing bookings stay.",
     "archiveConfirm": "Archive",
-    "archived": "This service is archived and cannot be changed."
+    "archived": "This service is archived and cannot be changed.",
+    "name": "Name",
+    "duration": "Duration",
+    "players": "Players",
+    "price": "Price",
+    "courts": "Courts",
+    "minutes": "{minutes} min"
   },
   "serviceForm": {
     "name": "Name",
@@ -223,8 +233,11 @@
     "price": "Price, {currency}",
     "priceError": "Enter a price such as 36",
     "add": "Add peak price",
-    "rule": "{days}, {start}–{end}: {price}",
-    "removeLabel": "Remove the peak price for {days}, {start}–{end}"
+    "removeLabel": "Remove the peak price for {days}, {start}–{end}",
+    "added": "Peak price added.",
+    "hours": "Hours",
+    "priceColumn": "Price",
+    "actions": "Actions"
   },
   "intervals": {
     "from": "From",
@@ -245,7 +258,9 @@
       "time": "Enter both times",
       "order": "Each interval must end after it starts",
       "overlap": "Intervals must not overlap"
-    }
+    },
+    "copy": "Copy Monday to all days",
+    "copied": "Monday's hours were copied to every day. Save to keep them."
   },
   "exceptions": {
     "title": "Closures and special hours",
@@ -259,7 +274,10 @@
     "special": "Special hours",
     "intervalsError": "Enter at least one interval that ends after it starts, without overlaps",
     "add": "Add exception",
-    "removeLabel": "Remove the exception of {date} for {target}"
+    "removeLabel": "Remove the exception of {date} for {target}",
+    "added": "Exception added.",
+    "hours": "Hours",
+    "actions": "Actions"
   },
   "bookingStatus": {
     "held": "Awaiting payment",
@@ -305,5 +323,9 @@
     "noRevenue": "No revenue",
     "empty": "You have no venues yet.",
     "new": "New venue"
+  },
+  "toasts": {
+    "region": "Notifications",
+    "close": "Close"
   }
 }

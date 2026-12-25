@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useActionState, useState } from 'react';
 import { loginAction, registerAction, type AuthState } from '../server/auth-actions';
-import { Button, TextField } from './solune';
+import { Alert, Button, TextField } from './solune';
 
 export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next: string }) {
   const t = useTranslations('auth');
@@ -26,17 +26,13 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next: str
   const other = mode === 'login' ? 'register' : 'login';
 
   return (
-    <div className="mx-auto max-w-sm">
+    <>
       <h1 className="mb-4 mt-0 font-display text-4xl font-semibold">
         {mode === 'login' ? t('signInTitle') : t('signUpTitle')}
       </h1>
       <form action={formAction} className="flex flex-col gap-4" noValidate>
         <input type="hidden" name="next" value={next} />
-        {pageError && (
-          <p role="alert" className="m-0 text-danger">
-            {pageError}
-          </p>
-        )}
+        {pageError && <Alert tone="danger">{pageError}</Alert>}
         <TextField
           key={`email-${answers}`}
           label={t('email')}
@@ -71,6 +67,6 @@ export function AuthForm({ mode, next }: { mode: 'login' | 'register'; next: str
           {mode === 'login' ? t('signUp') : t('signIn')}
         </Link>
       </p>
-    </div>
+    </>
   );
 }

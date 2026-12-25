@@ -28,13 +28,12 @@
     line-height: var(--sol-line-height);
   }
 
-  /* Prose links are underlined; links in the header and in cards opt out. */
+  /* Prose links are underlined; links in cards opt out. */
   a {
     color: var(--sol-color-accent);
     text-decoration: underline;
   }
 
-  header a,
   [data-card-link] {
     text-decoration: none;
   }
