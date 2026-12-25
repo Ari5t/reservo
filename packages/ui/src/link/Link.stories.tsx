@@ -48,3 +48,13 @@ export const AppRouter: Story = {
     expect(navigate).toHaveBeenCalledWith('/venues', undefined);
   },
 };
+
+export const KeepTheScrollPosition: Story = {
+  args: { href: '/list', routerOptions: { scroll: false }, children: 'Load more' },
+  decorators: AppRouter.decorators!,
+  play: async ({ canvasElement }) => {
+    navigate.mockClear();
+    await userEvent.click(within(canvasElement).getByRole('link'));
+    expect(navigate).toHaveBeenCalledWith('/list', { scroll: false });
+  },
+};

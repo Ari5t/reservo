@@ -18,8 +18,10 @@ export interface TableRow {
 }
 
 export interface TableProps {
-  /** Visible, and names the table. */
+  /** Names the table. */
   caption: string;
+  /** Keeps the caption for assistive technology only, for example under a heading that says the same. */
+  isCaptionHidden?: boolean;
   columns: TableColumn[];
   rows: TableRow[];
   /** Shown instead of the table when there are no rows. */
@@ -27,7 +29,7 @@ export interface TableProps {
 }
 
 // A native table from plain data, not React Aria's grid, so server components can render it (ADR 0020).
-export function Table({ caption, columns, rows, empty }: TableProps) {
+export function Table({ caption, isCaptionHidden, columns, rows, empty }: TableProps) {
   const captionId = useId();
   if (rows.length === 0) return <>{empty}</>;
   const end = (column: TableColumn) => (column.align === 'end' ? styles['end'] : '');
@@ -35,7 +37,7 @@ export function Table({ caption, columns, rows, empty }: TableProps) {
     // Focusable so a wide table can be scrolled by keyboard.
     <div role="region" aria-labelledby={captionId} tabIndex={0} className={styles['frame']}>
       <table className={styles['table']}>
-        <caption id={captionId} className={styles['caption']}>
+        <caption id={captionId} className={styles[isCaptionHidden ? 'hidden' : 'caption']}>
           {caption}
         </caption>
         <thead>
