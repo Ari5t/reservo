@@ -35,6 +35,7 @@ Set in `.env` (see `.env.example`); the web app validates them when it starts an
 ```bash
 pnpm --filter @reservo/web test               # unit tests (Jest)
 pnpm --filter @reservo/web test:integration   # builds, then Playwright against a stub gateway
+pnpm --filter @reservo/web test:stack         # the phase 2 gate on the running local stack, see the root README
 pnpm --filter @reservo/web build
 ```
 

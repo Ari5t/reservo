@@ -371,3 +371,17 @@ The gateway SHALL forward `GET /owner/stats` to Booking for the role `owner` onl
 
 - **WHEN** an admin calls `GET /owner/stats`
 - **THEN** the response is `403` and Booking receives no request
+
+### Requirement: Embedding routes
+
+The gateway SHALL forward `GET /venues/{venueId}/embed` to Catalog as a public route and `PUT /venues/{venueId}/embed` to Catalog for the role `owner` only.
+
+#### Scenario: Anonymous read
+
+- **WHEN** a client without a token calls `GET /venues/{venueId}/embed`
+- **THEN** the response is Catalog's answer
+
+#### Scenario: Change by another role
+
+- **WHEN** a client or an admin calls `PUT /venues/{venueId}/embed`
+- **THEN** the response is `403` and Catalog receives no request

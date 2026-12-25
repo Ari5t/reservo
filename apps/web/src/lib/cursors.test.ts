@@ -19,4 +19,7 @@ describe('withParams', () => {
       '/?category=padel&cursors=a%2Cb',
     );
   });
+  it('extends a path that already has a query', () => {
+    expect(withParams('/w?theme=dark', { court: 'c' })).toBe('/w?theme=dark&court=c');
+  });
 });

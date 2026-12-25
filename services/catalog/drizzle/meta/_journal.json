@@ -15,6 +15,13 @@
       "when": 1798022349127,
       "tag": "0001_venue_status",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798181960719,
+      "tag": "0002_venue_embed_origins",
+      "breakpoints": true
     }
   ]
 }

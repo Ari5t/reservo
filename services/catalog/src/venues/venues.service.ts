@@ -9,6 +9,8 @@ import {
   type AdminVenueJson,
   type AdminVenueListJson,
   type AdminVenueListQuery,
+  type EmbedOriginsDto,
+  type EmbedOriginsJson,
   type ExceptionCreateDto,
   type ExceptionJson,
   type OpeningHoursDto,
@@ -108,6 +110,15 @@ export class VenuesService {
 
   async publicVenue(venueId: string): Promise<VenueJson> {
     const venue = await loadVenue(this.db, venueId, { public: true, now: this.clock() });
+    if (!venue) throw new NotFoundException();
+    return venue;
+  }
+
+  async embedOrigins(venueId: string): Promise<EmbedOriginsJson> {
+    const [venue] = await this.db
+      .select({ origins: venues.embedOrigins })
+      .from(venues)
+      .where(eq(venues.id, venueId));
     if (!venue) throw new NotFoundException();
     return venue;
   }
@@ -258,6 +269,17 @@ export class VenuesService {
         .where(eq(venues.id, venueId)),
     );
     return this.ownerVenue(ownerId, venueId);
+  }
+
+  async setEmbedOrigins(
+    ownerId: string,
+    venueId: string,
+    dto: EmbedOriginsDto,
+  ): Promise<EmbedOriginsJson> {
+    await this.changes.apply(ownerId, venueId, (tx) =>
+      tx.update(venues).set({ embedOrigins: dto.origins }).where(eq(venues.id, venueId)),
+    );
+    return dto;
   }
 
   // ---- Resources ----

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Card } from '../../../components/solune';
 import { BookingSummary } from '../../../components/booking-summary';
 import { Poller } from '../../../components/poller';
+import { WidgetReturn } from '../../../components/widget-return';
 import { getBooking } from '../../../server/data';
 import { unwrap } from '@reservo/web-session/server';
 import { venueOf } from '../../../server/venue-lookup';
@@ -27,6 +28,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
       <Card>
         <BookingSummary booking={booking} venue={venue} />
       </Card>
+      {booking.status === 'confirmed' && <WidgetReturn bookingId={booking.id} />}
       {waiting && (
         <div className="mt-6" role="status">
           <p className="mt-0">{t('waiting')}</p>

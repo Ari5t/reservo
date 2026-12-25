@@ -126,6 +126,18 @@
     "reason": "Reason: {reason}",
     "refund": "Any payment is refunded in full."
   },
+  "widget": {
+    "unavailable": "Booking is temporarily unavailable",
+    "nextSlots": "Next free slots",
+    "noUpcoming": "No free slots in the next 14 days.",
+    "bookNow": "Book now",
+    "book": "Book",
+    "bookSlot": "Book {court}, {date}, {time}",
+    "openInTab": "Open the booking in a new tab",
+    "booked": "Your booking is confirmed.",
+    "opening": "Opening Reservo…",
+    "back": "Back to the site"
+  },
   "toast": {
     "region": "Notifications",
     "close": "Close"

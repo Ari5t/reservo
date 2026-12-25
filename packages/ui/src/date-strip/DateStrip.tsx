@@ -55,7 +55,7 @@ export function DateStrip({
         selectedKeys={value ? [value.toString()] : undefined}
         onSelectionChange={onSelectionChange}
         className={styles['days']}
-        style={{ gridTemplateColumns: `repeat(${days}, minmax(3.25rem, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${days}, minmax(0, 1fr))` }}
       >
         {items.map((d) => {
           const instant = d.toDate('UTC');

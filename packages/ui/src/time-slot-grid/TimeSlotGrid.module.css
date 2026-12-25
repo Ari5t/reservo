@@ -2,7 +2,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr));
   gap: var(--sol-space-2);
-  min-width: 20rem;
   outline: none;
 }
 

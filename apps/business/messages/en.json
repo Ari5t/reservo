@@ -76,7 +76,46 @@
     "courts": "Courts",
     "services": "Services",
     "schedule": "Schedule",
-    "bookings": "Bookings"
+    "bookings": "Bookings",
+    "widget": "Widget"
+  },
+  "widget": {
+    "websites": "Websites",
+    "websitesLabel": "Websites that may show the widget, one per line",
+    "websitesHelp": "www. and other subdomains are listed separately. Without a website the widget is shown nowhere.",
+    "badLine": "\u201c{line}\u201d is not a valid website. Use an address such as https://club.example.",
+    "tooMany": "List at most {max} websites.",
+    "save": "Save websites",
+    "builder": "Your widget",
+    "inReview": "Visitors see the widget only after the venue is approved.",
+    "block": "Block",
+    "blocks": {
+      "booking": "Booking",
+      "availability": "Next free slots",
+      "button": "Button"
+    },
+    "theme": "Theme",
+    "themes": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "corners": "Corners",
+    "radii": {
+      "square": "Square",
+      "soft": "Soft",
+      "round": "Round"
+    },
+    "accent": "Accent color",
+    "accentHelp": "Written as #rrggbb. Leave empty for the default.",
+    "accentFormat": "Write the color as #rrggbb.",
+    "tooLight": "This color is too light to read on the light theme.",
+    "tooDark": "This color is too dark to read on the dark theme.",
+    "snippet": "Snippet",
+    "snippetHelp": "Paste it where the widget should appear on your website.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the snippet and copy it yourself.",
+    "preview": "Preview"
   },
   "venueForm": {
     "name": "Name",

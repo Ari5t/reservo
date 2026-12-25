@@ -8,9 +8,10 @@
     "build": "next build",
     "start": "next start --port ${WEB_PORT:-3100}",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc && tsc -p e2e",
+    "typecheck": "next typegen && tsc && tsc -p e2e && tsc -p e2e-stack",
     "test": "jest",
-    "test:integration": "next build && playwright test"
+    "test:integration": "next build && playwright test",
+    "test:stack": "playwright test -c e2e-stack/playwright.config.ts"
   },
   "dependencies": {
     "@internationalized/date": "catalog:",

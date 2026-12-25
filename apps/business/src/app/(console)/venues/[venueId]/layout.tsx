@@ -20,7 +20,7 @@ export default async function VenueLayout({ params, children }: Props & { childr
           {venue.category} · {venue.timeZone} · {venue.currency}
         </span>
       </p>
-      <VenueNav venueId={venue.id} />
+      <VenueNav venueId={venue.id} archived={Boolean(venue.archivedAt)} />
       {children}
     </>
   );

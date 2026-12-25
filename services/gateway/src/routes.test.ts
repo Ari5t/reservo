@@ -153,3 +153,14 @@ test('statistics: the platform ones come from four services, the owner ones from
     '/admin/stats',
   ]);
 });
+
+test('the embedding list is read by anyone and changed by owners only', () => {
+  expect(matchRoute(routes, 'GET', '/venues/v1/embed')).toMatchObject({
+    upstream: 'catalog',
+    access: 'public',
+  });
+  expect(matchRoute(routes, 'PUT', '/venues/v1/embed')).toMatchObject({
+    upstream: 'catalog',
+    access: ['owner'],
+  });
+});

@@ -74,7 +74,7 @@ flowchart TB
 The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 
 - **Phase 1, booking core: done.** Auth, gateway, Catalog, Booking, Payments, Notifications, Solune UI on npm, the web booking flow, a read-only owner bookings list, and the k6 gate.
-- **Phase 2, platform admin, business app, widgets: in progress.** Staff roles, the admin app and the business app are done.
+- **Phase 2, platform admin, business app, widgets: done.** Staff roles and venue moderation, the admin and business apps, cancellation by the venue, statistics and embeddable widgets. The gate run is described below.
   - Staff roles (`superadmin`, `admin`, `moderator`) and venue moderation: owners sign up themselves, new venues wait for approval, staff can suspend venues and block users ([ADR 0017](docs/adr/0017-staff-roles.md)).
   - Separate apps: `apps/business` for owners (venues, courts, pricing, schedules, bookings, cancellation with full refund) and `apps/admin` for staff ([ADR 0015](docs/adr/0015-separate-business-and-admin-apps.md)).
   - Statistics for the platform and for each owner: bookings, revenue, refunds, moderation queue, top venues.
@@ -82,6 +82,35 @@ The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
   - Gate: one Playwright run from owner sign-up through moderation and an embedded booking to the stats.
 - **Phase 3, MCP + RAG.** An MCP server published to npm with the booking tools and `search_docs`, and hybrid retrieval (pgvector + full-text) over venue policies with hit rate@5 evals.
 - **Later.** A support agent with handoff, natural-language search, reviews and their analytics, two-factor sign-in for staff, the Ukrainian locale, restaurants and barbershops.
+
+## Embeddable widgets
+
+A venue's owner lists their websites on the "Widget" page of the business app, chooses a block and a look there, and pastes the snippet into a page:
+
+```html
+<script
+  src="https://reservo.example/embed.js"
+  data-venue="VENUE_ID"
+  data-block="booking"
+  data-theme="light"
+  data-radius="soft"
+></script>
+```
+
+`data-block` is `booking`, `availability` or `button`; `data-accent="#rrggbb"` is optional. The widget appears after the tag and sizes itself. Sign-in and payment happen in a popup on Reservo; when a booking made there is confirmed, the widget's iframe dispatches a bubbling `reservo:booked` event:
+
+```js
+document.addEventListener('reservo:booked', (event) => console.log(event.detail.bookingId));
+```
+
+The phase gate runs the whole path on a running local stack with Stripe in test mode, from owner sign-up through moderation and an embedded booking to both statistics pages. It is not part of CI, and every run leaves new `tmp-` accounts and one venue behind:
+
+```bash
+# after each service's db:migrate
+pnpm --filter @reservo/web test:stack
+```
+
+Start all services, the three web apps and `stripe listen` first, as described below.
 
 ## Running locally
 
@@ -197,6 +226,7 @@ The service listens on `http://localhost:3002`. The seed logs in to Auth as `own
 | `GET /owner/venues`, `GET /owner/venues/:venueId`                                     | owner                        | `200` your venues, archived ones included                     |
 | `POST /venues`, `PATCH /venues/:venueId`, `POST …/archive`                            | owner                        | create, update, archive a venue                               |
 | `…/resources`, `…/services`, `PUT …/opening-hours`, `…/exceptions`, `…/pricing-rules` | owner                        | manage what belongs to a venue                                |
+| `GET /venues/:venueId/embed`, `PUT /venues/:venueId/embed`                            | public, owner                | the websites that may embed the venue                         |
 | `POST /venues/:venueId/resubmit`                                                      | owner                        | send a rejected venue back for review                         |
 | `GET /admin/venues?status=&limit=&cursor=`, `GET /admin/venues/:venueId`              | superadmin, admin, moderator | `200` venues of any status, oldest first                      |
 | `POST /admin/venues/:venueId/approve`, `POST /admin/venues/:venueId/reject`           | superadmin, admin, moderator | decide on a pending venue; reject takes `{ reason }`          |

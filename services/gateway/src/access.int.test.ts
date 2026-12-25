@@ -155,3 +155,18 @@ test('a client token on the Booking routes is forwarded to Booking', async () =>
     expect(stub.received.at(-1)).toMatchObject({ method: method.toUpperCase(), url: path });
   }
 });
+
+test('the embedding list is read without a token', async () => {
+  await request(gateway.url).get('/venues/v1/embed').expect(200);
+  expect(stub.received.map((r) => [r.method, r.url])).toEqual([['GET', '/venues/v1/embed']]);
+});
+
+test.each(userRoles)('%s changes the embedding list only as an owner', async (role) => {
+  const token = await signToken(gateway.privateKey, { role });
+  await request(gateway.url)
+    .put('/venues/v1/embed')
+    .set('authorization', `Bearer ${token}`)
+    .send({ origins: [] })
+    .expect(role === 'owner' ? 200 : 403);
+  expect(stub.received).toHaveLength(role === 'owner' ? 1 : 0);
+});

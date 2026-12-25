@@ -17,6 +17,10 @@ interface State {
   pageSize: number;
   /** Replaces the default slots of every availability answer. */
   slots: Slot[] | null;
+  /** The same, for one day; wins over `slots`. */
+  slotsByDate: Record<string, Slot[]>;
+  /** Venue id -> the websites that may embed it. */
+  embed: Record<string, string[]>;
   bookings: Booking[];
   bookingsPageSize: number;
   /** Delay before the hold answers, to let a test submit twice. */
@@ -43,6 +47,8 @@ const fresh = (): State => ({
   venues: defaultVenues(),
   pageSize: 12,
   slots: null,
+  slotsByDate: {},
+  embed: {},
   bookings: [],
   bookingsPageSize: 10,
   holdDelayMs: 0,
@@ -137,6 +143,7 @@ function availability(venue: Venue, query: URLSearchParams) {
   const resourceId = query.get('resourceId') ?? '';
   const date = query.get('from') ?? '';
   const slots =
+    state.slotsByDate[date] ??
     state.slots ??
     [18, 19].map((hour) => ({
       resourceId,
@@ -151,6 +158,29 @@ function availability(venue: Venue, query: URLSearchParams) {
     currency: venue.currency,
     slots,
   };
+}
+
+/**
+ * A business's own website, on another site than the app (`127.0.0.1` against `localhost`). Each
+ * `tag` parameter is one snippet, its `data-` attributes as a query string; `app` is Reservo.
+ */
+function hostPage(res: ServerResponse, query: URLSearchParams) {
+  const attribute = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+  const snippets = query.getAll('tag').map((tag) => {
+    const data = [...new URLSearchParams(tag)].map(
+      ([name, value]) => ` data-${name}="${attribute(value)}"`,
+    );
+    return `<p>Before</p><script src="${attribute(query.get('app') ?? '')}/embed.js"${data.join('')}></script>`;
+  });
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+  res.end(`<!doctype html><html lang="en"><title>Club</title><body style="width:640px">
+<h1>Padel at our club</h1>
+<script>
+window.booked = [];
+document.addEventListener('reservo:booked', (e) => window.booked.push(e.detail.bookingId));
+</script>
+${snippets.join('\n')}
+</body></html>`);
 }
 
 async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
@@ -173,8 +203,11 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
     return send(res, 204);
   }
 
+  if (path === '/__host') return hostPage(res, url.searchParams);
+
   if (state.down) return req.socket.destroy();
   log.push({
+    ...(req.headers.authorization && { authorized: true as const }),
     method,
     path,
     query: Object.fromEntries(url.searchParams),
@@ -251,10 +284,20 @@ async function route(req: IncomingMessage, res: ServerResponse, url: URL) {
       nextCursor,
     });
   }
+  const embedMatch = /^\/venues\/([^/]+)\/embed$/.exec(path);
+  if (method === 'GET' && embedMatch) {
+    if (!state.venues.some((v) => v.id === embedMatch[1])) {
+      return problem(res, 404, 'Venue not found');
+    }
+    return send(res, 200, { origins: state.embed[embedMatch[1] as string] ?? [] });
+  }
   const venueMatch = /^\/venues\/([^/]+)(\/availability)?$/.exec(path);
   if (method === 'GET' && venueMatch) {
     const venue = state.venues.find((v) => v.id === venueMatch[1]);
-    if (!venue) return problem(res, 404, 'Venue not found');
+    // Like Catalog, only an active venue is public.
+    if (!venue || venue.status !== 'active' || venue.archivedAt) {
+      return problem(res, 404, 'Venue not found');
+    }
     if (venueMatch[2]) return send(res, 200, availability(venue, url.searchParams));
     return send(res, 200, venue);
   }

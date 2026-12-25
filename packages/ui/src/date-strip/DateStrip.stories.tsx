@@ -7,6 +7,14 @@ import { DateStrip } from './DateStrip';
 const meta = {
   title: 'Components/DateStrip',
   component: DateStrip,
+  // It fills its container; the centered canvas would shrink it.
+  decorators: [
+    (Story) => (
+      <div style={{ width: '25.75rem' }}>
+        <Story />
+      </div>
+    ),
+  ],
   args: {
     label: 'Date',
     startDate: new CalendarDate(2027, 1, 14),
@@ -34,6 +42,20 @@ export const DayPastMaximum: Story = {
     await userEvent.click(day(canvasElement, '19'));
     expect(args.onChange).not.toHaveBeenCalled();
     expect(day(canvasElement, '19')).toBeDisabled();
+  },
+};
+
+export const OnAPhone: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ width: '18rem' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const strip = within(canvasElement).getByRole('radiogroup');
+    expect(strip.scrollWidth).toBeLessThanOrEqual(strip.clientWidth);
   },
 };
 

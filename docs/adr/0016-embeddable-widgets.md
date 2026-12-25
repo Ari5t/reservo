@@ -25,3 +25,13 @@ Businesses want to take bookings on their own website instead of sending visitor
   - Partitioned cookies (CHIPS) and sign-in inside the iframe: smoother, but needs `SameSite=None; Secure`, HTTPS in local development and a fallback for older browsers anyway.
   - A web component in the host page's DOM: needs CORS on the gateway and tokens in a foreign page's JavaScript.
   - Guest checkout without an account: breaks `bookings.user_id NOT NULL` and "My bookings"; a large domain change for later, if ever.
+
+## Update: widgets built (change `embed-widgets`)
+
+This section wins where it differs from the decision above.
+
+- **The list is public.** The web server reads it from `GET /venues/:venueId/embed` to build `frame-ancestors` and to choose the origin it posts to; the owner writes it with `PUT`. It holds only website origins, for a venue of any status, so a suspended venue's widget can still say that booking is unavailable. When the list cannot be read, no website may frame the widget.
+- **The popup talks to the iframe, not to the host page.** The popup and the iframe are both on Reservo, so the popup posts `reservo:booked` to its opener (the iframe) at Reservo's own origin and closes only after the iframe answers. The iframe then tells the host page, at the listed origin. Every receiver checks the message's origin and source window.
+- **"Back to the site" does not use the referrer.** It is offered when no answer arrives: it closes the window, else follows the embedding origin, which is kept in `sessionStorage` only if the venue lists it.
+- **Opening `/book` never holds a slot.** A `GET` can come from any link, so it only leads to sign-in or to the venue's page with the slot chosen. The hold still needs a button press.
+- **No language setting.** The widget is English only, so there is nothing to choose yet.

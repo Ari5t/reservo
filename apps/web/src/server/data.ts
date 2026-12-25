@@ -61,5 +61,14 @@ export const getAvailability = (
     }),
   );
 
+/** Every court's free slots of a service over a range of days. */
+export const getUpcoming = (
+  venueId: string,
+  query: { serviceId: string; from: string; to: string },
+) =>
+  callGateway((api) =>
+    api.GET('/venues/{venueId}/availability', { params: { path: { venueId }, query } }),
+  );
+
 export const getPayment = (bookingId: string) =>
   callGateway((api) => api.GET('/payments', { params: { query: { bookingId } } }));
