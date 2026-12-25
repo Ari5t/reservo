@@ -12,6 +12,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  type EmbedOriginsDto,
+  embedOriginsDto,
   type ExceptionCreateDto,
   exceptionCreateDto,
   type OpeningHoursDto,
@@ -69,6 +71,15 @@ export class OwnerVenuesController {
     @Body(new ZodValidationPipe(venueUpdateDto)) body: VenueUpdateDto,
   ) {
     return this.venues.updateVenue(req.auth.sub, venueId, body);
+  }
+
+  @Put('venues/:venueId/embed')
+  setEmbed(
+    @Req() req: AuthenticatedRequest,
+    @Param('venueId', idParam()) venueId: string,
+    @Body(new ZodValidationPipe(embedOriginsDto)) body: EmbedOriginsDto,
+  ) {
+    return this.venues.setEmbedOrigins(req.auth.sub, venueId, body);
   }
 
   @Post('venues/:venueId/resubmit')

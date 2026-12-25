@@ -2,8 +2,8 @@
 
 ## 1. Backend
 
-- [ ] 1.1 Contracts: the origin pattern, the list body and answer, the block, theme and radius values, and `accentFits` (D1, D3). Verify unit tests for every valid and invalid origin in the specs, 20 and 21 origins, duplicates, upper case, punycode, ports, and accents just above and below the limit in both themes; and a test that the backgrounds used match Solune's tokens.
-- [ ] 1.2 Catalog: the migration, `PUT` and `GET /venues/{id}/embed` (D1). Verify integration tests for every scenario of "Websites that may embed a venue" and "Public read of the embedding list", an archived and a new venue, and that the migration applies to a database with venues.
+- [x] 1.1 Contracts: the origin pattern, the list body and answer, the block, theme and radius values, and `accentFits` (D1, D3). Verify unit tests for every valid and invalid origin in the specs, 20 and 21 origins, duplicates, upper case, punycode, ports, and accents just above and below the limit in both themes; and a test that the backgrounds used match Solune's tokens.
+- [x] 1.2 Catalog: the migration, `PUT` and `GET /venues/{id}/embed` (D1). Verify integration tests for every scenario of "Websites that may embed a venue" and "Public read of the embedding list", an archived and a new venue, and that the migration applies to a database with venues.
 - [ ] 1.3 Gateway: the two routes, the OpenAPI document and `packages/api-client`. Verify tests for both scenarios of "Embedding routes" with every role, and that the committed-copy check passes.
 
 ## 2. Widget pages

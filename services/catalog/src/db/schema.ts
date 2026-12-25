@@ -32,6 +32,8 @@ export const venues = pgTable(
     timeZone: text('time_zone').notNull(),
     currency: text('currency').notNull(),
     attributes: attributes(),
+    /** Websites that may show the venue's widget (`frame-ancestors`); public through its own read. */
+    embedOrigins: text('embed_origins').array().notNull().default([]),
     /** Platform moderation; only `active` venues are public. Archiving is separate. */
     status: text('status', { enum: venueStatuses }).notNull().default('pending'),
     statusReason: text('status_reason'),

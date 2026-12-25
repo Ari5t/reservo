@@ -99,8 +99,13 @@ test('venues that predate moderation become active; later ones are pending', asy
     await insert();
     await runMigrations(url.toString());
     await insert();
-    const { rows } = await pool.query('SELECT status FROM venues ORDER BY created_at');
-    expect(rows).toEqual([{ status: 'active' }, { status: 'pending' }]);
+    const { rows } = await pool.query(
+      'SELECT status, embed_origins FROM venues ORDER BY created_at',
+    );
+    expect(rows).toEqual([
+      { status: 'active', embed_origins: [] },
+      { status: 'pending', embed_origins: [] },
+    ]);
   } finally {
     await pool.end();
     await rm(folder, { recursive: true, force: true });

@@ -18,4 +18,10 @@ export class PublicVenuesController {
   read(@Param('venueId', idParam()) venueId: string) {
     return this.venues.publicVenue(venueId);
   }
+
+  /** For a venue of any status: the public site decides framing before it shows anything. */
+  @Get(':venueId/embed')
+  embed(@Param('venueId', idParam()) venueId: string) {
+    return this.venues.embedOrigins(venueId);
+  }
 }
