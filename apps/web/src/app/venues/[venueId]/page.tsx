@@ -3,10 +3,8 @@ import { notFound } from 'next/navigation';
 import { SlotPicker } from '../../../components/slot-picker';
 import { CourtCover } from '../../../components/court-cover';
 import { withParams } from '../../../lib/cursors';
-import { dateWindow, resolveDate } from '../../../lib/dates';
-import { formatDate, formatMoney, formatTime } from '../../../lib/format';
-import { groupByPartOfDay, isPeak, resolveChoice } from '../../../lib/picker';
-import { getAvailability, getVenue } from '../../../server/data';
+import { getVenue } from '../../../server/data';
+import { slotChoice } from '../../../server/slot-choice';
 import { unwrap } from '@reservo/web-session/server';
 
 type Params = { venueId: string };
@@ -37,78 +35,23 @@ export default async function VenuePage({
   const venue = unwrap(await getVenue(venueId), path);
   if (venue.archivedAt) notFound();
 
-  const services = venue.services.filter((s) => !s.archivedAt);
-  const courts = venue.resources.filter((r) => !r.archivedAt);
-  const choice = resolveChoice(services, new Set(courts.map((c) => c.id)), {
-    service: query.service,
-    court: query.court,
-  });
-
-  let picker = null;
-  if (choice) {
-    const window = dateWindow(venue.timeZone);
-    const date = resolveDate(query.date, window);
-    const availability = unwrap(await getAvailability(venueId, { ...choice, date }), path);
-    const service = services.find((s) => s.id === choice.serviceId);
-    const tp = await getTranslations('picker');
-    const groups = groupByPartOfDay(availability.slots, venue.timeZone).map(({ part, slots }) => {
-      const items = slots.map((s) => ({
-        key: s.start,
-        label: formatTime(s.start, venue.timeZone),
-        secondary: formatMoney(s.price, availability.currency),
-        isPeak: service ? isPeak(s.price, service.basePrice) : false,
-      }));
-      return {
-        key: part,
-        label: tp(part),
-        ...(items.some((i) => i.isPeak) && { badge: tp('peak') }),
-        slots: items,
-      };
-    });
-    const chosen = availability.slots.find((s) => s.start === query.slot);
-    const selectedSlot = chosen?.start;
-    const courtsOfService = courts.filter((c) => service?.resourceIds.includes(c.id));
-    picker = (
-      <SlotPicker
-        venueId={venueId}
-        services={services.map((s) => ({
-          key: s.id,
-          label: t('serviceChip', {
-            name: s.name,
-            minutes: s.durationMinutes,
-            price: formatMoney(s.basePrice, venue.currency),
-          }),
-        }))}
-        courts={courtsOfService.map((c) => ({ key: c.id, label: c.name }))}
-        serviceId={choice.serviceId}
-        resourceId={choice.resourceId}
-        date={date}
-        minDate={window.min}
-        maxDate={window.max}
-        groups={groups}
-        {...(chosen && {
-          selectedSlot: chosen.start,
-          summary: {
-            court: courtsOfService.find((c) => c.id === choice.resourceId)?.name ?? '',
-            date: formatDate(chosen.start, venue.timeZone),
-            time: `${formatTime(chosen.start, venue.timeZone)}–${formatTime(chosen.end, venue.timeZone)}`,
-            total: formatMoney(chosen.price, availability.currency),
-          },
-        })}
-        idempotencyKey={crypto.randomUUID()}
-        {...((query.notice === 'slot-taken' || query.notice === 'owner-cannot-book') && {
-          notice: query.notice,
-        })}
-        timeZone={venue.timeZone}
-        returnTo={withParams(path, {
-          service: choice.serviceId,
-          court: choice.resourceId,
-          date,
-          slot: selectedSlot,
-        })}
-      />
-    );
-  }
+  const prepared = await slotChoice(venue, query, path);
+  const picker = prepared && (
+    <SlotPicker
+      venueId={venueId}
+      {...prepared}
+      idempotencyKey={crypto.randomUUID()}
+      {...((query.notice === 'slot-taken' || query.notice === 'owner-cannot-book') && {
+        notice: query.notice,
+      })}
+      returnTo={withParams(path, {
+        service: prepared.serviceId,
+        court: prepared.resourceId,
+        date: prepared.date,
+        slot: prepared.selectedSlot,
+      })}
+    />
+  );
 
   const city = typeof venue.attributes['city'] === 'string' ? venue.attributes['city'] : undefined;
   return (
