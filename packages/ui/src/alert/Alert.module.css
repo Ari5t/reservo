@@ -24,8 +24,10 @@
   font-weight: 500;
 }
 
+/* Pulled out of the line box, so a small button does not push a one-line message off center. */
 .action {
   align-self: center;
+  margin-block: -0.375rem;
 }
 
 .info {
