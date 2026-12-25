@@ -5,10 +5,10 @@ Each component task means: `src/<name>/` with the component, its CSS Module and 
 ## 1. Shared base
 
 - [x] 1.1 Move the label, description, error and control styles of `TextField` and `Select` into `src/field/Field.module.css` and use it in both. Verify the existing tests pass and `packages/ui/visual/docker.sh` reports no difference.
-- [ ] 1.2 Add internal `src/icons.tsx` and use it for the `Select` chevron and check and the `Calendar` arrows, all `aria-hidden`. Verify the `Select` and `Calendar` stories pass and the exports test shows no icon in the entry.
-- [ ] 1.3 `Button`: add `size="sm"`. Story and play step: Small size.
-- [ ] 1.4 `Select`: add `description`, `errorMessage`, `isInvalid` and `isRequired`. Stories and play step: Invalid select.
-- [ ] 1.5 Write `docs/adr/0020-mui-as-reference.md` (MUI as the checklist, why it is not a dependency, native table over a grid). Verify `pnpm format:check` passes.
+- [x] 1.2 Add internal `src/icons.tsx` and use it for the `Select` chevron and check and the `Calendar` arrows, all `aria-hidden`. Verify the `Select` and `Calendar` stories pass and the exports test shows no icon in the entry.
+- [x] 1.3 `Button`: add `size="sm"`. Story and play step: Small size.
+- [x] 1.4 `Select`: add `description`, `errorMessage`, `isInvalid` and `isRequired`. Stories and play step: Invalid select.
+- [x] 1.5 Write `docs/adr/0020-mui-as-reference.md` (MUI as the checklist, why it is not a dependency, native table over a grid). Verify `pnpm format:check` passes.
 
 ## 2. Inputs
 

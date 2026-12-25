@@ -27,6 +27,9 @@
   border-radius: var(--sol-radius-md);
   background: transparent;
   color: var(--sol-color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font: inherit;
   cursor: pointer;
 }

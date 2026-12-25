@@ -42,3 +42,21 @@ export const WithDisabledOption: Story = {
 };
 
 export const Disabled: Story = { args: { isDisabled: true } };
+
+export const WithDescription: Story = {
+  args: { description: 'Sets how the venue is listed' },
+  play: async ({ canvasElement }) => {
+    expect(within(canvasElement).getByRole('button')).toHaveAccessibleDescription(
+      'Sets how the venue is listed',
+    );
+  },
+};
+
+export const Invalid: Story = {
+  args: { isInvalid: true, isRequired: true, errorMessage: 'Choose a category' },
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement);
+    expect(root.getByText('Choose a category')).toBeVisible();
+    expect(root.getByRole('button')).toHaveAccessibleDescription(/Choose a category/);
+  },
+};

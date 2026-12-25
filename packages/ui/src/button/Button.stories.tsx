@@ -38,6 +38,25 @@ export const Large: Story = { args: { size: 'lg', children: 'Book' } };
 
 export const Danger: Story = { args: { variant: 'danger', children: 'Cancel booking' } };
 
+export const Small: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 'var(--sol-space-3)', alignItems: 'center' }}>
+      <Button {...args} size="sm">
+        Edit
+      </Button>
+      <Button {...args}>Save</Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = within(canvasElement);
+    const small = root.getByRole('button', { name: 'Edit' }).getBoundingClientRect();
+    const normal = root.getByRole('button', { name: 'Save' }).getBoundingClientRect();
+    expect(small.height).toBeLessThan(normal.height);
+    expect(small.height).toBeGreaterThanOrEqual(24);
+    expect(small.width).toBeGreaterThanOrEqual(24);
+  },
+};
+
 export const Disabled: Story = {
   args: { isDisabled: true },
   play: async ({ canvasElement, args }) => {

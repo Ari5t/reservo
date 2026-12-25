@@ -10,6 +10,7 @@ import {
   type CalendarProps as AriaCalendarProps,
   type DateValue,
 } from 'react-aria-components';
+import { ChevronLeft, ChevronRight } from '../icons';
 import styles from './Calendar.module.css';
 
 export type CalendarProps = Pick<
@@ -30,11 +31,11 @@ export function Calendar(props: CalendarProps) {
     <AriaCalendar {...props} className={styles['calendar']}>
       <div className={styles['header']}>
         <Button slot="previous" className={styles['nav']}>
-          <span aria-hidden="true">‹</span>
+          <ChevronLeft />
         </Button>
         <Heading className={styles['heading']} />
         <Button slot="next" className={styles['nav']}>
-          <span aria-hidden="true">›</span>
+          <ChevronRight />
         </Button>
       </div>
       <CalendarGrid className={styles['grid']}>

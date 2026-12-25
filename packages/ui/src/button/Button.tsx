@@ -7,7 +7,7 @@ export interface ButtonProps extends Pick<
   'onPress' | 'isDisabled' | 'isPending' | 'children' | 'type' | 'aria-label' | 'autoFocus'
 > {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 export function Button({ variant = 'primary', size = 'md', ...props }: ButtonProps) {
@@ -21,7 +21,7 @@ export function Button({ variant = 'primary', size = 'md', ...props }: ButtonPro
     <AriaButton
       {...props}
       ref={ref}
-      className={`${styles['button']} ${styles[variant]} ${size === 'lg' ? styles['lg'] : ''}`}
+      className={`${styles['button']} ${styles[variant]} ${styles[size] ?? ''}`}
     />
   );
 }

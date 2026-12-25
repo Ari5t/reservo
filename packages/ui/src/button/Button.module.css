@@ -12,6 +12,12 @@
   cursor: pointer;
 }
 
+.sm {
+  height: 2rem;
+  padding: 0 var(--sol-space-3);
+  font-size: 0.875rem;
+}
+
 .lg {
   height: 3rem;
   padding: 0 1.25rem;

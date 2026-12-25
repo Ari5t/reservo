@@ -26,6 +26,8 @@ test('built entry exports the fourteen components', async () => {
   expect(Object.keys(entry).sort()).toEqual([...names].sort());
   expect(components).toHaveLength(14);
   expect(JSON.stringify(Object.keys(entry))).not.toContain('UNSTABLE_');
+  // The drawn icons stay internal.
+  expect(Object.keys(entry).filter((n) => /Icon|Chevron|Check$|Close/.test(n))).toEqual([]);
 });
 
 test('styles.css is exposed', () => {

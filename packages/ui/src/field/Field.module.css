@@ -32,6 +32,7 @@
   outline-offset: var(--sol-focus-ring-offset);
 }
 
+.field[data-invalid] .box,
 .box[data-invalid] {
   border-color: var(--sol-color-danger);
 }
