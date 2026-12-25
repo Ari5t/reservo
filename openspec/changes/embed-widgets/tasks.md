@@ -26,7 +26,7 @@
 
 ## 5. Docs
 
-- [ ] 5.1 Add an update to ADR 0016 (the list endpoint, the opener chain, "Back to the site", no hold on `GET`, no language setting), and update `docs/architecture.md` and the README with the snippet, the `reservo:booked` event and `test:stack`. Verify `pnpm format:check` passes.
+- [x] 5.1 Add an update to ADR 0016 (the list endpoint, the opener chain, "Back to the site", no hold on `GET`, no language setting), and update `docs/architecture.md` and the README with the snippet, the `reservo:booked` event and `test:stack`. Verify `pnpm format:check` passes.
 
 ## 6. Integration checks
 

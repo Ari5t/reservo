@@ -83,6 +83,35 @@ The order of work is in [openspec/roadmap.md](openspec/roadmap.md).
 - **Phase 3, MCP + RAG.** An MCP server published to npm with the booking tools and `search_docs`, and hybrid retrieval (pgvector + full-text) over venue policies with hit rate@5 evals.
 - **Later.** A support agent with handoff, natural-language search, reviews and their analytics, two-factor sign-in for staff, the Ukrainian locale, restaurants and barbershops.
 
+## Embeddable widgets
+
+A venue's owner lists their websites on the "Widget" page of the business app, chooses a block and a look there, and pastes the snippet into a page:
+
+```html
+<script
+  src="https://reservo.example/embed.js"
+  data-venue="VENUE_ID"
+  data-block="booking"
+  data-theme="light"
+  data-radius="soft"
+></script>
+```
+
+`data-block` is `booking`, `availability` or `button`; `data-accent="#rrggbb"` is optional. The widget appears after the tag and sizes itself. Sign-in and payment happen in a popup on Reservo; when a booking made there is confirmed, the widget's iframe dispatches a bubbling `reservo:booked` event:
+
+```js
+document.addEventListener('reservo:booked', (event) => console.log(event.detail.bookingId));
+```
+
+The phase gate runs the whole path on a running local stack with Stripe in test mode, from owner sign-up through moderation and an embedded booking to both statistics pages. It is not part of CI, and every run leaves new `tmp-` accounts and one venue behind:
+
+```bash
+# after each service's db:migrate
+pnpm --filter @reservo/web test:stack
+```
+
+Start all services, the three web apps and `stripe listen` first, as described below.
+
 ## Running locally
 
 Every service runs as a host process; Postgres, Redis and RabbitMQ run in Docker. Start with Prerequisites and Setup, then each service as its section below describes (start Notifications before seeding Auth, so it sees the seeded users). The web, business and admin apps have their own guides in [apps/web/README.md](apps/web/README.md), [apps/business/README.md](apps/business/README.md) and [apps/admin/README.md](apps/admin/README.md).
@@ -197,6 +226,7 @@ The service listens on `http://localhost:3002`. The seed logs in to Auth as `own
 | `GET /owner/venues`, `GET /owner/venues/:venueId`                                     | owner                        | `200` your venues, archived ones included                     |
 | `POST /venues`, `PATCH /venues/:venueId`, `POST …/archive`                            | owner                        | create, update, archive a venue                               |
 | `…/resources`, `…/services`, `PUT …/opening-hours`, `…/exceptions`, `…/pricing-rules` | owner                        | manage what belongs to a venue                                |
+| `GET /venues/:venueId/embed`, `PUT /venues/:venueId/embed`                            | public, owner                | the websites that may embed the venue                         |
 | `POST /venues/:venueId/resubmit`                                                      | owner                        | send a rejected venue back for review                         |
 | `GET /admin/venues?status=&limit=&cursor=`, `GET /admin/venues/:venueId`              | superadmin, admin, moderator | `200` venues of any status, oldest first                      |
 | `POST /admin/venues/:venueId/approve`, `POST /admin/venues/:venueId/reject`           | superadmin, admin, moderator | decide on a pending venue; reject takes `{ reason }`          |
