@@ -1,12 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   expectNoA11yViolations,
+  expectSegments,
   requestsTo,
   resetStub,
   setStub,
+  segmented,
   signIn,
   storedVenue,
   tabTo,
+  typeDate,
+  typeTime,
 } from './helpers.ts';
 import { ids, lisbon } from './stub/fixtures.ts';
 
@@ -22,8 +26,8 @@ const addHours = (page: Page, name: string) =>
 const save = (page: Page) => page.getByRole('button', { name: 'Save hours' });
 
 async function interval(page: Page, name: string, index: number, from: string, until: string) {
-  await day(page, name).getByLabel('From').nth(index).fill(from);
-  await day(page, name).getByLabel('Until').nth(index).fill(until);
+  await typeTime(segmented(day(page, name), 'From').nth(index), from);
+  await typeTime(segmented(day(page, name), 'Until').nth(index), until);
 }
 
 test.describe('opening hours', () => {
@@ -43,9 +47,9 @@ test.describe('opening hours', () => {
       ],
     });
     await page.reload();
-    await expect(day(page, 'Monday').getByLabel('From')).toHaveCount(2);
-    await expect(day(page, 'Monday').getByLabel('From').nth(1)).toHaveValue('15:00');
-    await expect(day(page, 'Monday').getByLabel('Until').nth(1)).toHaveValue('00:00');
+    await expect(segmented(day(page, 'Monday'), 'From')).toHaveCount(2);
+    await expectSegments(segmented(day(page, 'Monday'), 'From').nth(1), '15', '00');
+    await expectSegments(segmented(day(page, 'Monday'), 'Until').nth(1), '00', '00');
     await expect(day(page, 'Sunday')).toContainText('Closed');
   });
 
@@ -57,7 +61,7 @@ test.describe('opening hours', () => {
     await interval(page, 'Tuesday', 1, '13:00', '20:00');
     await save(page).click();
     await expect(page.getByText('Tuesday: Intervals must not overlap')).toBeVisible();
-    await expect(day(page, 'Tuesday').getByLabel('From').nth(1)).toHaveValue('13:00');
+    await expectSegments(segmented(day(page, 'Tuesday'), 'From').nth(1), '13', '00');
     await expectNoA11yViolations(page);
     expect(await requestsTo('PUT', hoursPath)).toHaveLength(0);
     expect((await storedVenue(ids.lisbon))?.openingHours).toEqual(lisbon().openingHours);
@@ -77,29 +81,23 @@ test.describe('opening hours', () => {
     await tabTo(page, addHours(page, 'Tuesday'));
     await page.keyboard.press('Enter');
     await expect(addHours(page, 'Tuesday')).toBeFocused();
-    const from = day(page, 'Tuesday').getByLabel('From');
-    await expect(from).toBeVisible();
-    for (let i = 0; i < 12; i += 1) {
-      if (await from.evaluate((el) => el === document.activeElement)) break;
+    const from = segmented(day(page, 'Tuesday'), 'From');
+    const until = segmented(day(page, 'Tuesday'), 'Until');
+    // Back to the hour of "From".
+    const hour = from.getByRole('spinbutton').first();
+    await expect(hour).toBeVisible();
+    for (let i = 0; i < 8; i += 1) {
+      if (await hour.evaluate((el) => el === document.activeElement)) break;
       await page.keyboard.press('Shift+Tab');
     }
-    await expect(from).toBeFocused();
-    // A time field has several tab stops: leave it backwards, then step in at the hour.
-    for (let i = 0; i < 5; i += 1) {
-      if (!(await from.evaluate((el) => el === document.activeElement))) break;
-      await page.keyboard.press('Shift+Tab');
-    }
+    await expect(hour).toBeFocused();
+    await page.keyboard.type('0900');
+    // The minute, then on into "Until".
     await page.keyboard.press('Tab');
-    await expect(from).toBeFocused();
-    await page.keyboard.type('0900a');
-    const until = day(page, 'Tuesday').getByLabel('Until');
-    for (let i = 0; i < 5; i += 1) {
-      if (await until.evaluate((el) => el === document.activeElement)) break;
-      await page.keyboard.press('Tab');
-    }
-    await page.keyboard.type('0500p');
-    await expect(from).toHaveValue('09:00');
-    await expect(day(page, 'Tuesday').getByLabel('Until')).toHaveValue('17:00');
+    await expect(until.getByRole('spinbutton').first()).toBeFocused();
+    await page.keyboard.type('1700');
+    await expectSegments(from, '09', '00');
+    await expectSegments(until, '17', '00');
 
     const remove = page.getByRole('button', { name: 'Remove interval 1: Monday' });
     for (let i = 0; i < 20; i += 1) {
@@ -129,19 +127,75 @@ test.describe('opening hours', () => {
   });
 });
 
+test('the whole week is in view', async ({ page }) => {
+  await setStub({
+    venues: [
+      lisbon({
+        openingHours: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+          weekday,
+          start: '08:00',
+          end: '22:00',
+        })),
+      }),
+    ],
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signIn(page, path);
+  const top = (await day(page, 'Monday').boundingBox())!;
+  const bottom = (await day(page, 'Sunday').boundingBox())!;
+  expect(bottom.y + bottom.height - top.y).toBeLessThanOrEqual(560);
+  await expectNoA11yViolations(page);
+});
+
+test.describe('copy Monday to all days', () => {
+  const copy = (page: Page) => page.getByRole('button', { name: 'Copy Monday to all days' });
+
+  test('gives every day the same hours once saved', async ({ page }) => {
+    await signIn(page, path);
+    await copy(page).click();
+    await expect(page.getByRole('status').filter({ hasText: 'were copied' })).toBeVisible();
+    await save(page).click();
+    await expect(page.getByText('Saved.')).toBeVisible();
+    const [request] = await requestsTo('PUT', hoursPath);
+    expect(request?.body).toEqual({
+      hours: [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, start: '08:00', end: '22:00' })),
+    });
+  });
+
+  test('changes nothing without a save', async ({ page }) => {
+    await signIn(page, path);
+    await copy(page).click();
+    await expectSegments(segmented(day(page, 'Sunday'), 'From'), '08', '00');
+    await page.reload();
+    await expect(day(page, 'Sunday')).toContainText('Closed');
+    expect(await requestsTo('PUT', hoursPath)).toHaveLength(0);
+  });
+});
+
 test.describe('closures and special hours', () => {
   const add = (page: Page) => page.getByRole('button', { name: 'Add exception' });
-  const row = (page: Page, date: string) => page.getByRole('listitem').filter({ hasText: date });
+  const row = (page: Page, date: string) => page.getByRole('row').filter({ hasText: date });
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'New closure or special hours' });
+  const submit = (page: Page) => dialog(page).getByRole('button', { name: 'Add exception' });
+  const dateField = (page: Page) => segmented(dialog(page), 'Date');
+  const open = async (page: Page) => {
+    await add(page).click();
+    await expect(dialog(page)).toBeVisible();
+  };
 
   test('adds and removes a holiday', async ({ page }) => {
     await signIn(page, path);
-    await page.getByLabel('Date').fill('2027-12-25');
-    await page.getByText('Closed', { exact: true }).last().click();
-    await add(page).click();
-    await expect(row(page, 'Dec 25, 2027')).toContainText(
-      'Sat, Dec 25, 2027 · Whole venue · Closed',
-    );
-    await expect(page.getByLabel('Date')).toHaveValue('');
+    await open(page);
+    await expectNoA11yViolations(page);
+    await typeDate(dateField(page), '2027-12-25');
+    await dialog(page).getByText('Closed', { exact: true }).click();
+    await submit(page).click();
+    await expect(dialog(page)).toHaveCount(0);
+    for (const text of ['Sat, Dec 25, 2027', 'Whole venue', 'Closed']) {
+      await expect(row(page, 'Dec 25, 2027')).toContainText(text);
+    }
+    await expect(page.getByText('Exception added.')).toBeVisible();
+    await expect(add(page)).toBeFocused();
     const [request] = await requestsTo('POST', exceptionsPath);
     expect(request?.idempotencyKey).toBeTruthy();
     expect(request?.body).toEqual({ date: '2027-12-25', closed: true, intervals: [] });
@@ -153,12 +207,14 @@ test.describe('closures and special hours', () => {
 
   test('adds special hours for one court', async ({ page }) => {
     await signIn(page, path);
-    await page.getByLabel('Date').fill('2027-12-24');
+    await open(page);
+    await typeDate(dateField(page), '2027-12-24');
     await page.getByRole('button', { name: /Applies to/ }).click();
     await page.getByRole('option', { name: 'Court 1' }).click();
     await interval(page, 'Special hours', 0, '10:00', '14:00');
-    await add(page).click();
-    await expect(row(page, 'Dec 24, 2027')).toContainText('Court 1 · 10:00–14:00');
+    await submit(page).click();
+    await expect(row(page, 'Dec 24, 2027')).toContainText('Court 1');
+    await expect(row(page, 'Dec 24, 2027')).toContainText('10:00–14:00');
   });
 
   test('the same date twice is named and what was typed is kept', async ({ page }) => {
@@ -172,21 +228,37 @@ test.describe('closures and special hours', () => {
       ],
     });
     await signIn(page, path);
-    await page.getByLabel('Date').fill('2027-12-25');
-    await page.getByText('Closed', { exact: true }).last().click();
-    await add(page).click();
-    await expect(page.getByText('There is already an exception for that date')).toBeVisible();
-    await expect(page.getByLabel('Date')).toHaveValue('2027-12-25');
+    await open(page);
+    await typeDate(dateField(page), '2027-12-25');
+    await dialog(page).getByText('Closed', { exact: true }).click();
+    await submit(page).click();
+    await expect(
+      dialog(page).getByText('There is already an exception for that date'),
+    ).toBeVisible();
+    await expectSegments(dateField(page), '12', '25', '2027');
     await expectNoA11yViolations(page);
   });
 
   test('a missing date and hours are refused', async ({ page }) => {
     await signIn(page, path);
-    await add(page).click();
+    await open(page);
+    await submit(page).click();
     await expect(page.getByText('Enter a date')).toBeVisible();
     await expect(page.getByText('Special hours: Enter at least one interval')).toBeVisible();
     expect(await requestsTo('POST', exceptionsPath)).toHaveLength(0);
     await expectNoA11yViolations(page);
+  });
+
+  test('a dismissed dialog sends nothing and opens empty again', async ({ page }) => {
+    await signIn(page, path);
+    await open(page);
+    await typeDate(dateField(page), '2027-12-25');
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(add(page)).toBeFocused();
+    await open(page);
+    await expectSegments(dateField(page), 'mm', 'dd', 'yyyy');
+    expect(await requestsTo('POST', exceptionsPath)).toHaveLength(0);
   });
 
   test('a past exception is not listed', async ({ page }) => {

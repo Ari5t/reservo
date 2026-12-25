@@ -1,3 +1,14 @@
+import { Time } from '@internationalized/date';
+
+/** A time field's value from `HH:mm`; anything else, an unfinished field included, is no time. */
+export function toTime(text: string): Time | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(text);
+  return match ? new Time(Number(match[1]), Number(match[2])) : null;
+}
+
+/** `HH:mm`, or empty for an unfinished field. */
+export const timeText = (time: Time | null): string => time?.toString().slice(0, 5) ?? '';
+
 /** An interval as the two time fields hold it. */
 export interface Interval {
   start: string;

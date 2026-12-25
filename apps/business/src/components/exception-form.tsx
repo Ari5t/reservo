@@ -1,13 +1,15 @@
 'use client';
 
+import { parseDate } from '@internationalized/date';
 import { useTranslations } from 'next-intl';
-import { startTransition, useActionState, useState } from 'react';
+import { startTransition, useActionState, useId, useState } from 'react';
 import type { Interval } from '../lib/hours';
 import { addExceptionAction, type ExceptionInput } from '../server/schedule-actions';
 import type { FormState } from '../server/refusal';
+import { AddDialog, DialogActions } from './add-dialog';
 import { Intervals } from './intervals';
-import { FormError, Saved } from './messages';
-import { Button, Checkbox, Select, TextField } from './solune';
+import { FormError } from './messages';
+import { Checkbox, DatePicker, Select, toastQueue } from './solune';
 
 const blank = () => ({
   date: '',
@@ -16,26 +18,29 @@ const blank = () => ({
   intervals: [{ start: '', end: '' }] as Interval[],
 });
 
-/** Every field is state, so nothing typed is lost on a refusal. */
-export function ExceptionForm({
-  venueId,
-  courts,
-}: {
+interface Props {
   venueId: string;
   courts: { id: string; name: string }[];
-}) {
+}
+
+/** Every field is state, so nothing typed is lost on a refusal. */
+function ExceptionForm({ venueId, courts, close }: Props & { close: () => void }) {
   const t = useTranslations('exceptions');
+  const midnight = useTranslations('intervals');
+  const hint = useId();
   const [fields, setFields] = useState(blank);
   const [idempotencyKey, setKey] = useState('');
   const set = (patch: Partial<ReturnType<typeof blank>>) => setFields((f) => ({ ...f, ...patch }));
-  const [state, add, pending] = useActionState<FormState & { saved?: boolean }, ExceptionInput>(
+  const [state, add, pending] = useActionState<FormState, ExceptionInput>(
     async (_previous, input) => {
       const answer = await addExceptionAction(venueId, input);
       // A new key after every answer: a double submit repeats it, a corrected form does not.
       setKey('');
-      if (answer.error || answer.fields) return answer;
-      setFields(blank());
-      return { saved: true };
+      if (!answer.error && !answer.fields) {
+        close();
+        toastQueue.add({ title: t('added'), tone: 'success' });
+      }
+      return answer;
     },
     {},
   );
@@ -52,15 +57,14 @@ export function ExceptionForm({
           add({ ...rest, resourceId: target === 'venue' ? '' : target, idempotencyKey: key }),
         );
       }}
-      className="flex max-w-md flex-col items-start gap-4"
+      className="flex flex-col gap-4"
       noValidate
     >
       <FormError error={state.error} />
-      <TextField
+      <DatePicker
         label={t('date')}
-        type="date"
-        value={fields.date}
-        onChange={(date) => set({ date })}
+        value={fields.date ? parseDate(fields.date) : null}
+        onChange={(date) => set({ date: date?.toString() ?? '' })}
         isRequired
         isInvalid={invalid('date')}
         errorMessage={t('dateError')}
@@ -78,17 +82,29 @@ export function ExceptionForm({
         {t('closed')}
       </Checkbox>
       {!fields.closed && (
-        <Intervals
-          legend={t('special')}
-          intervals={fields.intervals}
-          onChange={(intervals) => set({ intervals })}
-          error={invalid('intervals') ? t('intervalsError') : undefined}
-        />
+        <div>
+          <Intervals
+            hintId={hint}
+            legend={t('special')}
+            intervals={fields.intervals}
+            onChange={(intervals) => set({ intervals })}
+            error={invalid('intervals') ? t('intervalsError') : undefined}
+          />
+          <p id={hint} className="m-0 text-sm text-muted">
+            {midnight('midnight')}
+          </p>
+        </div>
       )}
-      <Button type="submit" isPending={pending}>
-        {t('add')}
-      </Button>
-      <Saved when={Boolean(state.saved)} />
+      <DialogActions close={close} submit={t('add')} pending={pending} />
     </form>
+  );
+}
+
+export function AddException(props: Props) {
+  const t = useTranslations('exceptions');
+  return (
+    <AddDialog label={t('add')} title={t('newTitle')}>
+      {(close) => <ExceptionForm {...props} close={close} />}
+    </AddDialog>
   );
 }
