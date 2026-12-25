@@ -1,3 +1,4 @@
+import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '../components/page-header';
 import { PlainPage } from '../components/plain-page';
@@ -6,6 +7,8 @@ import { getConfig } from '../config';
 import { signOutAction } from '../server/auth-actions';
 
 export default async function Forbidden() {
+  // Next renders this page into static ones too: `WEB_URL` is known only at run time.
+  await connection();
   const t = await getTranslations('forbidden');
   return (
     <PlainPage>
