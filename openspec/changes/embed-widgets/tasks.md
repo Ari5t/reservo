@@ -10,14 +10,14 @@
 
 - [x] 2.1 Forbid framing of the public site (D2). Verify an end-to-end test for "Framed booking page".
 - [x] 2.2 Split the slot picker and its server code (D4). Verify that all existing end-to-end tests of `apps/web` pass unchanged.
-- [ ] 2.3 The proxy rule for `/embed`, the theme header, the layout without the site header, and the appearance (D2, D3). Verify unit tests of the framing rule and the styles, and end-to-end tests for the header in "Listed website" and "Gateway down", an unknown venue, a malformed id, and every scenario of "Widget appearance".
-- [ ] 2.4 The three blocks and the unavailable state. Extend the stub gateway. Verify end-to-end tests for every scenario of "Availability block", "Button block" and "Venue that cannot be booked", choosing service, court, date and slot in the `booking` block with the appearance kept, that no cookie is set, and axe checks of each block in both themes.
+- [x] 2.3 The proxy rule for `/embed`, the theme header, the layout without the site header, and the appearance (D2, D3). Verify unit tests of the framing rule and the styles, and end-to-end tests for the header in "Listed website" and "Gateway down", an unknown venue, a malformed id, and every scenario of "Widget appearance".
+- [x] 2.4 The three blocks and the unavailable state. Extend the stub gateway. Verify end-to-end tests for every scenario of "Availability block", "Button block" and "Venue that cannot be booked", choosing service, court, date and slot in the `booking` block with the appearance kept, that no cookie is set, and axe checks of each block in both themes.
 
 ## 3. Loader and popup
 
-- [ ] 3.1 `embed.js` and the height messages (D7). Serve a host page from another site in the tests (`127.0.0.1` against `localhost`). Verify end-to-end tests for every scenario of "Loader script" and "Height follows the content", and for "Unlisted website".
-- [ ] 3.2 `/book` and opening the popup (D5). Verify end-to-end tests for every scenario of "Booking in a popup" and "Choose and book", and that the gateway receives no booking request when a signed-in client only opens `/book`.
-- [ ] 3.3 The way back (D6). Verify end-to-end tests for every scenario of "Return after booking" and "Messages between windows", from the host page through sign-in and hold to the confirmed booking, with the stub confirming the payment.
+- [x] 3.1 `embed.js` and the height messages (D7). Serve a host page from another site in the tests (`127.0.0.1` against `localhost`). Verify end-to-end tests for every scenario of "Loader script" and "Height follows the content", and for "Unlisted website".
+- [x] 3.2 `/book` and opening the popup (D5). Verify end-to-end tests for every scenario of "Booking in a popup" and "Choose and book", and that the gateway receives no booking request when a signed-in client only opens `/book`.
+- [x] 3.3 The way back (D6). Verify end-to-end tests for every scenario of "Return after booking" and "Messages between windows", from the host page through sign-in and hold to the confirmed booking, with the stub confirming the payment.
 
 ## 4. Business app
 
