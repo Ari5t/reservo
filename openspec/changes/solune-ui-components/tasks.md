@@ -21,10 +21,10 @@ Each component task means: `src/<name>/` with the component, its CSS Module and 
 
 ## 3. Navigation
 
-- [ ] 3.1 `Link` with the `inline`, `quiet` and `button` appearances. Play steps: Link that looks like a button, App router (with RAC's `RouterProvider`).
-- [ ] 3.2 `NavTabs`. Play step: Current tab; a story in a 320 px container asserts the row scrolls and does not widen its parent.
-- [ ] 3.3 `Menu` with disabled and dangerous items. Play steps: Choose an action by keyboard, Disabled action.
-- [ ] 3.4 `AppShell` with the skip link, side column and narrow panel. Play steps: Current section, Skip to content, Open and close the menu (at a 375 px viewport). Verify the visual suite also shoots the narrow story at that width.
+- [x] 3.1 `Link` with the `inline`, `quiet` and `button` appearances. Play steps: Link that looks like a button, App router (with RAC's `RouterProvider`).
+- [x] 3.2 `NavTabs`. Play step: Current tab; a story in a 320 px container asserts the row scrolls and does not widen its parent.
+- [x] 3.3 `Menu` with disabled and dangerous items. Play steps: Choose an action by keyboard, Disabled action.
+- [x] 3.4 `AppShell` with the skip link, side column and narrow panel. Play steps: Current section, Skip to content, Open and close the menu (at a 375 px viewport). Verify the visual suite also shoots the narrow story at that width.
 
 ## 4. Data
 

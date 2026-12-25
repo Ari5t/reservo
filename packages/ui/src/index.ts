@@ -27,3 +27,7 @@ export { TimeField, type TimeFieldProps } from './time-field/TimeField';
 export { DatePicker, type DatePickerProps } from './date-picker/DatePicker';
 export { Switch, type SwitchProps } from './switch/Switch';
 export { IconButton, type IconButtonProps } from './icon-button/IconButton';
+export { Link, type LinkProps } from './link/Link';
+export { NavTabs, type NavItem, type NavTabsProps } from './nav-tabs/NavTabs';
+export { Menu, type MenuAction, type MenuProps } from './menu/Menu';
+export { AppShell, type AppShellProps } from './app-shell/AppShell';

@@ -1,19 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
-type Entry = { id: string; type: string };
+type Entry = { id: string; type: string; tags?: string[] };
 const index = JSON.parse(
   readFileSync(new URL('../storybook-static/index.json', import.meta.url), 'utf8'),
 ) as { entries: Record<string, Entry> };
-const ids = Object.values(index.entries)
-  .filter((e) => e.type === 'story')
-  .map((e) => e.id);
+const stories = Object.values(index.entries).filter((e) => e.type === 'story');
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(theme, () => {
     test.use({ colorScheme: theme });
-    for (const id of ids) {
+    for (const { id, tags } of stories) {
       test(`${id} (${theme})`, async ({ page }) => {
+        // Storybook's viewport setting does not reach the bare iframe, so size it here.
+        if (tags?.includes('narrow')) await page.setViewportSize({ width: 375, height: 720 });
         await page.goto(
           `http://localhost:6007/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`,
         );

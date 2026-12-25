@@ -22,6 +22,7 @@
   background: transparent;
   color: var(--sol-color-text-muted);
   cursor: pointer;
+  outline: none;
 }
 
 .button[data-hovered] {

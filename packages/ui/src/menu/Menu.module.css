@@ -1,0 +1,40 @@
+.popover {
+  min-width: 10rem;
+  border: 1px solid var(--sol-color-border);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-surface);
+  box-shadow: var(--sol-shadow-md);
+}
+
+.menu {
+  padding: var(--sol-space-1);
+  outline: none;
+}
+
+.item {
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--sol-radius-md);
+  color: var(--sol-color-text);
+  font: 400 0.875rem/1.25rem var(--sol-font-family);
+  cursor: pointer;
+  outline: none;
+}
+
+.danger {
+  color: var(--sol-color-danger);
+}
+
+.item[data-focused],
+.item[data-hovered] {
+  background: var(--sol-color-surface-sunken);
+}
+
+.item[data-focus-visible] {
+  outline: var(--sol-focus-ring-width) solid var(--sol-color-focus);
+  outline-offset: calc(var(--sol-focus-ring-width) * -1);
+}
+
+.item[data-disabled] {
+  color: var(--sol-color-text-muted);
+  cursor: not-allowed;
+}
