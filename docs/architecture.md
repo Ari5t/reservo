@@ -219,7 +219,7 @@ Three Next.js apps (App Router) since phase 2 ([ADR 0015](adr/0015-separate-busi
 
 Solune UI (sol + lune: sun and moon, a nod to the light and dark themes) is the in-house UI kit. It is built inside the Reservo monorepo but designed as a standalone library from day one, so it can be published to npm and, if ever needed, moved to its own repository without rewrites. npm package: `solune-ui` (free at the time of writing; claim it with the first working release).
 
-**Scope:** only what Reservo needs, starting with phase 1 — Button, TextField, Select, Checkbox, Dialog, Popover, Toast, Tabs, Calendar, DatePicker, TimeField, TimeSlotGrid, Card, Badge, Skeleton, ChatMessage, ChatInput, plus design tokens. New components are added when a screen needs them, not in advance.
+**Scope:** only what Reservo needs — Button, IconButton, Link, Menu, NavTabs, Tabs, AppShell, TextField, TextArea, Select, Checkbox, Switch, ChipGroup, TimeField, DatePicker, DateStrip, Calendar, TimeSlotGrid, Table, Pagination, Stat, EmptyState, Card, Badge, Alert, Tooltip, Dialog, Toast and Skeleton, plus design tokens; ChatMessage and ChatInput _(later)_. MUI is the reference for which parts exist, not a dependency ([ADR 0020](adr/0020-mui-as-reference.md)). New components are added when a screen needs them, not in advance.
 
 **Foundations:**
 
