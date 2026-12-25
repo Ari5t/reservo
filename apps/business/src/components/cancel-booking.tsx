@@ -94,7 +94,11 @@ export function CancelBooking(props: CancelBookingProps) {
     <Dialog
       title={t('cancelTitle')}
       trigger={
-        <Button variant="secondary" aria-label={t('cancelLabel', { booking: props.summary })}>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={t('cancelLabel', { booking: props.summary })}
+        >
           {t('cancel')}
         </Button>
       }

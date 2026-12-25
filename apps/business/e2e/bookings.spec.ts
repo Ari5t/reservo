@@ -1,5 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoA11yViolations, requestsTo, resetStub, setStub, signIn } from './helpers.ts';
+import {
+  expectNoA11yViolations,
+  requestsTo,
+  resetStub,
+  segmented,
+  setStub,
+  signIn,
+} from './helpers.ts';
 import { ids, type Booking } from './stub/fixtures.ts';
 
 test.beforeEach(resetStub);
@@ -91,10 +98,21 @@ test('Load more follows the cursor and keeps the date', async ({ page }) => {
 test('picking a day in the calendar reloads the list from that day', async ({ page }) => {
   await setStub({ bookings: [booking(FIRST)] });
   await signIn(page, `${bookingsPath}?date=2027-01-15`);
-  await page.getByRole('application', { name: 'Bookings from this date' }).waitFor();
+  await page.getByRole('button', { name: /Calendar/ }).click();
   await page.getByRole('button', { name: /January 20, 2027/ }).click();
   await expect(page).toHaveURL(/date=2027-01-20/);
   await expect(page.getByText('No bookings from Wed, Jan 20, 2027.')).toBeVisible();
+});
+
+test('a typed year asks for the list only once it is complete', async ({ page }) => {
+  await signIn(page, `${bookingsPath}?date=2026-01-15`);
+  const field = segmented(page, 'Bookings from this date');
+  await field.getByRole('spinbutton').last().click();
+  await page.keyboard.type('2027', { delay: 100 });
+  await expect(page).toHaveURL(/date=2027-01-15/);
+  await expect(page.getByText('No bookings from Fri, Jan 15, 2027.')).toBeVisible();
+  const asked = (await requestsTo('GET', listPath)).map((r) => r.query['from']);
+  expect(asked.filter((from) => !/^202[67]-/.test(from!))).toEqual([]);
 });
 
 // Relative to today: a booking that has started offers no "Cancel".

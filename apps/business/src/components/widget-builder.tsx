@@ -49,8 +49,8 @@ export function WidgetBuilder({ venueId, webOrigin }: { venueId: string; webOrig
     keys.map((key) => ({ key, label: label(key) }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start gap-4">
+    <div className="grid items-start gap-6 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <div className="flex min-w-0 flex-col gap-4">
         <Select
           label={t('block')}
           selectedKey={block}
@@ -80,28 +80,28 @@ export function WidgetBuilder({ venueId, webOrigin }: { venueId: string; webOrig
           isInvalid={Boolean(error)}
           {...(error && { errorMessage: error })}
         />
-      </div>
 
-      <div className="flex flex-col items-start gap-2">
-        <h3 className="m-0 text-sm font-medium">{t('snippet')}</h3>
-        <p className="m-0 text-sm text-muted">{t('snippetHelp')}</p>
-        <code className="block w-full whitespace-pre-wrap break-all rounded-md border border-border bg-surface-sunken p-3 text-sm">
-          {snippet}
-        </code>
-        <Button
-          variant="secondary"
-          onPress={() =>
-            navigator.clipboard.writeText(snippet).then(
-              () => setCopy({ snippet, ok: true }),
-              () => setCopy({ snippet, ok: false }),
-            )
-          }
-        >
-          {t('copy')}
-        </Button>
-        <p role="status" className="m-0 text-sm">
-          {copy?.snippet === snippet ? t(copy.ok ? 'copied' : 'copyFailed') : ''}
-        </p>
+        <div className="flex flex-col items-start gap-2">
+          <h3 className="m-0 text-sm font-medium">{t('snippet')}</h3>
+          <p className="m-0 text-sm text-muted">{t('snippetHelp')}</p>
+          <code className="block w-full whitespace-pre-wrap break-all rounded-md border border-border bg-surface-sunken p-3 text-sm">
+            {snippet}
+          </code>
+          <Button
+            variant="secondary"
+            onPress={() =>
+              navigator.clipboard.writeText(snippet).then(
+                () => setCopy({ snippet, ok: true }),
+                () => setCopy({ snippet, ok: false }),
+              )
+            }
+          >
+            {t('copy')}
+          </Button>
+          <p role="status" className="m-0 text-sm">
+            {copy?.snippet === snippet ? t(copy.ok ? 'copied' : 'copyFailed') : ''}
+          </p>
+        </div>
       </div>
 
       {appOrigin && (
