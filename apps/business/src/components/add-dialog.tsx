@@ -16,7 +16,11 @@ export function AddDialog({
 }) {
   return (
     <Dialog title={title} trigger={<Button>{label}</Button>}>
-      {children}
+      {(close) => (
+        // The kit's dialog does not scroll; a tall form must, or a short screen hides its buttons.
+        // The padding keeps the focus rings from being clipped.
+        <div className="-m-1 max-h-[calc(100dvh-9rem)] overflow-y-auto p-1">{children(close)}</div>
+      )}
     </Dialog>
   );
 }

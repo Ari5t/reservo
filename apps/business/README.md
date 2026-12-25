@@ -25,7 +25,11 @@ Create an account on `/register`, or sign in as `owner@reservo.local` with `SEED
 | `/venues/[venueId]/courts`   | Add, rename and archive courts                                                         |
 | `/venues/[venueId]/services` | Services and their peak prices                                                         |
 | `/venues/[venueId]/schedule` | Weekly opening hours, closures and special hours                                       |
-| `/venues/[venueId]/bookings` | Bookings from a date (`?date=YYYY-MM-DD`) in the venue's time zone, read-only          |
+| `/venues/[venueId]/bookings` | Bookings from a date (`?date=YYYY-MM-DD`) in the venue's time zone; cancel one         |
+| `/venues/[venueId]/widget`   | Websites that may show the widget, the builder with its preview, the snippet           |
+| `/stats`                     | Bookings and revenue of the last 7, 30 or 90 days, in total and by venue               |
+
+Every page of a signed-in owner has the same frame: a side navigation, or a menu on a phone. Screens are built from Solune UI parts (`src/components/solune.tsx`); Tailwind does layout only. Courts, peak prices and closures are added in a dialog. Time fields show the 24-hour clock and send `HH:mm`.
 
 A venue's time zone and currency are chosen once, at creation. New venues offer only currencies with two decimals. Times are the venue's; `00:00` as an end means midnight. Archiving cannot be undone.
 
