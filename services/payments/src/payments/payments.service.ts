@@ -5,9 +5,11 @@ import {
   type BookingHeldV1,
   type KnownEvent,
   type PaymentJson,
+  type PaymentStatsJson,
+  type StatsQuery,
 } from '@reservo/contracts';
 import { newEvent, type PgExecutor, recordEvent } from '@reservo/messaging';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, sql } from 'drizzle-orm';
 import type Stripe from 'stripe';
 import { ProblemException } from '../common/problem.js';
 import { DB, type Database } from '../db/database.module.js';
@@ -52,6 +54,28 @@ export class PaymentsService {
       currency: must(row.currency, 'currency'),
       ...(row.status === 'pending' && row.clientSecret ? { clientSecret: row.clientSecret } : {}),
     };
+  }
+
+  /** Money of the payments created in the period, per currency; only charged ones count. */
+  async stats({ days }: StatsQuery): Promise<PaymentStatsJson> {
+    const since = new Date(this.clock().getTime() - days * 86_400_000);
+    // shortcut: scans the whole table, add an index on created_at when this page gets slow.
+    const rows = await this.db
+      .select({
+        currency: payments.currency,
+        paid: sql`sum(${payments.amount})`.mapWith(Number),
+        refunded:
+          sql`coalesce(sum(${payments.amount}) filter (where ${eq(payments.status, 'refunded')}), 0)`.mapWith(
+            Number,
+          ),
+      })
+      .from(payments)
+      .where(
+        and(inArray(payments.status, ['succeeded', 'refunded']), gte(payments.createdAt, since)),
+      )
+      .groupBy(payments.currency)
+      .orderBy(asc(payments.currency));
+    return { currencies: rows.map((r) => ({ ...r, currency: must(r.currency, 'currency') })) };
   }
 
   /** Inbox handler for the booking events Payments consumes. */

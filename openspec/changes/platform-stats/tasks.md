@@ -6,11 +6,11 @@
 
 ## 2. Services
 
-- [ ] 2.1 Auth: `GET /admin/stats`, with `StaffGuard` taking the roles from the route (D5). Verify integration tests for both scenarios of "Account statistics", an owner (`403`), no token (`401`), and that a moderator still gets `403` from every other `/admin/*` endpoint.
-- [ ] 2.2 Catalog: `GET /admin/stats`. Verify integration tests for "Venues by status" with every status present and absent, "Unsupported period", and an owner (`403`).
-- [ ] 2.3 Booking: `GET /admin/stats`. Verify integration tests for "Default period", "Bookings by status", "Unsupported period", an owner (`403`), and an answer while Catalog is stopped.
-- [ ] 2.4 Booking: `CatalogClient.ownedVenues` and `GET /owner/stats` (D6). Verify integration tests for every scenario of "Owner statistics" and "Access to owner statistics", a venue with bookings in two currencies, an archived venue, and an owner without venues.
-- [ ] 2.5 Payments: `GET /admin/stats`. Verify integration tests for both scenarios of "Payment statistics", the row without an amount left by a booking that ended early, a payment older than the period, and an owner (`403`).
+- [x] 2.1 Auth: `GET /admin/stats`, with `StaffGuard` taking the roles from the route (D5). Verify integration tests for both scenarios of "Account statistics", an owner (`403`), no token (`401`), and that a moderator still gets `403` from every other `/admin/*` endpoint.
+- [x] 2.2 Catalog: `GET /admin/stats`. Verify integration tests for "Venues by status" with every status present and absent, "Unsupported period", and an owner (`403`).
+- [x] 2.3 Booking: `GET /admin/stats`. Verify integration tests for "Default period", "Bookings by status", "Unsupported period", an owner (`403`), and an answer while Catalog is stopped.
+- [x] 2.4 Booking: `CatalogClient.ownedVenues` and `GET /owner/stats` (D6). Verify integration tests for every scenario of "Owner statistics" and "Access to owner statistics", a venue with bookings in two currencies, an archived venue, and an owner without venues.
+- [x] 2.5 Payments: `GET /admin/stats`. Verify integration tests for both scenarios of "Payment statistics", the row without an amount left by a booking that ended early, a payment older than the period, and an owner (`403`).
 
 ## 3. Gateway
 
