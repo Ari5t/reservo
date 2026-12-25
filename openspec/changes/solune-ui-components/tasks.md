@@ -28,9 +28,9 @@ Each component task means: `src/<name>/` with the component, its CSS Module and 
 
 ## 4. Data
 
-- [ ] 4.1 `Table`. Play steps: Read a row, No rows, Table on a phone; a story with an end-aligned column, a hidden header, a `Badge` and a small `Button`.
-- [ ] 4.2 `Pagination`. Play steps: Last page, Single page.
-- [ ] 4.3 `Stat` and `EmptyState`. Play steps: Read a figure, Empty list with an action.
+- [x] 4.1 `Table`. Play steps: Read a row, No rows, Table on a phone; a story with an end-aligned column, a hidden header, a `Badge` and a small `Button`.
+- [x] 4.2 `Pagination`. Play steps: Last page, Single page.
+- [x] 4.3 `Stat` and `EmptyState`. Play steps: Read a figure, Empty list with an action.
 - [ ] 4.4 In `packages/ui/test`, render `Table`, `Pagination`, `Stat`, `EmptyState`, `NavTabs`, `Link` and `Alert` from the built entry with `react-dom/server` and assert their text is in the HTML. Do this after 5.1.
 
 ## 5. Feedback

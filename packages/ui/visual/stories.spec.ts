@@ -31,3 +31,16 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+// A story's play function cannot drive native scrolling, so the arrow keys are pressed for real here.
+test('a wide table scrolls by keyboard and the page does not', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto(
+    'http://localhost:6007/iframe.html?id=components-table--on-a-phone&viewMode=story',
+  );
+  const region = page.getByRole('region', { name: 'Bookings' });
+  await expect(region).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.scrollingElement!.scrollLeft)).toBe(0);
+});

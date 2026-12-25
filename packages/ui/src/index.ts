@@ -31,3 +31,7 @@ export { Link, type LinkProps } from './link/Link';
 export { NavTabs, type NavItem, type NavTabsProps } from './nav-tabs/NavTabs';
 export { Menu, type MenuAction, type MenuProps } from './menu/Menu';
 export { AppShell, type AppShellProps } from './app-shell/AppShell';
+export { Table, type TableColumn, type TableProps, type TableRow } from './table/Table';
+export { Pagination, type PageLink, type PaginationProps } from './pagination/Pagination';
+export { Stat, type StatProps } from './stat/Stat';
+export { EmptyState, type EmptyStateProps } from './empty-state/EmptyState';

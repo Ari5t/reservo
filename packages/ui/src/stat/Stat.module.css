@@ -1,0 +1,33 @@
+.stat {
+  min-width: 10rem;
+  padding: var(--sol-space-4);
+  border: 1px solid var(--sol-color-border);
+  border-radius: var(--sol-radius-lg);
+  background: var(--sol-color-surface);
+  color: var(--sol-color-text);
+  font-family: var(--sol-font-family);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sol-space-1);
+  margin: 0;
+}
+
+.label {
+  color: var(--sol-color-text-muted);
+  font: 500 0.75rem/1rem var(--sol-font-family);
+}
+
+.value {
+  margin: 0;
+  font: 600 2rem/2.25rem var(--sol-font-family-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: var(--sol-space-1) 0 0;
+  color: var(--sol-color-text-muted);
+  font: 400 0.75rem/1rem var(--sol-font-family);
+}
