@@ -12,6 +12,14 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Lets the bookings layout answer an owner with `forbidden()` (a 403 page).
   experimental: { authInterrupts: true },
+  // No other site may trick a signed-in client into a click here. Widget pages under /embed get
+  // their own rule from the proxy.
+  headers: async () => [
+    {
+      source: '/((?!embed/).*)',
+      headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'none'" }],
+    },
+  ],
 };
 
 export default withNextIntl(config);
